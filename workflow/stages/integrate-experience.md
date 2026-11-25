@@ -22,7 +22,7 @@ Identify each real or fixture dependency and the owner of the final join. Apply 
 1. Inspect exact UX, design, code and contract references for the assigned scope. Use the project’s design-to-code tooling or the applicable [design implementation integration](../integrations/figma.md#design-to-code) and follow the relevant [engineering method](../integrations/methods.md#implementation-and-debugging).
 2. Implement incrementally in production architecture, including agreed state transitions, responsive behavior, accessibility, and failure and recovery paths. Document any temporary fixtures and exercise the affected states.
 3. Join actual dependencies as their outputs become ready. Check compatible inputs, contract versions, agreed production behavior, and smoke tests on the joined candidate.
-4. Provide run instructions, exact candidate and dependency revisions, incremental evidence, remaining release checks, and design drift observations.
+4. With the first runnable increment, verify the commands to run, inspect, and check the product. Reuse existing docs and tools. Record exact candidate and dependency revisions, incremental evidence, remaining release checks, and design drift observations.
 
 ## Outputs
 

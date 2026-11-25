@@ -6,6 +6,8 @@ The official Figma plugin or MCP supplies the technical method. See [client setu
 
 For native edits use `figma-use` with the official companion instructions. In the inspected Figma 20.0.0 package, visible canvas changes also use `figma-generate-design` and foundations or standalone library components use `figma-generate-library`. Load the applicable references and follow the installed package's current companion requirements. Keep the resulting nodes editable. Report source and target revisions, changes, review evidence, and library publication separately. Publication requires its own authority.
 
+Retrieve exact nodes, component IDs, or scoped instance and token references first. Expand to the smallest containing frame or library subset only when a dependency is missing. For production-ready design, verify component reuse, applicable semantic variables, Auto Layout and responsive constraints, meaningful layer and component names, and all required states. Record intentional exceptions with the reviewed design revision.
+
 ## Design to code
 
 Use `figma-design-to-code` or the installed official design implementation equivalent for approved node-to-code work. Load exact nodes, relevant connected mappings and repo components. Review the actual running output against approved scope. Reuse an approved design reference and existing repo patterns when native Figma access is unnecessary. Block work whose required design context cannot be verified.

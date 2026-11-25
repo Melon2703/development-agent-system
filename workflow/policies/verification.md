@@ -4,6 +4,10 @@ Verify incrementally as each unit becomes executable. For each acceptance criter
 
 Prefer existing tests, linters, type checks, build and runtime checks, structural validators, and browser automation for evidence they can reliably produce. Use judgment-based review for semantic correctness, architectural trade-offs, and UX quality. Mechanical checks complement required independent review.
 
+For non-trivial business behavior and reproducible regressions, default to a test of the expected public behavior. Confirm the test fails for the expected reason, implement the smallest change that passes, then run affected checks. Reuse the product test framework. A simple change can use a targeted check. Exploratory prototypes can use direct observations until their behavior becomes a production commitment. If a failure cannot be captured as a reliable test, record the reproducible check and its limit.
+
+During planning and the first runnable increment, carry forward the smallest useful product harness. Record how to start the product, run checks, reproduce failures, inspect relevant logs, and verify important business and UI behavior in the product’s existing docs. Reuse its commands. Advisory instructions guide work. Deterministic checks produce evidence. CI and native hooks enforce constraints only when configured for that purpose.
+
 For production changes, use the checks that apply:
 
 - Run affected automated tests and exercise the actual application or entry point.
@@ -17,6 +21,6 @@ Product evidence and production verification answer different questions. Label c
 
 ## Review depth
 
-Assess risk independently of scope size. Use targeted checks and self-review for low-risk work. For meaningful or risky changes, use an isolated native reviewer, a fresh review session, or a qualified reviewer with independent judgment. Give reviewers the pinned revision, originating spec, and relevant standards. Keep their assessment independent of the implementer’s conclusions. Add specialist checks and real integration evidence for critical areas such as authorization, payments, migrations and data integrity. Capture runtime console, network and responsive evidence where it can resolve an acceptance question.
+Assess risk independently of scope size. Use targeted checks and self-review for low-risk work. Require a fresh perspective for consequential behavior changes, shared interface or architecture changes, material or hard-to-reverse effects, and cases where available objective checks leave meaningful uncertainty. Use an isolated native reviewer, a fresh review session, or a qualified reviewer. Give reviewers the pinned revision, originating spec, and relevant standards. Keep their assessment independent of the implementer’s conclusions. Add specialist checks and real integration evidence for critical areas such as authorization, payments, migrations and data integrity.
 
 Record reviewer scope and checks that actually ran. If required independence or evidence cannot be obtained, hold the gate and identify the missing prerequisite. Keep existing executable quality constraints in force. Changes to their acceptance bar require the authority that owns it.

@@ -2,6 +2,8 @@
 
 Run the [toolkit Quick Start](https://github.com/Melon2703/development-agent-system#quick-start) from an independent product directory. Use `init` for a new product, `adopt` for an existing Git root, and `update` for a managed installation. The CLI installs the selected skills and validates the result. On another device, use `restore` from the product checkout to reproduce its locked skills.
 
+Commit the workflow, receipt, routing instructions, user-created skills, and the managed lock and selected skill files when present. A project that regenerates managed files can ignore their exact directories. Keep `.workflow-transaction/` out of Git.
+
 ## Start work
 
 Open the product directory in an agent environment with the needed access. See [client setup and starter prompts](clients.md) for the currently supported tooling. Start [Product framing](../stages/product-framing.md) for greenfield work. For adoption, check the relevant repo rules, docs, tests, tracker, skills, and design references. Route the next change through [Feature intake](../stages/feature-intake.md), or use [Maintenance and evidence](../stages/maintenance.md) for an accepted finding. Reuse applicable artifacts and open only the work record needed for the next scope.

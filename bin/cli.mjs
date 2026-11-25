@@ -2,7 +2,7 @@
 import * as fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assert, gitRoot, info, json, LOCK, output, run, transaction } from '../lib/core.mjs';
+import { assert, gitRoot, info, json, LOCK, output, RECEIPT, run, transaction, writeJSON } from '../lib/core.mjs';
 import { inspectWorkflow, prepareWorkflow, verifyStructure } from '../lib/workflow.mjs';
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -13,6 +13,7 @@ const usage = `Development Agent System ${version}
 Run in the product directory.
   init                   Set up a new product and install the pinned skills
   adopt                  Install in an existing product repository
+  init/adopt --workflow  Install the workflow without managed skills
   update                 Update workflow and managed skills together
   update --workflow      Update only the workflow
   update --skills        Update only the managed skills
@@ -23,7 +24,9 @@ async function main([command, ...flags]) {
   if (!command || ['--help', '-h'].includes(command)) return console.log(usage);
   if (command === '--version') return console.log(version);
   assert(['init', 'adopt', 'update', 'restore', 'validate'].includes(command) &&
-    (flags.length === 0 || (command === 'update' && flags.length === 1 && ['--workflow', '--skills'].includes(flags[0]))), usage);
+    (flags.length === 0 || (flags.length === 1 &&
+      ((['init', 'adopt', 'update'].includes(command) && flags[0] === '--workflow') ||
+        (command === 'update' && flags[0] === '--skills')))), usage);
   assert(Number(process.versions.node.split('.')[0]) > 22 || /^22\.(?:2\d|[3-9]\d)\./.test(process.versions.node),
     'Node.js 22.20 or newer is required.');
   const root = fs.realpathSync(process.cwd());
@@ -32,25 +35,37 @@ async function main([command, ...flags]) {
   assert(git || command === 'init', 'This command requires an existing Git repository.');
   const workflowOnly = flags[0] === '--workflow';
   const skillsOnly = flags[0] === '--skills';
+  const installing = ['init', 'adopt'].includes(command);
   const current = inspectWorkflow(root);
   if (command === 'init' && !current.receipt) {
     assert(fs.readdirSync(root).every(name => ['.git', '.DS_Store'].includes(name)), 'Init requires a fresh directory. Use adopt for an existing product.');
   }
   assert(current.receipt || ['init', 'adopt'].includes(command), 'Install the toolkit with init or adopt first.');
+  assert(!(installing && workflowOnly && current.receipt && current.receipt.skills !== false),
+    'This product already manages skills. Use update --workflow to retain them.');
   const updateWorkflow = ['init', 'adopt', 'update'].includes(command) && !skillsOnly;
-  const updateSkills = !workflowOnly;
+  const withoutSkills = current.receipt ? current.receipt.skills === false : workflowOnly;
+  const updateSkills = skillsOnly || (!workflowOnly && !withoutSkills);
   const hasLock = Boolean(info(path.join(root, LOCK)));
+  assert(!(withoutSkills && hasLock), 'The workflow-only receipt conflicts with an existing managed skill lock.');
   // The transaction owns only its staging directory until the candidate has been verified.
   await transaction(root, async (staging, publish) => {
-    const changes = updateWorkflow ? prepareWorkflow(workflow, current, staging, version) : [];
-    const integration = path.join(workflow, 'integrations');
+    const changes = updateWorkflow ? prepareWorkflow(workflow, current, staging, version, withoutSkills) : [];
+    const integration = path.join(updateWorkflow ? workflow : path.join(root, 'workflow'), 'integrations');
     let skills;
-    if (updateSkills) {
+    if (updateSkills || (workflowOnly && current.receipt && !withoutSkills)) {
       const { prepareSkills } = await import('../lib/skills.mjs');
-      const action = command === 'update' ? 'update' : ['validate', 'restore'].includes(command) ? command : hasLock ? 'restore' : 'seed';
+      const action = workflowOnly ? 'validate' : command === 'update' ? 'seed'
+        : ['validate', 'restore'].includes(command) ? command : hasLock ? 'restore' : 'seed';
       assert(hasLock || !['restore', 'validate'].includes(action), 'No managed skill lock exists. Use update --skills to install it.');
       skills = await prepareSkills(root, staging, integration, action);
       changes.push(...skills.changes);
+    }
+    if (skillsOnly && withoutSkills) {
+      const { skills: _disabled, ...receipt } = current.receipt;
+      const file = path.join(staging, RECEIPT);
+      writeJSON(file, receipt);
+      changes.push([RECEIPT, file]);
     }
     assert(JSON.stringify(inspectWorkflow(root)) === JSON.stringify(current), 'Workflow or AGENTS.md changed during preparation.');
     if (!git) output(run('git', ['init', '--quiet', '-b', 'main', '--template='], root), 'Initialize product Git repository');

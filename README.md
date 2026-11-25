@@ -24,22 +24,18 @@ npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-sy
 npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-system.git#main' update
 ```
 
-Add `--workflow` or `--skills` after `update` to update only that part. The CLI stages changes and checks them before replacement. Review and commit the workflow, `AGENTS.md`, `.workflow-install.json`, and `.workflow-skills-lock.json` in your product. The skill directories can be restored from the lock. Updating this central repository takes effect in a product when you run an update there.
+Add `--workflow` or `--skills` after `update` for a selective update. Skill-only updates follow the installed workflow’s reviewed profile. Use a full update when the profile changes. Add `--workflow` to `init` or `adopt` to skip managed skills, and use `update --skills` to enroll later. Commit the installed workflow, instructions, receipts, and managed skills with the product. The lock supports reproducible restoration.
 
 ## Restore on another device
 
 Open your product checkout at its committed revision and run:
 
 ```sh
-npx --yes 'git+https://github.com/Melon2703/development-agent-system.git#v2.0.0' restore
+npx --yes 'git+https://github.com/Melon2703/development-agent-system.git#v2.2.0' restore
 ```
 
 This recreates the skills at their recorded commits. Use a release tag, or a full Git commit hash for an immutable CLI pin, in place of `main` when you want a specific version of the CLI and its bundled snapshot. Use `validate` as a standalone check where useful. Native Figma authentication and browser tooling are configured separately. See [client setup and starter prompts](workflow/setup/clients.md).
 
 ## Maintainers
 
-Run `npm ci --ignore-scripts`, `npm test`, and `npm pack --dry-run`. The package version is the version written into a product's installation receipt. For a release, bump it, review changes to the managed profile and pinned seed, and tag the verified commit. The private Git repository is the distribution source.
-
-The 2.0 release moves installation and updates to npm, replaces the Python tooling, and can upgrade verified 1.x installations in place. The original workflow baseline is commit `dcd9c88aa91d7f8473bed98b78a2acee28582a61`. See [product setup and recovery](workflow/setup/product.md).
-
-Version 2.1 adds capability-based stage ownership, adaptive execution, and resumption from the existing work record. See the [execution policy](workflow/policies/context-and-task.md#adaptive-execution) and [client setup](workflow/setup/clients.md).
+Run `npm ci --ignore-scripts`, `npm test`, and `npm pack --dry-run`. The package version is recorded in each installed workflow receipt. See the [changelog](https://github.com/Melon2703/development-agent-system/blob/main/CHANGELOG.md) and [human guide](https://github.com/Melon2703/development-agent-system/tree/main/guide) for product development, skill seed review, context, and periodic audits.

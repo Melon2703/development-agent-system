@@ -1,7 +1,7 @@
 # Context and task briefs
 
 1. Start with the current stage, its linked policies, and the assigned slice of the work record. Use the relevant product, design, or engineering index if exact inputs have yet to be located.
-2. Read exact document sections, repo paths, contracts, and design references. Search within large files or libraries before broad reads. Reuse current context and expand only to resolve a relevant dependency.
+2. Read exact document sections, repo paths, contracts, and design references. Reuse instructions and artifacts already read at the current revision. Read again when they change or a material detail is uncertain.
 3. Resume from the [work record](artifact-state.md#resume-across-sessions-and-environments). Use a fresh session for degraded or excessive context, a necessary environment change, or independent review. Prefer native continuation while the current context and tools remain suitable.
 4. Author and maintain records and specifications for the user. Keep current intended behavior in its canonical source and use Git or linked decisions for history. Record approvals only when granted. Use [artifact outlines](../templates/artifacts.md) if useful.
 
@@ -15,6 +15,14 @@ At a meaningful change in task, stage, risk, or access, choose the lowest-total-
 - **Ask for human input** when a consequential decision, required approval, material ambiguity, or genuine blocker needs the human. Apply the existing [stop conditions](#stop-and-continue).
 
 For a delegated task, give the objective, scope, exact input revisions, constraints, expected result, completion checks, and ownership with explicit write targets or read-only scope. Ask for concise findings, evidence links, and blockers. The coordinating agent validates and integrates the result. Use [parallel work](parallel-work.md) when assignments overlap in time. A short assignment in the existing work record is sufficient when it needs to persist.
+
+## Deterministic execution and context health
+
+Use existing commands for search, structured data extraction, mechanical edits, tests, and log filtering. Surface status, useful measurements, warnings, and errors. Keep raw evidence available locally and retrieve relevant sections when needed.
+
+Use available native context signals with evidence of actual degradation, such as forgotten constraints, repetitive tool calls, or excessively large results. If an attempt fails, retry only with a changed hypothesis, input, or environment, or after a transient cause has cleared. Narrow the search, run a small test, or surface the blocker.
+
+When context degrades materially, checkpoint the objective, decisions, constraints, open issues, evidence, and next action in the existing work record. Use supported native compaction if helpful. Start a fresh session or hand off only when needed, then verify the recorded state and continue. [Client setup](../setup/clients.md) lists native controls.
 
 ## Stop and continue
 

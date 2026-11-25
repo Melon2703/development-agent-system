@@ -16,7 +16,7 @@ Identify the human decision owner and the affected user or product area. Apply [
 ## Procedure
 
 1. Read available evidence. For consequential open questions, use [product decision methods](../integrations/methods.md#product-decisions). Identify the user segment, problem and circumstances, desired user outcome, business objective, and known constraints.
-2. Separate observations from assumptions. Identify the assumptions most likely to reverse the decision and what would count as success or disconfirming evidence.
+2. Separate observations from assumptions. Identify the assumptions most likely to reverse the decision and what would count as success or disconfirming evidence. Run a small authorized discovery experiment here when it can resolve the uncertainty. Carry any experiment that needs a later scope or approval forward as an explicit question.
 3. Propose a direction with its trade-offs. Draft the compact product brief in the canonical docs and record approval after the human decides.
 
 ## Outputs

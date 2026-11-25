@@ -14,6 +14,8 @@ Open Codex at the same product root. Verify the active instruction chain and dis
 
 Use native subagents when the assignment warrants them and the client permits delegation. Supported subagent model and reasoning options depend on the client and its configuration. In the interactive CLI, `/subagents` inspects delegated threads, `/model` exposes active model and reasoning controls, and `/resume` reopens a saved session. In the desktop app use its available composer and session controls. Use an authorized worktree for concurrent edits when isolation is needed. See [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents), [CLI commands](https://learn.chatgpt.com/docs/cli/slash-commands), and [execution environments](https://learn.chatgpt.com/docs/environments/modes).
 
+Use native status or context information when the client exposes it. The supported `/compact` control can condense earlier context after a checkpoint. Current chat access and usage views are client-specific. See [desktop commands](https://learn.chatgpt.com/docs/reference/slash-commands).
+
 ## Figma
 
 For projects that use Figma, connect the official plugin or remote MCP where supported and authenticate to the intended team. Verify node access, permissions, and tool availability in the session before execution. Use the [Figma integration](../integrations/figma.md) for canvas, library, implementation, or mapping work. Plugin installation, browser tools, and authentication are device-specific. See [official setup](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/).

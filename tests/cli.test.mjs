@@ -28,7 +28,7 @@ function fixture(t) {
   const product = path.join(temp, 'product');
   fs.mkdirSync(pkg);
   fs.mkdirSync(product);
-  for (const folder of ['bin', 'lib', 'workflow']) fs.cpSync(path.join(root, folder), path.join(pkg, folder), {
+  for (const folder of ['bin', 'lib', 'scripts', 'workflow']) fs.cpSync(path.join(root, folder), path.join(pkg, folder), {
     recursive: true, filter: file => !file.includes('/workflow/tools'),
   });
   const provider = path.join(temp, 'provider');
@@ -94,14 +94,15 @@ function fixture(t) {
     save(path.join(integration, 'selected-skills-lock.json'), lock(name));
   }
   profile('old-skill');
-  const cli = (...args) => invoke(process.execPath, [path.join(pkg, 'bin', 'cli.mjs'), ...args], product, {
+  const launch = (entry, args) => invoke(process.execPath, [path.join(pkg, entry), ...args], product, {
     NODE_OPTIONS: `--import ${intercept}`,
     GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.file://${provider}.insteadOf`,
     GIT_CONFIG_VALUE_0: 'https://github.com/fixture/skills.git',
     DAS_TEST_FAIL: failure,
   });
+  const cli = (...args) => launch('bin/cli.mjs', args);
   let failure = '';
-  return { product, git, cli, profile, setFailure: value => { failure = value; } };
+  return { product, pkg, git, cli, profile, launch, setFailure: value => { failure = value; } };
 }
 
 function passed(result) {
@@ -145,17 +146,20 @@ test('selective updates, combined update, and managed dependency migration', t =
   const lockFile = path.join(product, '.workflow-skills-lock.json');
   const version = path.join(product, 'workflow', 'VERSION');
   const existing = read(lockFile);
-  profile('new-skill', '2.1.0');
+  profile('old-skill', '2.1.0');
   passed(cli('update', '--workflow'));
   assert.equal(read(lockFile), existing);
   assert.equal(read(version).trim(), '2.1.0');
   profile('new-skill', '2.2.0');
+  assert.match(cli('update', '--workflow').stderr, /reviewed profile/);
+  assert.equal(read(version).trim(), '2.1.0');
   passed(cli('update', '--skills'));
   assert.equal(read(version).trim(), '2.1.0');
-  assert.deepEqual(Object.keys(JSON.parse(read(lockFile)).skills), ['new-skill']);
-  assert.ok(!fs.existsSync(path.join(product, '.agents', 'skills', 'old-skill')));
+  assert.equal(read(lockFile), existing);
   passed(cli('update'));
   assert.equal(read(version).trim(), '2.2.0');
+  assert.deepEqual(Object.keys(JSON.parse(read(lockFile)).skills), ['new-skill']);
+  assert.ok(!fs.existsSync(path.join(product, '.agents', 'skills', 'old-skill')));
   passed(cli('validate'));
 });
 
@@ -166,7 +170,7 @@ test('failed and incompatible updates keep both previously installed parts', t =
   const lockFile = path.join(product, '.workflow-skills-lock.json');
   const snapshot = [read(receipt), read(lockFile)];
   profile('new-skill', '2.1.0');
-  for (const fault of ['provider', 'renamed', 'script']) {
+  for (const fault of ['provider', 'script']) {
     setFailure(fault);
     assert.equal(cli('update').status, 1, fault);
     assert.deepEqual([read(receipt), read(lockFile)], snapshot, fault);
@@ -176,6 +180,46 @@ test('failed and incompatible updates keep both previously installed parts', t =
   write(path.join(product, '.agents', 'skills', 'old-skill', 'SKILL.md'), 'user change');
   assert.match(cli('update').stderr, /differs from its managed lock/);
   assert.deepEqual([read(receipt), read(lockFile)], snapshot);
+});
+
+test('workflow-only mode persists until intentional skills enrollment', t => {
+  const { cli, product, profile } = fixture(t);
+  passed(cli('init', '--workflow'));
+  const lockFile = path.join(product, '.workflow-skills-lock.json');
+  assert.ok(!fs.existsSync(lockFile));
+  profile('new-skill', '2.1.0');
+  passed(cli('update'));
+  passed(cli('validate'));
+  assert.ok(!fs.existsSync(lockFile));
+  passed(cli('update', '--skills'));
+  assert.deepEqual(Object.keys(JSON.parse(read(lockFile)).skills), ['new-skill']);
+  passed(cli('validate'));
+});
+
+test('validation and restore reject a lock for a different workflow profile', t => {
+  const { cli, product } = fixture(t);
+  passed(cli('init'));
+  save(path.join(product, '.workflow-skills-lock.json'), lock('wrong-skill'));
+  assert.match(cli('validate').stderr, /reviewed profile/);
+  assert.match(cli('restore').stderr, /reviewed profile/);
+});
+
+test('maintainers stage upstream candidates separately and accept only the reviewed hash', t => {
+  const { pkg, product, launch, setFailure } = fixture(t);
+  const candidate = path.join(product, 'candidate');
+  const seed = path.join(pkg, 'workflow/integrations/selected-skills-lock.json');
+  const original = read(seed);
+  setFailure('renamed');
+  assert.match(launch('scripts/skills-seed.mjs', ['prepare', candidate]).stderr, /missing, renamed/);
+  assert.equal(read(seed), original);
+  setFailure('');
+  const prepared = launch('scripts/skills-seed.mjs', ['prepare', candidate]);
+  passed(prepared);
+  assert.equal(read(seed), original);
+  assert.match(launch('scripts/skills-seed.mjs', ['accept', candidate, sha.padEnd(64, 'a')]).stderr, /changed after review/);
+  const observed = prepared.stdout.match(/SHA-256: ([a-f0-9]{64})/)[1];
+  passed(launch('scripts/skills-seed.mjs', ['accept', candidate, observed]));
+  assert.equal(read(seed), read(path.join(candidate, '.workflow-skills-lock.json')));
 });
 
 test('conflicts and broken routes are rejected', t => {
