@@ -6,6 +6,8 @@ The harness is the product’s way to turn expectations into repeatable evidence
 
 ## Review how the system is working
 
+For a single investigation, ask `Audit the last execution of test-proj`, `Audit execution <session-id>`, `Audit <product> for <date range>`, or `Compare execution A and B`. Run this from a separate local session in the central repository. Give a checkout path or exact session ID when the name is ambiguous. The auditor saves a detailed report locally and summarizes the evidence and coverage in chat. Local logs may omit usage or approval evidence, and the Goal meter and native token counts measure different scopes. [Focused execution audit](../maintenance/execution-audit.md)
+
 Open the central repository and ask **“Run the periodic system audit.”** The maintainer reviews available execution evidence, representative successes and failures, research and skill changes. Comparable work and confirmed outcomes give usage and timing counts their meaning. A useful proposal identifies the observed problem, the smallest change, its risk, and how a future case would verify the improvement. Humans approve changes to the central methodology. The audit runs on request once enough evidence is available. [Central audit procedure](../maintenance/periodic-audit.md)
 
 ### Reading the local Codex report

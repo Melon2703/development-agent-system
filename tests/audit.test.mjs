@@ -4,6 +4,7 @@ import * as fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { zstdCompressSync } from 'node:zlib';
 import { audit } from '../scripts/audit-sessions.mjs';
 
@@ -246,4 +247,126 @@ test('a cutoff replay stays outside the window and duration is separate from com
   assert.equal(result.overlappingTurns, 1);
   assert.equal(result.completedTurns, 0);
   assert.equal(result.activeTurnSeconds, (end - start) / 1000);
+});
+
+test('local discovery lists bounded product activity from both native roots and verifies explicit IDs', async t => {
+  const { repo, tmp } = fixture(t);
+  const native = path.join(tmp, 'sessions');
+  const archived = path.join(tmp, 'archived_sessions');
+  const foreign = path.join(tmp, 'foreign');
+  for (const directory of [native, archived, foreign]) fs.mkdirSync(directory);
+  const save = (directory, id, ...rows) => {
+    const file = path.join(directory, `rollout-fixture-${id}.jsonl`);
+    fs.writeFileSync(file, rows.join('\n') + '\n');
+    return file;
+  };
+  const meta = (id, cwd, fields = {}) => row('session_meta', { id, cwd, ...fields }, -10);
+  const current = save(native, 'current', meta('current', repo), snapshot(4, 10, 10), snapshot(60, 12, 2));
+  save(archived, 'review', meta('review', repo, { thread_source: 'guardian_review', parent_thread_id: 'current',
+    history_mode: 'paginated' }), snapshot(5, 5, 5));
+  save(archived, 'fork', meta('fork', repo, { forked_from_id: 'current', history_mode: 'paginated' }), snapshot(3, 7, 7));
+  save(native, 'mismatch', meta('other-id', foreign), 'intentionally unparsed body');
+  save(native, 'gone', meta('gone', path.join(tmp, 'gone')), 'intentionally unparsed body');
+
+  const cli = (...args) => JSON.parse(execFileSync(process.execPath,
+    [fileURLToPath(new URL('../scripts/audit-sessions.mjs', import.meta.url)), '--repo', repo, ...args],
+    { env: { ...process.env, CODEX_HOME: tmp }, stdio: ['ignore', 'pipe', 'pipe'] }));
+  const list = cli('--list', '--since', '2026-11-01', '--until', '2026-11-01T00:00:10.000Z');
+  assert.deepEqual(list.candidates.map(({ id, role, parent, forkedFrom }) => [id, role, parent, forkedFrom]), [
+    ['review', 'approvalReview', 'current', null], ['current', 'root', null, null], ['fork', 'fork', null, 'current'],
+  ]);
+  assert.equal(list.candidates[1].lastObservedInScope, '2026-11-01T00:00:04.000Z');
+  assert.equal(list.unverifiedWorkspaces, 1);
+  assert.equal(cli('--session', 'mismatch', '--detail').sessions, 0);
+  assert.equal(cli('--session', 'missing', '--detail').tokenCoverage.status, 'unavailable');
+  assert.equal(cli('--session', 'current', '--detail').details[0].source, current);
+  assert.equal(cli('--session', 'review', '--detail').details[0].role, 'approvalReview');
+  assert.throws(() => cli('--session', 'current', '--detail', '--until', '2026-11-31T00:00:00Z'),
+    /UTC timestamp/);
+});
+
+test('a relocated workspace requires the exact corroborated historical root and an ancestral commit', async t => {
+  const { repo, tmp, create } = fixture(t);
+  const historical = path.join(tmp, 'removed');
+  const git = (...args) => execFileSync('git', args, { cwd: repo, stdio: 'pipe', encoding: 'utf8' }).trim();
+  git('init', '-q');
+  git('-c', 'user.name=test', '-c', 'user.email=test@example.invalid', 'commit', '--allow-empty', '-qm', 'fixture');
+  const sha = git('rev-parse', 'HEAD');
+  const meta = commit_hash => row('session_meta', { id: 'moved', cwd: historical, git: { commit_hash } });
+  const withRoot = () => audit([tmp], repo, start, end, { sessionId: 'moved', detail: true, recordedRoot: historical });
+  create('moved', meta('a'.repeat(40)), snapshot(1, 3, 3));
+  assert.equal((await withRoot()).sessions, 0);
+  create('moved', meta(sha), snapshot(1, 3, 3),
+    row('turn_context', { cwd: path.join(historical, 'unknown-child'), turn_id: 'foreign' }, 2), snapshot(3, 10, 7));
+  assert.equal((await audit([tmp], repo, start, end)).sessions, 0);
+  assert.equal((await withRoot()).tokens.total_tokens.count, 3);
+  fs.mkdirSync(historical);
+  assert.equal((await withRoot()).sessions, 0);
+});
+
+test('focused detail is bounded, deduplicated, and keeps unknown usage and interrupted turns explicit', async t => {
+  const { tmp, repo, create } = fixture(t);
+  const meta = row('session_meta', { id: 'task', cwd: repo });
+  const event = (type, time, fields) => row('event_msg', { type, ...fields }, time);
+  const native = (response_id, time, usage) => row('token_usage_record', {
+    thread_id: 'task', turn_id: 'working', response_id, usage,
+  }, time);
+  const call = (type, time, fields) => row('response_item', { type, ...fields }, time);
+  const item = (time, fields, thread_id = 'task') => event('item_completed', time, { turn_id: 'working',
+    thread_id, item: { arguments: 'secret-tool-argument', ...fields } });
+  const browserFailure = { type: 'McpToolCall', id: 'browser', tool: 'new_page', result: { isError: true } };
+  const usage = { input_tokens: 9, cached_input_tokens: 7, output_tokens: 3, reasoning_output_tokens: 1, total_tokens: 12 };
+  create('task', meta, event('task_started', 1, { turn_id: 'working' }),
+    call('message', 2, { role: 'user', content: 'secret-user-text' }),
+    native('first', 3, usage), native('first', 3, usage), native('second', 4, { input_tokens: 15, output_tokens: 2 }),
+    call('function_call', 5, { name: 'wait', arguments: 'secret-wait' }),
+    call('function_call_output', 6, { output: 'secret-output' }),
+    item(7, browserFailure), item(8, browserFailure),
+    item(9, { ...browserFailure, id: 'foreign' }, 'unrelated'),
+    item(10, { type: 'CommandExecution', id: 'tdd', status: 'failed', exit_code: 1 }),
+    item(11, { type: 'CommandExecution', id: 'unknown-status', aggregated_output: 'error' }),
+    event('thread_goal_updated', 12, { goal: { threadId: 'task', status: 'paused',
+      tokensUsed: 3, tokenBudget: 20, timeUsedSeconds: 2, objective: 'secret-objective' } }),
+    row('token_usage_record', { thread_id: 'task', response_id: 'unsupported', usage: { unrecognized: true } }, 13));
+  const scoped = await audit([tmp], repo, start, end, { sessionId: 'task', detail: true, limit: 1 });
+  const [detail] = scoped.details;
+  assert.equal(scoped.activeTurnSeconds, null);
+  assert.equal(scoped.incompleteTurns, 1);
+  assert.equal(scoped.unsupportedUsageRows, 1);
+  assert.equal(scoped.observedEvents.loggedErrors, 0);
+  assert.equal(scoped.nativeResponses, 2);
+  assert.equal(detail.records.nativeUsage.rows[0].line, 4);
+  assert.equal(detail.records.nativeUsage.rows[0].uncachedPlusOutput, 5);
+  assert.equal(detail.records.nativeUsage.omitted, 1);
+  assert.deepEqual(detail.derivedUsage.uncachedPlusOutput, { count: null, missingUnits: 1 });
+  assert.equal(detail.records.turns.rows[0].status, 'incomplete');
+  assert.equal(detail.records.turns.rows[0].line, 2);
+  assert.equal(detail.records.goalUpdates.rows[0].chargedTokens, 3);
+  assert.equal(detail.records.failures.count, 2);
+  assert.equal(detail.records.failures.rows[0].resultError, true);
+  assert.equal(detail.records.failures.omitted, 1);
+  assert.equal(detail.commandCompletions, 2);
+  assert.equal(detail.mcpCompletions, 1);
+  assert.equal(detail.waitCalls, 1);
+  assert.equal(detail.largestToolOutputRow.line, 8);
+  assert.doesNotMatch(JSON.stringify(scoped), /secret-|unrecognized|aggregated_output/);
+  const cutoff = await audit([tmp], repo, start + 8000, start + 10000, { sessionId: 'task', detail: true });
+  assert.equal(cutoff.details[0].records.failures.count, 0);
+});
+
+test('interleaved token events follow their recorded turn workspace and settings', async t => {
+  const { repo, tmp, create } = fixture(t);
+  const foreign = path.join(tmp, 'foreign');
+  fs.mkdirSync(foreign);
+  const context = (turn_id, cwd, time) => row('turn_context', { turn_id, cwd, model: turn_id }, time);
+  const native = (turn_id, time, amount) => row('token_usage_record', {
+    turn_id, thread_id: 'switch', response_id: turn_id, usage: totals(amount),
+  }, time);
+  create('switch', row('session_meta', { id: 'switch', cwd: repo }),
+    context('product', repo, 1), context('external', foreign, 2),
+    native('product', 3, 11), context('returned', repo, 4), native('external', 5, 100));
+  const result = await audit([tmp], repo, start, end, { detail: true, sessionId: 'switch' });
+  assert.equal(result.tokens.total_tokens.count, 11);
+  assert.equal(result.details[0].records.nativeUsage.rows[0].turn, 'product');
+  assert.deepEqual({ ...result.models }, { product: 1, returned: 1 });
 });

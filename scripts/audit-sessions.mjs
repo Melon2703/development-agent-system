@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createReadStream, lstatSync, readdirSync, realpathSync } from 'node:fs';
+import { homedir } from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { pipeline } from 'node:stream/promises';
@@ -7,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { createZstdDecompress } from 'node:zlib';
 import { run } from '../lib/core.mjs';
+import { auditDetail, rowReference } from './audit-detail.mjs';
 
 const tokenFields = ['input_tokens', 'cached_input_tokens', 'cache_write_input_tokens',
   'output_tokens', 'reasoning_output_tokens', 'total_tokens'];
@@ -31,7 +33,7 @@ function* files(location) {
   }
 }
 
-function repositoryScope(repo) {
+function repositoryScope(repo, recordedRoot) {
   const cache = new Map();
   function identity(cwd) {
     if (typeof cwd !== 'string' || !path.isAbsolute(cwd)) return undefined;
@@ -51,11 +53,18 @@ function repositoryScope(repo) {
   }
   const target = identity(repo);
   if (target === undefined) throw new Error('Cannot resolve the reporting repository.');
-  return cwd => {
+  function scope(cwd) {
     const candidate = identity(cwd);
     if (candidate === undefined || target !== null) return candidate === undefined ? undefined : candidate === target;
     const relative = path.relative(repo, realpathSync(cwd));
     return candidate === null && relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative);
+  }
+  return metadata => {
+    const commit = metadata.git?.commit_hash;
+    const historic = recordedRoot && target !== null && metadata.cwd === recordedRoot &&
+      scope(recordedRoot) === undefined && typeof commit === 'string' && /^[a-f\d]{40,64}$/i.test(commit) &&
+      run('git', ['merge-base', '--is-ancestor', commit, 'HEAD'], repo).status === 0;
+    return cwd => historic && cwd === recordedRoot ? true : scope(cwd);
   };
 }
 
@@ -159,12 +168,14 @@ function activeMilliseconds(intervals) {
   return total;
 }
 
-async function session(file, scope, since, until) {
+async function session(file, repository, since, until, options) {
   const input = createReadStream(file);
   const decoder = file.endsWith('.zst') ? createZstdDecompress() : null;
   const decoded = decoder && pipeline(input, decoder).then(() => null, error => error);
   const lines = createInterface({ input: decoder ?? input, crlfDelay: Infinity });
   let result;
+  let scope;
+  let lineNumber = 0;
   let start;
   let currentScope;
   let legacyHistory;
@@ -182,21 +193,28 @@ async function session(file, scope, since, until) {
   const inputHash = createHash('sha256');
   const counters = { total: {}, interim: {}, baselineInScope: {}, latestNative: undefined, nativeUsage: {} };
   const turns = new Map();
+  const turnScopes = new Map();
+  const turnSettings = new Map();
   const intervals = [];
   const inPeriod = when => when >= since && when < until;
   const touch = when => {
     result.first = Math.min(result.first, when);
     result.last = Math.max(result.last, when);
   };
-  function observeSettings() {
-    if (!settings || observedSettings.has(settings.key)) return;
-    observedSettings.add(settings.key);
-    if (settings.model !== 'unknown') result.configuredTurns++;
-    count(result.models, settings.model);
-    count(result.reasoningEfforts, settings.effort);
+  const observe = when => {
+    result.firstObserved = Math.min(result.firstObserved, when);
+    result.lastObserved = Math.max(result.lastObserved, when);
+  };
+  function observeSettings(observed) {
+    if (!observed || observedSettings.has(observed.key)) return;
+    observedSettings.add(observed.key);
+    if (observed.model !== 'unknown') result.configuredTurns++;
+    count(result.models, observed.model);
+    count(result.reasoningEfforts, observed.effort);
   }
   try {
     for await (const line of lines) {
+      lineNumber++;
       if (!line.trim()) continue;
       inputHash.update(line).update('\n');
       let row;
@@ -220,7 +238,12 @@ async function session(file, scope, since, until) {
             : data.forked_from_id ? 'fork' : 'root';
         legacyHistory = data.history_mode !== 'paginated' && (role !== 'root' || Boolean(data.forked_from_id));
         inherited = legacyHistory;
+        if (options.sessionId && data.id !== options.sessionId) return {};
+        if ((options.list || options.sessionId) && start >= until) return {};
+        scope = repository(data);
         currentScope = scope(data.cwd);
+        if (options.list && !options.sessionId && currentScope === false) return {};
+        if (options.list && !options.sessionId && currentScope === undefined) return { unverifiedWorkspace: true };
         result = { id: data.id, role, first: Infinity, last: -Infinity, latest: start, ownRows: 0, matched: false,
           malformedRows: 0, untimedRows: 0, tokenSnapshots: 0, nativeRecords: [], duplicateSnapshots: 0, unsupportedUsageRows: 0,
           decreasingTokenCounters: 0, ambiguousTokenSnapshots: 0, nativeUsageGaps: 0, ambiguousHistoryRows: 0, excludedHistoryRows: 0,
@@ -229,6 +252,14 @@ async function session(file, scope, since, until) {
           models: Object.create(null), reasoningEfforts: Object.create(null),
           context: { windows: new Set(), samples: 0, peakPercent: null },
           ...Object.fromEntries(eventFields.map(field => [field, 0])) };
+        result.source = file;
+        result.started = start;
+        result.initialScope = currentScope;
+        result.firstObserved = Infinity;
+        result.lastObserved = -Infinity;
+        result.parent = typeof parent === 'string' ? parent : null;
+        result.forkedFrom = typeof data.forked_from_id === 'string' ? data.forked_from_id : null;
+        result.detail = options.detail ? auditDetail(options.limit ?? 200) : null;
         if (currentScope) touch(start);
         continue;
       }
@@ -276,6 +307,7 @@ async function session(file, scope, since, until) {
       result.latest = Math.max(result.latest, when);
       result.ownRows++;
       const scheduled = typeof data.turn_id === 'string' ? data.turn_id : '';
+      const ref = result.detail && rowReference(lineNumber, when, scheduled);
       if (row.type === 'turn_context') {
         if (data.cwd !== undefined) {
           // A start marker may precede its corresponding context record.
@@ -286,45 +318,58 @@ async function session(file, scope, since, until) {
           }
           currentScope = nextScope;
           if (turns.has(scheduled)) turns.get(scheduled).inScope = currentScope;
+          if (scheduled) turnScopes.set(scheduled, currentScope);
         }
         if (numeric(data.model_context_window) && data.model_context_window > 0) modelWindow = data.model_context_window;
         const model = label(data.model);
         const effort = label(data.effort ?? data.reasoning_effort);
-        settings = { key: JSON.stringify([scheduled || when, model, effort]), model, effort };
+        settings = { key: JSON.stringify([scheduled || when, model, effort]), model, effort, modelWindow };
+        if (scheduled) turnSettings.set(scheduled, settings);
       }
       if (event === 'task_started' || event === 'turn_started') {
         modelWindow = numeric(data.model_context_window) && data.model_context_window > 0 ? data.model_context_window : undefined;
         settings = undefined;
-        turns.set(scheduled, { start: when, inScope: currentScope });
+        turns.set(scheduled, { start: when, inScope: currentScope, ref });
         continue;
       }
+      const recordedSettings = turnSettings.get(scheduled) ?? settings;
       if (event === 'task_complete' || event === 'turn_complete' || event === 'turn_aborted') {
         const opened = turns.get(scheduled);
         turns.delete(scheduled);
         const from = numeric(data.duration_ms) && data.duration_ms <= when ? when - data.duration_ms : opened?.start;
-        if (opened?.inScope ?? currentScope) {
+        if (opened ? opened.inScope : currentScope) {
           if (inPeriod(when)) count(result, event === 'turn_aborted' ? 'abortedTurns' : 'completedTurns');
           if (from === undefined || from > when) {
-            if (inPeriod(when)) result.incompleteTurns++;
+            if (inPeriod(when)) {
+              result.incompleteTurns++;
+              result.detail?.turn(ref, { started: null, ended: ref.timestamp, status: 'incomplete',
+                boundary: 'end-only' });
+            }
           } else if (from < until && when >= since) {
             intervals.push([Math.max(since, start, from), Math.min(until, when)]);
             result.overlappingTurns++;
             result.matched = true;
             touch(Math.max(start, from));
             touch(when);
-            observeSettings();
+            result.detail?.turn(ref, { started: new Date(Math.max(start, from)).toISOString(),
+              ended: ref.timestamp, status: event === 'turn_aborted' ? 'aborted' : 'completed',
+              boundary: numeric(data.duration_ms) && data.duration_ms <= when ? 'duration' : 'paired-start' });
+            observeSettings(recordedSettings);
           }
         }
       }
-      if (currentScope === undefined && inPeriod(when)) {
+      const rowScope = turnScopes.has(scheduled) ? turnScopes.get(scheduled) : currentScope;
+      if (rowScope === undefined && inPeriod(when)) {
         unknownScope = true;
         result.unresolvedWorkspaceRows++;
       }
-      const report = currentScope === true && inPeriod(when);
-      if (currentScope) touch(when);
+      const report = rowScope === true && inPeriod(when);
+      result.detail?.event(row, ref, result.id, report, line);
+      if (rowScope) touch(when);
       if (report) {
         result.matched = true;
-        observeSettings();
+        observe(when);
+        observeSettings(recordedSettings);
         recordEvents(result, row, calls);
         if (row.type === 'token_usage_record' && !data.thread_id && hasUsage(data.usage)) result.ambiguousTokenSnapshots++;
         if ((row.type === 'token_usage_record' && !hasUsage(data.usage)) ||
@@ -337,7 +382,7 @@ async function session(file, scope, since, until) {
         if (id && prior) {
           replayedNative = data;
           if (report) {
-            result.nativeRecords.push([id, usage(data.usage), prior.report]);
+            result.nativeRecords.push([id, usage(data.usage), prior.report, ref]);
             if (!prior.report || !sameUsage(prior.usage, data.usage)) result.ambiguousTokenSnapshots++;
           }
         } else {
@@ -351,7 +396,7 @@ async function session(file, scope, since, until) {
           })) result.nativeUsageGaps++;
           if (id) nativeResponses.set(id, { usage: data.usage, report });
           if (report) {
-            if (id) result.nativeRecords.push([id, usage(data.usage), true]);
+            if (id) result.nativeRecords.push([id, usage(data.usage), true, ref]);
             else result.ambiguousTokenSnapshots++;
           }
         }
@@ -376,11 +421,14 @@ async function session(file, scope, since, until) {
       }
       if (report) {
         result.tokenSnapshots++;
-        recordContext(result.context, info, modelWindow);
+        recordContext(result.context, info, recordedSettings?.modelWindow ?? modelWindow);
       }
       const needsBaseline = legacyHistory || result.role !== 'root' || start < since || changedScope || result.malformedRows > 0;
       const amounts = snapshotUsage(info, counters, result, needsBaseline, report);
-      if (report) addUsage(result.tokens, amounts);
+      if (report) {
+        addUsage(result.tokens, amounts);
+        result.detail?.usage('legacyUsage', ref, amounts, { requestSize: info.last_token_usage?.input_tokens });
+      }
     }
     if (decoded) {
       const error = await decoded;
@@ -392,6 +440,9 @@ async function session(file, scope, since, until) {
         result.incompleteTurns++;
         result.matched = true;
         touch(turn.start);
+        if (inPeriod(turn.start)) observe(turn.start);
+        result.detail?.turn(turn.ref, { started: new Date(turn.start).toISOString(),
+          ended: null, status: 'incomplete', boundary: 'start-only' });
       }
     }
     return { ...result, fingerprint: inputHash.digest('hex'), unknownScope, activeMs: activeMilliseconds(intervals) };
@@ -408,19 +459,24 @@ function addUsage(target, values) {
   }
 }
 
-export async function audit(locations, repo, since, until) {
+export async function audit(locations, repo, since, until, options = {}) {
   const sessions = new Map();
-  const scope = repositoryScope(realpathSync(repo));
+  const scope = repositoryScope(realpathSync(repo), options.recordedRoot);
   let unsupportedLogs = 0;
   let unreadableLogs = 0;
   let duplicates = 0;
   let differingCopies = 0;
+  let unverifiedWorkspaces = 0;
   const discovered = new Set();
   for (const location of locations) {
     try {
       const found = [...files(location)];
       if (!found.length && lstatSync(location).isFile()) unsupportedLogs++;
-      for (const file of found) discovered.add(path.resolve(file));
+      for (const file of found) {
+        if (options.nativeFilenameId && !path.basename(file).endsWith(`-${options.sessionId}.jsonl`) &&
+          !path.basename(file).endsWith(`-${options.sessionId}.jsonl.zst`)) continue;
+        discovered.add(path.resolve(file));
+      }
     } catch {
       unreadableLogs++;
     }
@@ -428,12 +484,13 @@ export async function audit(locations, repo, since, until) {
   for (const file of [...discovered].sort()) {
     let value;
     try {
-      value = await session(file, scope, since, until);
+      value = await session(file, scope, since, until, options);
     } catch {
       unreadableLogs++;
       continue;
     }
     if (value.unsupported) unsupportedLogs++;
+    if (value.unverifiedWorkspace) unverifiedWorkspaces++;
     if (!value.id) continue;
     const prior = sessions.get(value.id);
     if (prior) {
@@ -444,18 +501,31 @@ export async function audit(locations, repo, since, until) {
   }
   const all = [...sessions.values()];
   const matched = all.filter(item => item.matched);
+  const candidate = item => ({
+    id: item.id, role: item.role, parent: item.parent, forkedFrom: item.forkedFrom, source: item.source,
+    started: new Date(item.started).toISOString(),
+    firstObservedInScope: Number.isFinite(item.firstObserved) ? new Date(item.firstObserved).toISOString() : null,
+    lastObservedInScope: Number.isFinite(item.lastObserved) ? new Date(item.lastObserved).toISOString() : null,
+  });
+  if (options.list) return {
+    candidates: all.filter(item => item.matched || (item.initialScope && item.started >= since && item.started < until))
+      .sort((a, b) => (Number.isFinite(b.lastObserved) ? b.lastObserved : b.started) -
+        (Number.isFinite(a.lastObserved) ? a.lastObserved : a.started) || a.id.localeCompare(b.id)).map(candidate),
+    unverifiedWorkspaces, unreadableLogs, unsupportedLogs, duplicates, differingCopies,
+  };
   const sum = (field, items = matched) => items.reduce((total, item) => total + item[field], 0);
   const responses = new Map();
   let duplicateResponses = 0;
   let conflictingResponses = 0;
   for (const item of matched) {
-    for (const [id, amounts, attributable] of item.nativeRecords) {
+    for (const [id, amounts, attributable, ref] of item.nativeRecords) {
       if (!attributable || responses.has(id)) {
         duplicateResponses++;
         if (responses.has(id) && !sameUsage(responses.get(id), amounts)) conflictingResponses++;
       } else {
         responses.set(id, amounts);
         addUsage(item.tokens, amounts);
+        item.detail?.usage('nativeUsage', ref, amounts, { id, requestSize: amounts.input_tokens });
       }
     }
   }
@@ -506,6 +576,11 @@ export async function audit(locations, repo, since, until) {
     abortedTurns: sum('abortedTurns'), incompleteTurns: sum('incompleteTurns'),
     observedEvents,
     unavailable: ['billing or credits', 'exclusive model compute time', 'verification outcomes', 'confirmed rework or human intervention'],
+    ...(options.detail ? {
+      window: { since: Number.isFinite(since) ? new Date(since).toISOString() : null,
+        untilExclusive: Number.isFinite(until) ? new Date(until).toISOString() : null },
+      details: matched.map(item => ({ ...candidate(item), ...item.detail.report() })),
+    } : {}),
   };
 }
 
@@ -515,15 +590,48 @@ function date(value) {
   return ms;
 }
 
+function boundary(value) {
+  if (value.length === 10) return date(value);
+  const ms = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value) ? Date.parse(value) : NaN;
+  if (!Number.isFinite(ms) || new Date(ms).toISOString() !== value.replace(/(?<=:\d{2})Z$/, '.000Z')) {
+    throw new Error('Provide a UTC date or UTC timestamp with seconds and optional milliseconds.');
+  }
+  return ms;
+}
+
 async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     repo: { type: 'string' }, since: { type: 'string' }, until: { type: 'string' },
+    session: { type: 'string' }, 'recorded-root': { type: 'string' },
+    list: { type: 'boolean' }, detail: { type: 'boolean' }, limit: { type: 'string' },
   } });
-  if (!values.repo || !positionals.length) throw new Error('Usage: npm run audit:sessions -- --repo DIR --since YYYY-MM-DD --until YYYY-MM-DD LOG_PATH...');
-  const since = date(values.since);
-  const until = date(values.until);
+  if (!values.repo || (!values.session && (!values.since || !values.until))) {
+    throw new Error('Provide --repo DIR and both --since and --until, or --repo DIR and --session ID. Log paths are optional.');
+  }
+  if (values.session !== undefined && !/^[a-z\d][a-z\d._-]{0,127}$/i.test(values.session)) {
+    throw new Error('Provide a valid session ID.');
+  }
+  if ((values.detail && (!values.session || values.list)) || (values.limit !== undefined && !values.detail)) {
+    throw new Error('--detail requires one --session and cannot be combined with --list. --limit requires --detail.');
+  }
+  const limit = values.limit === undefined ? 200 : Number(values.limit);
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 2000) throw new Error('--limit must be between 1 and 2000.');
+  const recordedRoot = values['recorded-root'];
+  if (recordedRoot !== undefined && (!path.isAbsolute(recordedRoot) || path.normalize(recordedRoot) !== recordedRoot)) {
+    throw new Error('--recorded-root requires the verified, absolute historical workspace path.');
+  }
+  if (!positionals.length && !values.list && !values.session) {
+    throw new Error('Use --list or --session for native discovery, or supply explicit log paths for an aggregate.');
+  }
+  const since = values.since === undefined ? -Infinity : boundary(values.since);
+  const until = values.until === undefined ? Infinity : boundary(values.until);
   if (until <= since) throw new Error('The until date must be after since (exclusive).');
-  console.log(JSON.stringify(await audit(positionals.map(location => path.resolve(location)), realpathSync(values.repo), since, until), null, 2));
+  const nativeRoots = ['sessions', 'archived_sessions'].map(name => path.join(process.env.CODEX_HOME || path.join(homedir(), '.codex'), name));
+  const locations = positionals.length ? positionals.map(location => path.resolve(location)) : nativeRoots;
+  console.log(JSON.stringify(await audit(locations, values.repo, since, until, {
+    list: values.list, detail: values.detail, sessionId: values.session, recordedRoot, limit,
+    nativeFilenameId: !positionals.length && values.session,
+  }), null, 2));
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

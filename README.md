@@ -46,6 +46,8 @@ This recreates the skills at their recorded commits. Use a release tag, or a ful
 
 ## Maintainers
 
+For a read-only execution audit, ask `Audit the last execution of test-proj`, `Audit execution <session-id>`, `Audit <product> for <date range>`, or `Compare execution A and B`. Open the central checkout in a separate local session with access to the product and its evidence. [Focused execution audit](maintenance/execution-audit.md)
+
 Open the central repository and ask **“Run the periodic system audit.”** The agent follows the [central maintenance procedure](https://github.com/Melon2703/development-agent-system/blob/main/maintenance/periodic-audit.md). Ask **“Update upstream skills”** to run only the [focused procedure](https://github.com/Melon2703/development-agent-system/blob/main/maintenance/periodic-audit.md#update-upstream-skills). The fitting cadence depends on how much comparable work is available, and the audit runs on request.
 
 Run `npm ci --ignore-scripts`, `npm test`, and `npm pack --dry-run`. Before publishing, verify the actual private-GitHub `npx` path and all eight skills in an isolated product. Check restoration from its committed lock, full and selective updates, any changed dependencies, and a failed update followed by a successful retry. Validate the prior release and install the candidate from an authorized private release ref. Publish the reviewed snapshot to `main` and tag the release when the checks pass. The package version is recorded in each installed workflow receipt. See the [changelog](https://github.com/Melon2703/development-agent-system/blob/main/CHANGELOG.md) and [human guide](https://github.com/Melon2703/development-agent-system/tree/main/guide).
