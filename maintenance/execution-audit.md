@@ -2,6 +2,8 @@
 
 Run from a separate local session in the central checkout. Keep the work read-only for the product, design, evidence and workflow. The deliverables are a private Markdown report outside version control and a short chat summary. Periodic system maintenance, upstream skills and release work have separate entry points.
 
+For an existing portable package, validate and replay it using [Audit evidence](execution-evidence.md#validate-and-audit). Same-device audits can continue with native discovery below. Export runs only on explicit request.
+
 ## 1. Resolve the execution
 
 - **Latest product execution.** Resolve the product from the authorized local checkout and records. Start discovery with a recent bounded window, such as the last 30 days. Identify the most recent relevant task from its work record and user/turn anchors. A recent audit, recovery, tooling test, approval review or support turn can occur after delivery. Expand the window only when it helps resolve the requested task.

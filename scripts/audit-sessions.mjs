@@ -168,11 +168,22 @@ function activeMilliseconds(intervals) {
   return total;
 }
 
+function* snapshotLines(snapshot) {
+  for (let start = 0; start < snapshot.length;) {
+    const end = snapshot.indexOf(10, start);
+    if (end < 0) throw new Error('Expected a complete-line input snapshot.');
+    yield snapshot.toString('utf8', start, snapshot[end - 1] === 13 ? end - 1 : end);
+    start = end + 1;
+  }
+}
+
 async function session(file, repository, since, until, options) {
-  const input = createReadStream(file);
-  const decoder = file.endsWith('.zst') ? createZstdDecompress() : null;
+  const snapshot = options.snapshots?.get(file);
+  const input = snapshot ? null : createReadStream(file);
+  const decoder = input && file.endsWith('.zst') ? createZstdDecompress() : null;
   const decoded = decoder && pipeline(input, decoder).then(() => null, error => error);
-  const lines = createInterface({ input: decoder ?? input, crlfDelay: Infinity });
+  const reader = input && createInterface({ input: decoder ?? input, crlfDelay: Infinity });
+  const lines = snapshot ? snapshotLines(snapshot) : reader;
   let result;
   let scope;
   let lineNumber = 0;
@@ -447,8 +458,8 @@ async function session(file, repository, since, until, options) {
     }
     return { ...result, fingerprint: inputHash.digest('hex'), unknownScope, activeMs: activeMilliseconds(intervals) };
   } finally {
-    lines.close();
-    input.destroy();
+    reader?.close();
+    input?.destroy();
     decoder?.destroy();
   }
 }
@@ -461,14 +472,14 @@ function addUsage(target, values) {
 
 export async function audit(locations, repo, since, until, options = {}) {
   const sessions = new Map();
-  const scope = repositoryScope(realpathSync(repo), options.recordedRoot);
+  const scope = options.snapshots ? () => options.workspaceScope : repositoryScope(realpathSync(repo), options.recordedRoot);
   let unsupportedLogs = 0;
   let unreadableLogs = 0;
   let duplicates = 0;
   let differingCopies = 0;
   let unverifiedWorkspaces = 0;
-  const discovered = new Set();
-  for (const location of locations) {
+  const discovered = new Set(options.snapshots?.keys());
+  for (const location of options.snapshots ? [] : locations) {
     try {
       const found = [...files(location)];
       if (!found.length && lstatSync(location).isFile()) unsupportedLogs++;
@@ -485,7 +496,8 @@ export async function audit(locations, repo, since, until, options = {}) {
     let value;
     try {
       value = await session(file, scope, since, until, options);
-    } catch {
+    } catch (error) {
+      if (options.snapshots) throw error;
       unreadableLogs++;
       continue;
     }
@@ -590,7 +602,7 @@ function date(value) {
   return ms;
 }
 
-function boundary(value) {
+export function boundary(value) {
   if (value.length === 10) return date(value);
   const ms = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value) ? Date.parse(value) : NaN;
   if (!Number.isFinite(ms) || new Date(ms).toISOString() !== value.replace(/(?<=:\d{2})Z$/, '.000Z')) {
