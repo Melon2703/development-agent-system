@@ -10,7 +10,7 @@ Implement the approved production experience or assemble changed code and its de
 - **Required for routine work** The inline approved scope or delegation and relevant intent references. Escalate material changes to the appropriate decision stage.
 - **Required for other user-facing changes** Approved `selected-ux` and either `approved-design` or a `runtime-approval` explicitly accepted as the production visual and behavioral reference.
 - **Required to start a unit** Applicable production components or authority to build them in this unit, approved usage constraints, and any validation explicitly required before that work. Where a unit consumes new shared assets, it needs their approved production coverage.
-- **Required to close integration** Ready `behavior-build` for assigned separate behavior lanes, available real dependencies at the candidate revision, and an approved `system-release` where the initial greenfield UI or shared changes are in scope. An unblocked unit can start earlier against approved contracts and permitted fixtures.
+- **Required to close integration** Ready `behavior-build` for assigned separate behavior lanes and available real dependencies at the candidate revision. Require an approved `system-release` for initial shared-system coverage or new or changed shared assets the scope requires in production. An unblocked unit can start earlier against approved contracts and permitted fixtures.
 - **Optional** Exact design references and component mappings, implementation constraints, and prototype code suitable for production reuse.
 
 ## Preconditions and policies

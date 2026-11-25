@@ -81,39 +81,60 @@ function snapshotUsage(info, counters, result, uncertainBaseline, report) {
   const amounts = {};
   let reset = false;
   let incomplete = false;
+  const latestNative = counters.latestNative;
+  const pairedNative = latestNative && (
+    hasUsage(latestNative.thread_token_usage) && hasUsage(total)
+      ? sameUsage(latestNative.thread_token_usage, total)
+      : sameUsage(latestNative.usage, last));
   for (const field of tokenFields) {
     const previous = counters.total[field];
     const current = numeric(total?.[field]) ? total[field] : undefined;
     const increment = numeric(last?.[field]) ? last[field] : undefined;
+    const interim = counters.interim[field] ?? 0;
     if (current !== undefined) counters.total[field] = current;
-    if (current === undefined && increment === undefined) continue;
     if (current !== undefined && previous !== undefined && current < previous) reset = true;
-    if (counters.native.length) continue;
+    if (latestNative) {
+      // Native responses are counted separately. Infer no remainder between a
+      // native record and a mismatching snapshot: its attribution is unknown.
+      const nativeAmount = counters.nativeUsage[field] ?? 0;
+      if (!pairedNative || (current !== undefined && current !== (previous ?? 0) + interim + nativeAmount)) incomplete = true;
+      if (current === undefined) {
+        if (nativeAmount) counters.interim[field] = interim + nativeAmount;
+      } else delete counters.interim[field];
+      continue;
+    }
+    if (current === undefined && increment === undefined) continue;
     if (current === undefined) {
       // The next cumulative snapshot already includes this incremental event.
       counters.interim[field] = (counters.interim[field] ?? 0) + increment;
       amounts[field] = increment;
     } else {
-      const interim = counters.interim[field] ?? 0;
       delete counters.interim[field];
       if (previous === undefined && !uncertainBaseline && !interim) amounts[field] = current;
-      else if (previous !== undefined && current >= previous + interim) amounts[field] = current - previous - interim;
-      else if (increment !== undefined) {
+      else if (previous !== undefined && current >= previous + interim) {
+        const delta = current - previous - interim;
+        if (report && counters.baselineInScope[field] === false && delta !== increment && delta !== 0) {
+          // An aggregate crossing the cutoff or a workspace change might
+          // include unobserved usage outside the selected scope.
+          incomplete = true;
+          if (increment !== undefined && increment <= delta) amounts[field] = increment;
+        } else amounts[field] = delta;
+      }
+      else if (previous === undefined && current === interim) amounts[field] = 0;
+      else if (increment !== undefined && increment <= current - (previous === undefined ? interim : 0)) {
         amounts[field] = increment;
         if (previous === undefined && current !== increment + interim) incomplete = true;
       }
       else incomplete = true;
     }
   }
+  for (const field of tokenFields) {
+    if (numeric(total?.[field])) counters.baselineInScope[field] = report;
+  }
   if (report && reset) result.decreasingTokenCounters++;
   if (report && incomplete) result.ambiguousTokenSnapshots++;
-  if (counters.native.length) {
-    const latest = counters.native.at(-1);
-    if (report && (counters.native.length > 1 ||
-      (!sameUsage(latest.usage, last) && !sameUsage(latest.thread_token_usage, total)))) result.ambiguousTokenSnapshots++;
-    counters.native.length = 0;
-    counters.interim = {};
-  }
+  counters.latestNative = undefined;
+  counters.nativeUsage = {};
   return amounts;
 }
 
@@ -149,13 +170,17 @@ async function session(file, scope, since, until) {
   let legacyHistory;
   let inherited;
   let modelWindow;
-  let lastSnapshot;
   let checkpoint;
+  let replayedNative;
   let settings;
   let unknownScope = false;
+  let changedScope = false;
   const calls = new Set();
   const observedSettings = new Set();
-  const counters = { total: {}, interim: {}, native: [] };
+  const snapshots = new Set();
+  const nativeResponses = new Map();
+  const inputHash = createHash('sha256');
+  const counters = { total: {}, interim: {}, baselineInScope: {}, latestNative: undefined, nativeUsage: {} };
   const turns = new Map();
   const intervals = [];
   const inPeriod = when => when >= since && when < until;
@@ -173,6 +198,7 @@ async function session(file, scope, since, until) {
   try {
     for await (const line of lines) {
       if (!line.trim()) continue;
+      inputHash.update(line).update('\n');
       let row;
       try {
         row = JSON.parse(line);
@@ -196,9 +222,10 @@ async function session(file, scope, since, until) {
         inherited = legacyHistory;
         currentScope = scope(data.cwd);
         result = { id: data.id, role, first: Infinity, last: -Infinity, latest: start, ownRows: 0, matched: false,
-          malformedRows: 0, untimedRows: 0, tokenSnapshots: 0, nativeRecords: [],
-          decreasingTokenCounters: 0, ambiguousTokenSnapshots: 0, ambiguousHistoryRows: 0, excludedHistoryRows: 0,
-          unresolvedWorkspaceRows: 0, incompleteTurns: 0, completedTurns: 0, activeMs: 0, tokens: {},
+          malformedRows: 0, untimedRows: 0, tokenSnapshots: 0, nativeRecords: [], duplicateSnapshots: 0, unsupportedUsageRows: 0,
+          decreasingTokenCounters: 0, ambiguousTokenSnapshots: 0, nativeUsageGaps: 0, ambiguousHistoryRows: 0, excludedHistoryRows: 0,
+          unresolvedWorkspaceRows: 0, incompleteTurns: 0, completedTurns: 0, abortedTurns: 0, overlappingTurns: 0,
+          activeMs: 0, tokens: {},
           models: Object.create(null), reasoningEfforts: Object.create(null),
           context: { windows: new Set(), samples: 0, peakPercent: null },
           ...Object.fromEntries(eventFields.map(field => [field, 0])) };
@@ -235,6 +262,9 @@ async function session(file, scope, since, until) {
           // A resumed window can emit a prior request's counters as an initial snapshot.
           Object.assign(counters.total, usage(info.total_token_usage));
           counters.interim = {};
+          for (const field of tokenFields) {
+            if (numeric(info.total_token_usage?.[field])) counters.baselineInScope[field] = false;
+          }
           if (currentScope && inPeriod(when)) result.excludedHistoryRows++;
           continue;
         }
@@ -249,7 +279,12 @@ async function session(file, scope, since, until) {
       if (row.type === 'turn_context') {
         if (data.cwd !== undefined) {
           // A start marker may precede its corresponding context record.
-          currentScope = scope(data.cwd);
+          const nextScope = scope(data.cwd);
+          if (nextScope !== currentScope) {
+            changedScope = true;
+            for (const field of tokenFields) counters.baselineInScope[field] = false;
+          }
+          currentScope = nextScope;
           if (turns.has(scheduled)) turns.get(scheduled).inScope = currentScope;
         }
         if (numeric(data.model_context_window) && data.model_context_window > 0) modelWindow = data.model_context_window;
@@ -268,11 +303,12 @@ async function session(file, scope, since, until) {
         turns.delete(scheduled);
         const from = numeric(data.duration_ms) && data.duration_ms <= when ? when - data.duration_ms : opened?.start;
         if (opened?.inScope ?? currentScope) {
+          if (inPeriod(when)) count(result, event === 'turn_aborted' ? 'abortedTurns' : 'completedTurns');
           if (from === undefined || from > when) {
             if (inPeriod(when)) result.incompleteTurns++;
           } else if (from < until && when >= since) {
             intervals.push([Math.max(since, start, from), Math.min(until, when)]);
-            result.completedTurns++;
+            result.overlappingTurns++;
             result.matched = true;
             touch(Math.max(start, from));
             touch(when);
@@ -291,24 +327,58 @@ async function session(file, scope, since, until) {
         observeSettings();
         recordEvents(result, row, calls);
         if (row.type === 'token_usage_record' && !data.thread_id && hasUsage(data.usage)) result.ambiguousTokenSnapshots++;
+        if ((row.type === 'token_usage_record' && !hasUsage(data.usage)) ||
+          (event === 'token_count' && !hasUsage(info?.total_token_usage) && !hasUsage(info?.last_token_usage))) result.unsupportedUsageRows++;
         if (row.type === 'turn_context') recordContext(result.context, null, modelWindow);
       }
       if (native) {
-        counters.native.push(data);
-        if (report) {
-          if (typeof data.response_id === 'string' && data.response_id) result.nativeRecords.push([data.response_id, usage(data.usage)]);
-          else result.ambiguousTokenSnapshots++;
+        const id = typeof data.response_id === 'string' && data.response_id;
+        const prior = nativeResponses.get(id);
+        if (id && prior) {
+          replayedNative = data;
+          if (report) {
+            result.nativeRecords.push([id, usage(data.usage), prior.report]);
+            if (!prior.report || !sameUsage(prior.usage, data.usage)) result.ambiguousTokenSnapshots++;
+          }
+        } else {
+          replayedNative = undefined;
+          counters.latestNative = data;
+          addUsage(counters.nativeUsage, data.usage);
+          if (report && tokenFields.some(field => {
+            const total = data.thread_token_usage?.[field];
+            return numeric(total) && total !== (counters.total[field] ?? 0) +
+              (counters.interim[field] ?? 0) + (counters.nativeUsage[field] ?? 0);
+          })) result.nativeUsageGaps++;
+          if (id) nativeResponses.set(id, { usage: data.usage, report });
+          if (report) {
+            if (id) result.nativeRecords.push([id, usage(data.usage), true]);
+            else result.ambiguousTokenSnapshots++;
+          }
         }
       }
       if (!info || (!hasUsage(info.total_token_usage) && !hasUsage(info.last_token_usage))) continue;
+      const replay = replayedNative;
+      replayedNative = undefined;
       const key = JSON.stringify([row.timestamp, usage(info.total_token_usage), usage(info.last_token_usage)]);
-      if (key === lastSnapshot) continue;
-      lastSnapshot = key;
+      if (snapshots.has(key)) {
+        if (report) result.duplicateSnapshots++;
+        continue;
+      }
+      snapshots.add(key);
+      if (replay && sameUsage(replay.usage, info.last_token_usage) &&
+        (!hasUsage(info.total_token_usage) || sameUsage(replay.thread_token_usage, info.total_token_usage))) {
+        if (report) {
+          result.duplicateSnapshots++;
+          // Equal increments without a cumulative anchor can also be distinct requests.
+          if (!hasUsage(info.total_token_usage)) result.ambiguousTokenSnapshots++;
+        }
+        continue;
+      }
       if (report) {
         result.tokenSnapshots++;
         recordContext(result.context, info, modelWindow);
       }
-      const needsBaseline = legacyHistory || result.role !== 'root' || start < since || result.malformedRows > 0;
+      const needsBaseline = legacyHistory || result.role !== 'root' || start < since || changedScope || result.malformedRows > 0;
       const amounts = snapshotUsage(info, counters, result, needsBaseline, report);
       if (report) addUsage(result.tokens, amounts);
     }
@@ -324,7 +394,7 @@ async function session(file, scope, since, until) {
         touch(turn.start);
       }
     }
-    return { ...result, unknownScope, activeMs: activeMilliseconds(intervals) };
+    return { ...result, fingerprint: inputHash.digest('hex'), unknownScope, activeMs: activeMilliseconds(intervals) };
   } finally {
     lines.close();
     input.destroy();
@@ -344,6 +414,7 @@ export async function audit(locations, repo, since, until) {
   let unsupportedLogs = 0;
   let unreadableLogs = 0;
   let duplicates = 0;
+  let differingCopies = 0;
   const discovered = new Set();
   for (const location of locations) {
     try {
@@ -365,19 +436,25 @@ export async function audit(locations, repo, since, until) {
     if (value.unsupported) unsupportedLogs++;
     if (!value.id) continue;
     const prior = sessions.get(value.id);
-    if (prior) duplicates++;
+    if (prior) {
+      duplicates++;
+      if (value.fingerprint !== prior.fingerprint) differingCopies++;
+    }
     if (!prior || value.latest > prior.latest || (value.latest === prior.latest && value.ownRows > prior.ownRows)) sessions.set(value.id, value);
   }
   const all = [...sessions.values()];
   const matched = all.filter(item => item.matched);
   const sum = (field, items = matched) => items.reduce((total, item) => total + item[field], 0);
-  const responses = new Set();
+  const responses = new Map();
   let duplicateResponses = 0;
+  let conflictingResponses = 0;
   for (const item of matched) {
-    for (const [id, amounts] of item.nativeRecords) {
-      if (responses.has(id)) duplicateResponses++;
-      else {
-        responses.add(id);
+    for (const [id, amounts, attributable] of item.nativeRecords) {
+      if (!attributable || responses.has(id)) {
+        duplicateResponses++;
+        if (responses.has(id) && !sameUsage(responses.get(id), amounts)) conflictingResponses++;
+      } else {
+        responses.set(id, amounts);
         addUsage(item.tokens, amounts);
       }
     }
@@ -395,24 +472,38 @@ export async function audit(locations, repo, since, until) {
   const context = matched.filter(item => item.context.samples);
   const scopes = matched.map(item => [Math.max(since, item.first), Math.min(until, item.last)]);
   const ambiguousHistoryRows = sum('ambiguousHistoryRows', all);
+  const coverageReasons = Object.entries({
+    unsupportedLogs, unreadableLogs, differingCopies, conflictingResponses, ambiguousHistoryRows,
+    unresolvedWorkspaceRows: sum('unresolvedWorkspaceRows', all),
+    malformedRows: sum('malformedRows', all), untimedRows: sum('untimedRows', all),
+    decreasingTokenCounters: sum('decreasingTokenCounters'), ambiguousTokenSnapshots: sum('ambiguousTokenSnapshots'),
+    unsupportedUsageRows: sum('unsupportedUsageRows'), nativeUsageGaps: sum('nativeUsageGaps'),
+    sessionsWithoutTokenUsage: matched.filter(item => !hasUsage(item.tokens)).length,
+  }).filter(([, amount]) => amount > 0).map(([reason]) => reason);
   return {
     sessions: matched.length,
     sessionKinds: Object.fromEntries(['root', 'fork', 'subagent', 'approvalReview'].map(role => [role, matched.filter(item => item.role === role).length])),
-    duplicates, duplicateResponses, unsupportedLogs, unreadableLogs,
+    duplicates, differingCopies, duplicateResponses, conflictingResponses, unsupportedLogs, unreadableLogs,
     unresolvedWorkspaceLogs: all.filter(item => item.unknownScope).length,
     unresolvedWorkspaceRows: sum('unresolvedWorkspaceRows', all),
     malformedRows: sum('malformedRows', all), untimedRows: sum('untimedRows', all),
     excludedHistoryRows: sum('excludedHistoryRows', all), ambiguousHistoryRows,
-    tokenSnapshots: sum('tokenSnapshots'), nativeResponses: responses.size,
+    tokenSnapshots: sum('tokenSnapshots'), duplicateSnapshots: sum('duplicateSnapshots'), nativeResponses: responses.size,
+    unsupportedUsageRows: sum('unsupportedUsageRows'), nativeUsageGaps: sum('nativeUsageGaps'),
     tokenCoveredSessions: matched.filter(item => hasUsage(item.tokens)).length,
     decreasingTokenCounters: sum('decreasingTokenCounters'), ambiguousTokenSnapshots: sum('ambiguousTokenSnapshots'),
+    tokenCoverage: {
+      status: !matched.some(item => hasUsage(item.tokens)) ? 'unavailable' : coverageReasons.length ? 'partial' : 'observed',
+      reasons: coverageReasons,
+    },
     tokens, models: breakdown('models'), reasoningEfforts: breakdown('reasoningEfforts'),
     context: { windows: [...new Set(matched.flatMap(item => [...item.context.windows]))].sort((a, b) => a - b),
       samples: context.reduce((n, item) => n + item.context.samples, 0),
       peakObservedRequestPercent: context.length ? Math.max(...context.map(item => item.context.peakPercent)) : null },
     sessionSpanSeconds: matched.length ? Math.round(scopes.reduce((n, [first, last]) => n + Math.max(0, last - first), 0) / 1000) : null,
-    activeTurnSeconds: sum('completedTurns') ? Math.round(sum('activeMs') / 1000) : null,
-    completedTurns: sum('completedTurns'), incompleteTurns: sum('incompleteTurns'),
+    activeTurnSeconds: sum('overlappingTurns') ? Math.round(sum('activeMs') / 1000) : null,
+    overlappingTurns: sum('overlappingTurns'), completedTurns: sum('completedTurns'),
+    abortedTurns: sum('abortedTurns'), incompleteTurns: sum('incompleteTurns'),
     observedEvents,
     unavailable: ['billing or credits', 'exclusive model compute time', 'verification outcomes', 'confirmed rework or human intervention'],
   };

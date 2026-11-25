@@ -154,3 +154,96 @@ test('legacy fork history stays excluded and compressed logs are read without wr
   assert.equal(result.activeTurnSeconds, 10);
   assert.deepEqual(fs.readFileSync(file), compressed);
 });
+
+const totals = total_tokens => ({ input_tokens: total_tokens, total_tokens });
+const snapshot = (time, total, last) => row('event_msg', { type: 'token_count', info: {
+  total_token_usage: total === null ? null : totals(total), last_token_usage: totals(last),
+} }, time);
+
+test('nonadjacent incremental replay does not add usage or collapse later equal increments', async t => {
+  const { repo, tmp, create } = fixture(t);
+  const replay = snapshot(1, null, 10);
+  const meta = row('session_meta', { id: 'replay', cwd: repo });
+  create('replay', meta, replay, snapshot(2, null, 7), replay);
+  const result = await audit([tmp], repo, start, end);
+  assert.equal(result.tokens.total_tokens.count, 17);
+  assert.equal(result.duplicateSnapshots, 1);
+  create('replay', meta, replay, snapshot(2, null, 7), replay, snapshot(3, null, 10));
+  assert.equal((await audit([tmp], repo, start, end)).tokens.total_tokens.count, 27);
+});
+
+test('a matching last increment cannot make an unpaired native and cumulative gap complete', async t => {
+  const { repo, tmp, create } = fixture(t);
+  const meta = row('session_meta', { id: 'mixed', cwd: repo });
+  const native = row('token_usage_record', {
+    thread_id: 'mixed', response_id: 'response', usage: totals(10), thread_token_usage: totals(110),
+  }, 2);
+  create('mixed', meta, snapshot(1, 100, 100), native, snapshot(3, 120, 10));
+  const partial = await audit([tmp], repo, start, end);
+  assert.equal(partial.tokens.total_tokens.count, 110);
+  assert.deepEqual(partial.tokenCoverage, { status: 'partial', reasons: ['ambiguousTokenSnapshots'] });
+  create('mixed', meta, snapshot(1, 100, 100), native, snapshot(2, 110, 10), snapshot(3, 120, 10));
+  const paired = await audit([tmp], repo, start, end);
+  assert.equal(paired.tokens.total_tokens.count, 120);
+  assert.deepEqual(paired.tokenCoverage, { status: 'observed', reasons: [] });
+});
+
+test('a cumulative anchor keeps native usage accounted across incremental-only snapshots', async t => {
+  const { repo, tmp, create } = fixture(t);
+  const meta = row('session_meta', { id: 'interim', cwd: repo });
+  const native = fields => row('token_usage_record', {
+    thread_id: 'interim', response_id: 'response', usage: totals(10), ...fields,
+  }, 2);
+  create('interim', meta, snapshot(1, 100, 100), native({}), snapshot(2, null, 10), snapshot(3, 120, 10));
+  const paired = await audit([tmp], repo, start, end);
+  assert.equal(paired.tokens.total_tokens.count, 120);
+  assert.equal(paired.tokenCoverage.status, 'observed');
+  create('interim', meta, native({ thread_token_usage: totals(110) }), snapshot(2, 110, 10));
+  const missingBaseline = await audit([tmp], repo, start, end);
+  assert.equal(missingBaseline.tokens.total_tokens.count, 10);
+  assert.equal(missingBaseline.tokenCoverage.status, 'partial');
+  create('interim', meta, native({}), snapshot(2, null, 10), snapshot(3, 10, 10));
+  assert.equal((await audit([tmp], repo, start, end)).tokens.total_tokens.count, 10);
+});
+
+test('disagreement in native-only counters is explicitly partial', async t => {
+  const { repo, tmp, create } = fixture(t);
+  const meta = row('session_meta', { id: 'native-only', cwd: repo });
+  const native = (time, amount, total) => row('token_usage_record', {
+    thread_id: 'native-only', response_id: 'response-' + time, usage: totals(amount), thread_token_usage: totals(total),
+  }, time);
+  create('native-only', meta, native(1, 100, 100), native(2, 10, 120));
+  const result = await audit([tmp], repo, start, end);
+  assert.equal(result.tokens.total_tokens.count, 110);
+  assert.deepEqual(result.tokenCoverage, { status: 'partial', reasons: ['nativeUsageGaps'] });
+});
+
+test('a repeated native response cannot add usage through a replayed companion snapshot', async t => {
+  const { repo, tmp, create } = fixture(t);
+  const meta = row('session_meta', { id: 'native-replay', cwd: repo });
+  const native = time => row('token_usage_record', {
+    thread_id: 'native-replay', response_id: 'response', usage: totals(10), thread_token_usage: totals(10),
+  }, time);
+  create('native-replay', meta, native(1), snapshot(1, null, 10), native(2), snapshot(2, null, 10));
+  const result = await audit([tmp], repo, start, end);
+  assert.equal(result.tokens.total_tokens.count, 10);
+  assert.equal(result.duplicateResponses, 1);
+  assert.equal(result.tokenCoverage.status, 'partial');
+});
+
+test('a cutoff replay stays outside the window and duration is separate from completion', async t => {
+  const { repo, tmp, create } = fixture(t);
+  const native = time => row('token_usage_record', {
+    thread_id: 'cutoff', response_id: 'response', usage: totals(10), thread_token_usage: totals(10),
+  }, time);
+  create('cutoff', row('session_meta', { id: 'cutoff', cwd: repo }, -10),
+    row('event_msg', { type: 'task_started', turn_id: 'open' }, -8), native(-1), native(1),
+    row('event_msg', { type: 'task_complete', turn_id: 'open' }, (end - start) / 1000));
+  const result = await audit([tmp], repo, start, end);
+  assert.equal(result.tokens.total_tokens.count, null);
+  assert.equal(result.duplicateResponses, 1);
+  assert.equal(result.tokenCoverage.status, 'unavailable');
+  assert.equal(result.overlappingTurns, 1);
+  assert.equal(result.completedTurns, 0);
+  assert.equal(result.activeTurnSeconds, (end - start) / 1000);
+});

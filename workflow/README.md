@@ -4,7 +4,7 @@ Use the smallest set of stages that can produce an approved, verified product ch
 
 ## Start here
 
-- **Greenfield** — Open a work record and start at [Product framing](stages/product-framing.md). Approve the problem, UX basis, technical plan, visual direction, and golden-slice scope before substantial construction. Record unresolved hypotheses and the evidence needed to select one.
+- **Greenfield** — Open a work record and start at [Product framing](stages/product-framing.md). Approve the problem, UX basis, technical plan, visual direction, and golden-slice scope before substantial construction. Record unresolved hypotheses and the evidence needed to select one. The approved scope establishes whether a reproducible runtime can serve as the canonical experience or separate design and shared-system deliverables are needed.
 - **Existing product or new feature** — Start at [Feature intake](stages/feature-intake.md). Reuse applicable approvals, contracts, components, and exact design references.
 - **Maintenance, drift, or new evidence** — Start at [Maintenance and evidence](stages/maintenance.md).
 - **Installing or adopting** — See [product setup](setup/product.md).

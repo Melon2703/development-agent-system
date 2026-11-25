@@ -94,11 +94,12 @@ function fixture(t) {
     save(path.join(integration, 'selected-skills-lock.json'), lock(name));
   }
   profile('old-skill');
-  const launch = (entry, args) => invoke(process.execPath, [path.join(pkg, entry), ...args], product, {
+  const launch = (entry, args, env) => invoke(process.execPath, [path.join(pkg, entry), ...args], product, {
     NODE_OPTIONS: `--import ${intercept}`,
     GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.file://${provider}.insteadOf`,
     GIT_CONFIG_VALUE_0: 'https://github.com/fixture/skills.git',
     DAS_TEST_FAIL: failure,
+    ...env,
   });
   const cli = (...args) => launch('bin/cli.mjs', args);
   let failure = '';
@@ -108,6 +109,44 @@ function fixture(t) {
 function passed(result) {
   assert.equal(result.status, 0, result.stderr);
 }
+
+test('interrupted update reports recovery before reading missing workflow and can be retried', t => {
+  const { product, pkg, cli, launch, profile } = fixture(t);
+  passed(cli('init'));
+  const productFile = path.join(product, 'product.txt');
+  const existingSkill = path.join(product, '.agents/skills/local/SKILL.md');
+  fs.mkdirSync(path.dirname(existingSkill));
+  write(productFile, 'product state');
+  write(existingSkill, 'local skill');
+  profile('old-skill', '2.0.1');
+  const interrupt = path.join(pkg, 'interrupt.mjs');
+  write(interrupt, `
+    import fs from 'node:fs';
+    import { syncBuiltinESMExports } from 'node:module';
+    const rename = fs.renameSync;
+    fs.renameSync = function (source, destination) {
+      rename(source, destination);
+      if (destination.endsWith('/.workflow-transaction/previous/0')) process.exit(97);
+    };
+    syncBuiltinESMExports();
+  `);
+  assert.equal(launch('bin/cli.mjs', ['update'], { NODE_OPTIONS: `--import ${interrupt}` }).status, 97);
+  const staging = path.join(product, '.workflow-transaction');
+  const [first] = JSON.parse(read(path.join(staging, 'recovery.json')));
+  const target = path.join(product, first.target);
+  assert.equal(first.existed, true);
+  assert.equal(fs.existsSync(target), false);
+  const validation = cli('validate');
+  assert.equal(validation.status, 1);
+  assert.match(validation.stderr, /interrupted recovery.*\.workflow-transaction.*Resolve installation conflicts/);
+  fs.renameSync(path.join(staging, 'previous/0'), target);
+  fs.rmSync(staging, { recursive: true });
+  passed(cli('validate'));
+  passed(cli('update'));
+  passed(cli('validate'));
+  assert.equal(read(productFile), 'product state');
+  assert.equal(read(existingSkill), 'local skill');
+});
 
 test('init, validate, restore, and no package added to product', t => {
   const { product, git, cli } = fixture(t);

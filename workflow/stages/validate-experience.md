@@ -7,7 +7,7 @@ Test consequential assumptions before broad implementation or shared-system comm
 ## Inputs
 
 - **Required** Approved `work-scope`, relevant product or UX assumptions, and a reviewable artifact capable of testing them.
-- **Required by question** Approved `approved-design` for visual validation, approved `runtime-approval` when an interaction prototype is needed, or ready `behavior-build` or `production-build` when the question requires production-like behavior. Initial greenfield stabilization requires evidence on the approved design, alongside runtime evidence for applicable behaviors.
+- **Required by question** Approved `approved-design` for a separate design deliverable, approved `runtime-approval` for runtime-only visual validation or interaction validation, or ready `behavior-build` or `production-build` when the question requires production-like behavior. Initial greenfield stabilization requires evidence on the approved design, alongside runtime evidence for applicable behaviors.
 - **Optional** User observations, analytics, prior validation, support evidence, accessibility feedback, and AI critique.
 
 ## Preconditions and policies

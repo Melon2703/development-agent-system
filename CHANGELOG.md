@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.2
+
+- Deduplicate replayed usage snapshots and report partial token coverage when native and cumulative records cannot be reconciled.
+- Allow a human-approved runtime revision to serve as the canonical greenfield experience when it satisfies scope and validation.
+- Route focused upstream skill checks through the central maintenance procedure and skip unchanged selections.
+- Show transaction recovery guidance before inspecting an interrupted installation.
+
 ## 2.2.1
 
 - Report Codex activity across reporting boundaries with native response usage, cumulative fallback, Git worktree scoping, fork and duplicate handling, context samples, and measured turn time.

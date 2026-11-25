@@ -2,7 +2,7 @@
 import * as fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assert, gitRoot, info, json, LOCK, output, RECEIPT, run, transaction, writeJSON } from '../lib/core.mjs';
+import { assert, gitRoot, info, json, LOCK, output, RECEIPT, run, TRANSACTION, transaction, transactionConflict, writeJSON } from '../lib/core.mjs';
 import { inspectWorkflow, prepareWorkflow, verifyStructure } from '../lib/workflow.mjs';
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -48,6 +48,8 @@ async function main([command, ...flags]) {
   const root = fs.realpathSync(process.cwd());
   const git = gitRoot(root);
   assert(!git || git === root, 'Run this command at the independent product repository root.');
+  const staging = path.join(root, TRANSACTION);
+  if (info(staging)) throw transactionConflict(staging);
   assert(git || command === 'init', 'This command requires an existing Git repository.');
   const workflowOnly = flags[0] === '--workflow';
   const skillsOnly = flags[0] === '--skills';

@@ -7,7 +7,8 @@ Verify the actual release candidate against approved product, design, engineerin
 ## Inputs
 
 - **Required** Approved `work-scope`, the exact ready `production-build` or standalone code-only `behavior-build`, and its applicable approved `selected-ux`, `approved-design` or `runtime-approval`, and `engineering-contract` references.
-- **Required as scoped** Real dependencies, approved `validation-record`, ready `mapping-record` for components delivery explicitly depends on, and relevant rollout or migration checks. A first verification pass can proceed while outstanding gate requirements are completed.
+- **Required for a greenfield golden slice** Approved `validation-record` bound to the applicable experience evidence.
+- **Required as scoped** Real dependencies, approved `validation-record` for other work needing validation, ready `mapping-record` for components delivery explicitly depends on, and relevant rollout or migration checks. A first verification pass can proceed while outstanding gate requirements are completed.
 - **Optional** Incremental check evidence, earlier findings, existing release checklist, and customer validation caveats.
 
 ## Preconditions and policies
