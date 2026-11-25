@@ -1,0 +1,49 @@
+# Integrate experience
+
+**ID** `integrate-experience` · **Owner** Codex
+
+Implement the approved production experience or assemble changed code and its dependencies at the real integration boundary.
+
+## Inputs
+
+- **Required for all work** Approved `work-scope` and any approved `engineering-contract` touched or consumed by this integration.
+- **Required for user-facing changes** Approved `selected-ux` and either `approved-design` or a `runtime-approval` explicitly accepted as the production visual and behavioral reference.
+- **Required to start a unit** Applicable production components or authority to build them in this unit, approved usage constraints, and any validation explicitly required before that work. Where a unit consumes new shared assets, it needs their approved production coverage.
+- **Required to close integration** Ready `behavior-build` for assigned separate behavior lanes, available real dependencies at the candidate revision, and an approved `system-release` where the initial greenfield UI or shared changes are in scope. An unblocked unit can start earlier against approved contracts and permitted fixtures.
+- **Optional** Exact Figma nodes and Code Connect mappings, implementation constraints, and prototype code suitable for production reuse.
+
+## Preconditions and policies
+
+Identify each real or fixture dependency and the owner of the final join. Apply [context and task briefs](../policies/context-and-task.md), [search and reuse](../policies/search-and-reuse.md), [parallel work](../policies/parallel-work.md), and [verification](../policies/verification.md).
+
+## Procedure
+
+1. Inspect exact UX, design, code, and contract references for the assigned scope. Reuse existing production components and patterns where they satisfy the approved requirements.
+2. Implement incrementally in production architecture, including agreed state transitions, responsive behavior, accessibility, and failure and recovery paths. Document any temporary fixtures and exercise the affected states.
+3. Join actual dependencies as their outputs become ready. Check compatible inputs, contract versions, agreed production behavior, and smoke tests on the joined candidate.
+4. Provide run instructions, exact candidate and dependency revisions, incremental evidence, remaining release checks, and design drift observations.
+
+## Outputs
+
+- `production-build` — Runnable joined production candidate with exact design and contract references, incremental checks, and release verification inputs.
+- In-progress fixture work may be handed off as a draft with named missing dependencies.
+
+## Acceptance and approval
+
+The ready candidate runs with its intended dependencies and implements the scoped design and behavior. The owner confirms incremental checks and accurate dependency references. Delivery still requires release verification.
+
+## Stop and parallel work
+
+Finish in-contract fixture work when useful. Pause final integration if real dependencies, approved decisions, or required production system coverage are missing. Split independent units by write target and assign one integration owner.
+
+## Routing
+
+| Outcome | Destination |
+| --- | --- |
+| Real candidate assembled | [Verify release](verify-release.md), or [Validate experience](validate-experience.md) first when product evidence depends on the candidate |
+| Fixture-backed implementation ready but real behavior lane pending | [Implement behavior](implement-behavior.md) for the affected lane, then [Integrate experience](integrate-experience.md) to join it |
+| Local code or integration defect | [Integrate experience](integrate-experience.md), or [Implement behavior](implement-behavior.md) if confined to that lane |
+| Required interface, architecture, or UX no longer holds | [Engineering contracts](engineering-contracts.md) or [UX definition](ux-definition.md), according to the affected decision |
+| Missing reusable system coverage | [Components](components.md) for provisional coverage, [Stabilize system](stabilize-system.md) when its inputs are ready, or [Work scope](work-scope.md) if the shared change requires scope approval |
+| Runtime and approved design differ and the correct intent is unclear | [Reconcile design and code](reconcile-design-code.md) |
+| Unavailable dependency, approval, or runtime | [Blocked](../README.md#blocked) |

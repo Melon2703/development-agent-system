@@ -1,0 +1,55 @@
+# Work scope
+
+**ID** `work-scope` · **Owner** Human with ChatGPT and the execution owner
+
+Approve the smallest meaningful change and the evidence needed to proceed.
+
+## Inputs
+
+- **Required for greenfield** Approved `product-brief`, `ux-spec`, `visual-brief`, and initial `engineering-plan`.
+- **Required for an existing UI change** Approved applicable `product-brief`, `ux-spec`, and `visual-brief`. Approved visual conventions can supply the brief.
+- **Required for code-only or maintenance** Approved intent for the bounded change, such as an accepted finding or requested repair, with applicable behavior decisions.
+- **Optional** `selected-ux`, `runtime-approval`, `engineering-contract` revisions, existing system coverage, `intake-note`, or `maintenance-report`.
+
+## Preconditions and policies
+
+Identify the affected product surface or technical boundary. Apply [context and task briefs](../policies/context-and-task.md) and [artifact state](../policies/artifact-state.md).
+
+## Procedure
+
+1. For greenfield, choose one meaningful end-to-end journey that exposes the core action, business behavior, important visuals, responsive behavior, and success and failure. Bound its screens, states, out-of-scope work, temporary simplifications, and acceptance criteria. For existing work, use the smallest scope that exposes the relevant risk.
+2. Choose `figma-first` for visual hierarchy, content, and conventional interaction, `runtime-first` for interaction that needs execution, `code-only` for production changes that leave the user-facing surface unchanged, or `maintenance-only` for mapping, audit, drift investigation, and targeted shared-system upkeep.
+3. If UX hypotheses remain, define comparison criteria, invariants, and the cheapest faithful medium. Specify visual deliverables. Greenfield UI needs Figma representation for stabilization. An existing runtime-first change can use a runtime-only reference when the human confirms that stable visual patterns cover it and no durable Figma update is needed.
+4. Record covered and missing system assets, ownership, required contracts and production dependencies, and fixtures permitted during integration. Decide what product evidence is needed and when, which checks are required for delivery, and whether mappings or system changes are in scope. Identify the join for separate assignments. Give independent lanes their own scoped bindings when only part of the scope applies.
+5. Obtain human approval. In an existing product, the human may delegate a bounded scope decision by standing agreement. Record that reference.
+
+## Outputs
+
+- `work-scope` — Approved change boundary, evaluation route, comparison and visual deliverables as applicable, lane and dependency requirements, evidence expectations, and release criteria.
+
+## Acceptance and approval
+
+The human accepts scope, evidence needs, and trade-offs. Greenfield scope is small enough to finish and substantial enough to expose product and system risks. The scope can be approved with explicitly deferred UX choices and contracts. Dependent construction waits for their own approvals.
+
+## Stop and parallel work
+
+Scope and acceptance are decided once. Pause changes that cross the approved boundary. After approval, apply [parallel work](../policies/parallel-work.md) to independently ready lanes.
+
+## Routing
+
+| Outcome | Destination |
+| --- | --- |
+| Serious UX hypotheses remain without a current approved selection | [Compare UX](compare-ux.md) |
+| UX selected, runtime-first, needs runtime approval | [Construct experience](construct-experience.md) for the functional prototype |
+| Runtime-first with reusable runtime approval | [Review experience](review-experience.md) to apply the approved disposition to the current deliverable, reassessing only changed acceptance criteria |
+| UX selected, Figma-first, first greenfield system review | [Foundations](foundations.md) to review the exact planned usage, including reused assets |
+| UX selected, Figma-first, visual foundations lack coverage | [Foundations](foundations.md) |
+| UX selected, Figma-first, foundations cover scope and components lack coverage | [Components](components.md) |
+| UX selected, Figma-first, approved system coverage and any initial system reviews complete | [Construct experience](construct-experience.md) for design assembly, or [Integrate experience](integrate-experience.md) when the exact approved design can be reused |
+| Approved independent contract-bound work | [Implement behavior](implement-behavior.md) alongside ready design or runtime work |
+| Needed contract still missing | [Engineering contracts](engineering-contracts.md) for that boundary |
+| Code-only production change with no separate behavior build | [Integrate experience](integrate-experience.md) |
+| Scope is too broad or too slight | [Work scope](work-scope.md) |
+| Scope exposes a deeper decision | [Product framing](product-framing.md), [UX definition](ux-definition.md), [Visual direction](visual-direction.md), or [Engineering contracts](engineering-contracts.md), according to the decision |
+| Mapping-only, drift reconciliation, or shared-system maintenance | [Connect components](connect-components.md), [Reconcile design and code](reconcile-design-code.md), or [Stabilize system](stabilize-system.md), according to scope |
+| Required approval or input unavailable | [Blocked](../README.md#blocked) |

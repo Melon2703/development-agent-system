@@ -1,0 +1,45 @@
+# Construct experience
+
+**ID** `construct-experience` · **Owner** Codex
+
+Build either the functional experience needed to judge behavior or the assembled design needed to judge the intended experience.
+
+## Inputs
+
+- **Required for both modes** Approved `work-scope` and `selected-ux`.
+- **Required for functional prototype** Runtime-first route and any real or simulated interface boundary essential to the test. A fixture is sufficient if it preserves the behavior under evaluation.
+- **Required for design assembly** Approved `visual-brief`, `foundation-set` and `component-set` applicable to the surface, and `runtime-approval` when runtime-first. Reuse approved library coverage where available.
+- **Optional** Relevant Figma nodes, approved contract details, comparison prototypes, review feedback, and implementation constraints.
+
+## Preconditions and policies
+
+Select one mode for the current task. For the first greenfield design assembly, record the scoped human reviews of foundations and components. Apply [context and task briefs](../policies/context-and-task.md), [search and reuse](../policies/search-and-reuse.md), and [verification](../policies/verification.md) for executable work.
+
+## Procedure
+
+1. **Functional prototype** Build the smallest executable path that demonstrates the approved interaction and material states. Use existing comparison code if it still answers the question. Exercise the interaction in the browser or target runtime. Record fixtures, simplifications, and what the prototype establishes. Add visual detail only where it affects the question.
+2. **Design assembly** Inspect the exact Figma context. Assemble the required states with existing components, Auto Layout and semantic variables. Use runtime evidence for states and behavior that need it. Capture or reconstruct relevant approved runtime surfaces in Figma when useful, and normalize enough for coherent review.
+3. Record missing coverage and discrepancies. Provide exact references and a short review path showing key states, responsive implications, and open issues.
+
+## Outputs
+
+- `runtime-evidence` — Runnable prototype, exercised interaction, observations, and relevant limitations.
+- `experience-candidate` — Reviewable assembled design with required states, corresponding runtime evidence where relevant, and system gaps.
+
+## Acceptance and approval
+
+The result demonstrates the approved behavior in the chosen medium and can be reviewed against scope. The human accepts or redirects it in experience review.
+
+## Stop and parallel work
+
+Stop if construction requires a product, interaction, or shared-system decision. Build independent surfaces only with a shared approved UX and separate write targets. Integrate them before the experience review under [parallel work](../policies/parallel-work.md).
+
+## Routing
+
+| Outcome | Destination |
+| --- | --- |
+| Prototype or design ready to review, including open visual questions | [Review experience](review-experience.md) |
+| Prototype defect, incomplete state, or mechanical assembly correction | [Construct experience](construct-experience.md), then repeat affected checks |
+| Runtime disproves interaction or product assumptions | [UX definition](ux-definition.md) for behavior, [Product framing](product-framing.md) for value |
+| Foundation or component coverage fails during design assembly | [Foundations](foundations.md) or [Components](components.md), then reassemble |
+| Needed tool, fixture, or contract unavailable | [Engineering contracts](engineering-contracts.md) for a boundary decision, or [Blocked](../README.md#blocked) for missing access or capability |

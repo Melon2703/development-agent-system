@@ -1,0 +1,44 @@
+# Implement behavior
+
+**ID** `implement-behavior` · **Owner** Codex
+
+Deliver UI-independent domain logic, persistence, services, or API behavior within an approved boundary.
+
+## Inputs
+
+- **Required** Approved `work-scope` including the unit, approved `engineering-contract` for the unit and any touched interfaces, and its applicable approved product behavior.
+- **Optional** Existing implementation, fixtures, feasibility notes, and repository engineering conventions.
+
+## Preconditions and policies
+
+The lane's behavior and write targets are independent of any unresolved visual or UX decision. Apply [context and task briefs](../policies/context-and-task.md), [search and reuse](../policies/search-and-reuse.md), [verification](../policies/verification.md), and [parallel work](../policies/parallel-work.md).
+
+## Procedure
+
+1. Inspect the relevant code, tests, and dependency boundaries. Preserve behavior relied on by existing callers.
+2. Implement the agreed rules and durable state incrementally. Handle specified errors, compatibility, permissions, concurrency, partial failure, and retry semantics as applicable.
+3. Run relevant automated tests and contract checks. Exercise integration points or note where fixtures substitute for real dependencies.
+4. Record the revision, access or rollout requirements, evidence and unresolved checks. Hand off the contract version, runnable service or code reference, and the integration point.
+
+## Outputs
+
+- `behavior-build` — Ready code or service for the assigned unit, contract revision, relevant verification, and remaining integration work.
+
+## Acceptance and approval
+
+The implementation meets the unit's contract and incremental checks. Routine in-contract code follows repo review rules. Changes to approved rules or a shared boundary require the human decision or bounded delegation specified by engineering contracts.
+
+## Stop and parallel work
+
+Stop on a material rule or boundary change and surface the exact impact. Run independent units alongside design or one another with pinned contracts and separate write targets.
+
+## Routing
+
+| Outcome | Destination |
+| --- | --- |
+| Unit ready to join UI or a multi-unit release candidate | [Integrate experience](integrate-experience.md) |
+| Standalone code-only candidate ready and no separate assembly needed | [Verify release](verify-release.md), or [Validate experience](validate-experience.md) first if specified product evidence is still required |
+| Local implementation or test defect | [Implement behavior](implement-behavior.md) |
+| Contract or architecture needs revision | [Engineering contracts](engineering-contracts.md) |
+| Business or interaction rule needs a decision | [UX definition](ux-definition.md), or [Product framing](product-framing.md) if value or target changed |
+| Dependency, required access, or decision unavailable | [Blocked](../README.md#blocked) |
