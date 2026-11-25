@@ -1,0 +1,15 @@
+{
+  "name": "development-agent-system",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Portable product workflow and managed agent skills",
+  "repository": "git+https://github.com/Melon2703/development-agent-system.git",
+  "type": "module",
+  "bin": {
+    "development-agent-system": "bin/cli.mjs"
+  },
+  "files": ["bin/", "lib/", "npm-shrinkwrap.json", "workflow/**/*.md", "workflow/integrations/*.json", "workflow/integrations/licenses/*.txt"],
+  "engines": { "node": ">=22.20.0" },
+  "dependencies": { "skills": "1.9.0" },
+  "scripts": { "test": "node --test" }
+}

@@ -1,29 +1,43 @@
 # Development Agent System
 
-A portable product workflow for ChatGPT Work, Codex and Figma. Work leads conceptual decisions and specifications, Codex investigates and executes, and the human approves consequential decisions. Each product holds its own decisions, work records and optional dependency lock.
+A portable product workflow for ChatGPT Work, Codex, and Figma. Work leads conceptual decisions, Codex investigates and executes, and people approve consequential changes. Each product keeps its own decisions, work records, workflow snapshot, and skill lock.
 
-## Quick start
+## Quick Start
 
-Use Python 3.9 or newer and Git. From this checkout, install into an independent product directory. Use `new` for a fresh product and `adopt` for an existing Git repository.
-
-```sh
-python3 workflow/tools/install.py new /path/to/new-product
-python3 workflow/tools/install.py adopt /path/to/existing-product
-```
-
-See [product setup and upgrades](workflow/setup/product.md) for the workflow version receipt, recovery and optional managed profile. See [client setup and starter prompts](workflow/setup/clients.md) for Work, Codex and Figma. The [workflow router](workflow/README.md) is the entry point for agents.
-
-## Validation and dependencies
+Use Node.js 22.20 or newer with npm, and Git 2.28 or newer. Set up HTTPS GitHub access once with an account that can read the private repository. If your Git credential helper already works, use it. With GitHub CLI, run:
 
 ```sh
-python3 workflow/tools/validate.py
-python3 -m unittest discover -s tests
+gh auth login --hostname github.com --git-protocol https --web
+gh auth setup-git --hostname github.com
 ```
 
-Optional skills are installed in a product from the locked profile. The reproducible seed is part of the workflow release. Run selective update and restore from the repo whose installation you intend to change. Native tools and account authorization are device-specific.
+Run one of these commands from the **product directory**. Each installation includes the workflow, the managed routing block in `AGENTS.md`, and the selected skills.
 
-To refresh the distributable seed, restore and update the managed profile in an isolated checkout, then review the candidate upstream instructions, companions and licenses. Use its verified product lock as the new seed under `workflow/integrations/`, bump `workflow/VERSION`, and rerun the structure and installer checks before releasing the snapshot.
+```sh
+# New product in a fresh directory
+npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-system.git#main' init
 
-## Release notes
+# Adopt an existing product from its Git root
+npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-system.git#main' adopt
 
-The first distributable release uses the version in [workflow/VERSION](workflow/VERSION). It adds scoped upstream methods, agent-owned routine intake, risk-based review, and reproducible installation and upgrades. The initial workflow remains identifiable at commit `dcd9c88aa91d7f8473bed98b78a2acee28582a61`. Historical design materials live in `archive/`.
+# Update the workflow and managed skills
+npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-system.git#main' update
+```
+
+Add `--workflow` or `--skills` after `update` to update only that part. The CLI stages changes and checks them before replacement. Review and commit the workflow, `AGENTS.md`, `.workflow-install.json`, and `.workflow-skills-lock.json` in your product. The skill directories can be restored from the lock. Updating this central repository takes effect in a product when you run an update there.
+
+## Restore on another device
+
+Open your product checkout at its committed revision and run:
+
+```sh
+npx --yes 'git+https://github.com/Melon2703/development-agent-system.git#v2.0.0' restore
+```
+
+This recreates the skills at their recorded commits. Use a release tag, or a full Git commit hash for an immutable CLI pin, in place of `main` when you want a specific version of the CLI and its bundled snapshot. Use `validate` as a standalone check where useful. Native Figma authentication and browser tooling are configured separately. See [client setup and starter prompts](workflow/setup/clients.md).
+
+## Maintainers
+
+Run `npm ci --ignore-scripts`, `npm test`, and `npm pack --dry-run`. The package version is the version written into a product's installation receipt. For a release, bump it, review changes to the managed profile and pinned seed, and tag the verified commit. The private Git repository is the distribution source.
+
+The 2.0 release moves installation and updates to npm, replaces the Python tooling, and can upgrade verified 1.x installations in place. The original workflow baseline is commit `dcd9c88aa91d7f8473bed98b78a2acee28582a61`. See [product setup and recovery](workflow/setup/product.md).

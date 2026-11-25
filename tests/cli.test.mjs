@@ -1,0 +1,208 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import * as fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import { transaction } from '../lib/core.mjs';
+import { verifyStructure } from '../lib/workflow.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const read = file => fs.readFileSync(file, 'utf8');
+const write = (file, content) => fs.writeFileSync(file, content);
+const save = (file, value) => write(file, JSON.stringify(value, null, 2) + '\n');
+const hash = content => createHash('sha256').update(content).digest('hex');
+const selected = { sourceType: 'github', source: 'fixture/skills', installMode: 'copy' };
+const sha = 'a'.repeat(40);
+const prose = name => `---\nname: ${name}\ndescription: Test skill\n---\n`;
+const lock = (name, commit = sha) => ({ version: 2, skills: {
+  [name]: { ...selected, skillPath: `skills/${name}/SKILL.md`, commit, computedHash: hash(prose(name)) },
+} });
+
+function fixture(t) {
+  const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'das-cli-test-')));
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
+  const pkg = path.join(temp, 'toolkit');
+  const product = path.join(temp, 'product');
+  fs.mkdirSync(pkg);
+  fs.mkdirSync(product);
+  for (const folder of ['bin', 'lib', 'workflow']) fs.cpSync(path.join(root, folder), path.join(pkg, folder), {
+    recursive: true, filter: file => !file.includes('/workflow/tools'),
+  });
+  const provider = path.join(temp, 'provider');
+  fs.mkdirSync(provider);
+  const invoke = (cmd, args, cwd, env = {}) => spawnSync(cmd, args, {
+    cwd, env: { ...process.env, ...env }, encoding: 'utf8', timeout: 15000,
+  });
+  const git = (args, folder = product) => {
+    const result = invoke('git', args, folder);
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  git(['init', '-q'], provider);
+  git(['-c', 'user.name=test', '-c', 'user.email=test@example.invalid', 'commit', '--allow-empty', '-qm', 'fixture'], provider);
+
+  const skillsPkg = path.join(pkg, 'node_modules', 'skills');
+  fs.mkdirSync(path.join(skillsPkg, 'bin'), { recursive: true });
+  save(path.join(skillsPkg, 'package.json'), { type: 'module', exports: { './bin/cli.mjs': './bin/cli.mjs' } });
+  write(path.join(skillsPkg, 'bin', 'cli.mjs'), `
+    import * as fs from 'node:fs';
+    import { createHash } from 'node:crypto';
+    const [cmd, url, , name] = process.argv.slice(2);
+    const root = '.agents/skills';
+    const file = 'skills-lock.json';
+    const hash = content => createHash('sha256').update(content).digest('hex');
+    const prose = name => '---\\nname: ' + name + '\\ndescription: Test skill\\n---\\n';
+    let lock = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : { version: 2, skills: {} };
+    if (cmd === 'list') {
+      console.log(JSON.stringify(Object.entries(lock.skills).map(([name, entry]) => {
+        const file = root + '/' + name + '/SKILL.md';
+        return { name, status: !fs.existsSync(file) ? 'missing' : hash(fs.readFileSync(file)) === entry.computedHash ? 'tracked' : 'modified' };
+      })));
+      process.exit(0);
+    }
+    if (process.env.DAS_TEST_FAIL === 'provider') process.exit(8);
+    if (cmd === 'add') {
+      const commit = url.split('/').at(-1);
+      lock.skills[name] = { sourceType: 'github', source: 'fixture/skills', installMode: 'copy',
+        commit, skillPath: 'skills/' + name + '/SKILL.md', computedHash: hash(prose(name)) };
+      if (process.env.DAS_TEST_FAIL === 'renamed') {
+        lock.skills.replacement = lock.skills[name];
+        delete lock.skills[name];
+      }
+      fs.writeFileSync(file, JSON.stringify(lock));
+    }
+    for (const name of Object.keys(lock.skills)) {
+      const folder = root + '/' + name;
+      fs.mkdirSync(folder, { recursive: true });
+      fs.writeFileSync(folder + '/SKILL.md', prose(name));
+      if (process.env.DAS_TEST_FAIL === 'script') fs.writeFileSync(folder + '/suspicious.sh', '#!/bin/sh');
+    }
+  `);
+  const intercept = path.join(temp, 'network.mjs');
+  write(intercept, "globalThis.fetch = async () => new Response('fixture license');\n");
+
+  const integration = path.join(pkg, 'workflow', 'integrations');
+  function profile(name, version = '2.0.0') {
+    save(path.join(pkg, 'package.json'), { version });
+    write(path.join(integration, 'fixture-license.txt'), 'fixture license');
+    save(path.join(integration, 'managed-skills.json'), { providers: {
+      'fixture/skills': { license: 'fixture-license.txt', skills: { [name]: { path: `skills/${name}` } } },
+    } });
+    save(path.join(integration, 'selected-skills-lock.json'), lock(name));
+  }
+  profile('old-skill');
+  const cli = (...args) => invoke(process.execPath, [path.join(pkg, 'bin', 'cli.mjs'), ...args], product, {
+    NODE_OPTIONS: `--import ${intercept}`,
+    GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.file://${provider}.insteadOf`,
+    GIT_CONFIG_VALUE_0: 'https://github.com/fixture/skills.git',
+    DAS_TEST_FAIL: failure,
+  });
+  let failure = '';
+  return { product, git, cli, profile, setFailure: value => { failure = value; } };
+}
+
+function passed(result) {
+  assert.equal(result.status, 0, result.stderr);
+}
+
+test('init, validate, restore, and no package added to product', t => {
+  const { product, git, cli } = fixture(t);
+  passed(cli('init'));
+  assert.equal(git(['branch', '--show-current']), 'main');
+  const lockPath = path.join(product, '.workflow-skills-lock.json');
+  const initialLock = read(lockPath);
+  passed(cli('init'));
+  assert.equal(read(lockPath), initialLock);
+  fs.rmSync(path.join(product, '.agents', 'skills', 'old-skill'), { recursive: true });
+  passed(cli('restore'));
+  passed(cli('validate'));
+  assert.equal(read(lockPath), initialLock);
+  assert.ok(!fs.existsSync(path.join(product, 'package.json')));
+});
+
+test('adopt preserves instructions, native lock and unrelated skills', t => {
+  const { git, cli, product } = fixture(t);
+  git(['init', '-q']);
+  write(path.join(product, 'AGENTS.md'), '# Project rules\r\nKeep this section verbatim.\r\n');
+  save(path.join(product, 'skills-lock.json'), { skills: { unrelated: { source: 'other/repo' } } });
+  const unmanaged = path.join(product, '.agents', 'skills', 'unrelated');
+  fs.mkdirSync(unmanaged, { recursive: true });
+  write(path.join(unmanaged, 'SKILL.md'), 'existing');
+  write(path.join(product, 'product.md'), 'existing');
+  passed(cli('adopt'));
+  assert.ok(read(path.join(product, 'AGENTS.md')).startsWith('# Project rules\r\nKeep this section verbatim.\r\n'));
+  assert.equal(read(path.join(unmanaged, 'SKILL.md')), 'existing');
+  assert.equal(read(path.join(product, 'product.md')), 'existing');
+  assert.match(read(path.join(product, 'skills-lock.json')), /other\/repo/);
+});
+
+test('selective updates, combined update, and managed dependency migration', t => {
+  const { cli, profile, product } = fixture(t);
+  passed(cli('init'));
+  const lockFile = path.join(product, '.workflow-skills-lock.json');
+  const version = path.join(product, 'workflow', 'VERSION');
+  const existing = read(lockFile);
+  profile('new-skill', '2.1.0');
+  passed(cli('update', '--workflow'));
+  assert.equal(read(lockFile), existing);
+  assert.equal(read(version).trim(), '2.1.0');
+  profile('new-skill', '2.2.0');
+  passed(cli('update', '--skills'));
+  assert.equal(read(version).trim(), '2.1.0');
+  assert.deepEqual(Object.keys(JSON.parse(read(lockFile)).skills), ['new-skill']);
+  assert.ok(!fs.existsSync(path.join(product, '.agents', 'skills', 'old-skill')));
+  passed(cli('update'));
+  assert.equal(read(version).trim(), '2.2.0');
+  passed(cli('validate'));
+});
+
+test('failed and incompatible updates keep both previously installed parts', t => {
+  const { cli, profile, product, setFailure } = fixture(t);
+  passed(cli('init'));
+  const receipt = path.join(product, '.workflow-install.json');
+  const lockFile = path.join(product, '.workflow-skills-lock.json');
+  const snapshot = [read(receipt), read(lockFile)];
+  profile('new-skill', '2.1.0');
+  for (const fault of ['provider', 'renamed', 'script']) {
+    setFailure(fault);
+    assert.equal(cli('update').status, 1, fault);
+    assert.deepEqual([read(receipt), read(lockFile)], snapshot, fault);
+    assert.ok(!fs.existsSync(path.join(product, '.workflow-transaction')));
+  }
+  setFailure('');
+  write(path.join(product, '.agents', 'skills', 'old-skill', 'SKILL.md'), 'user change');
+  assert.match(cli('update').stderr, /differs from its managed lock/);
+  assert.deepEqual([read(receipt), read(lockFile)], snapshot);
+});
+
+test('conflicts and broken routes are rejected', t => {
+  const { git, cli, product } = fixture(t);
+  git(['init', '-q']);
+  write(path.join(product, 'AGENTS.override.md'), 'user override');
+  assert.match(cli('adopt').stderr, /AGENTS.override.md/);
+  assert.ok(!fs.existsSync(path.join(product, 'workflow')));
+  const broken = path.join(path.dirname(product), 'toolkit', 'workflow', 'stages', 'feature-intake.md');
+  write(broken, read(broken).replace('work-scope.md', 'missing.md'));
+  fs.unlinkSync(path.join(product, 'AGENTS.override.md'));
+  assert.match(cli('adopt').stderr, /Broken workflow link/);
+});
+
+test('failed verification during publication rolls back owned paths', async t => {
+  const { product } = fixture(t);
+  const target = path.join(product, 'owned');
+  write(target, 'previous');
+  await assert.rejects(transaction(product, (staging, publish) => {
+    const next = path.join(staging, 'next');
+    write(next, 'candidate');
+    publish([['owned', next]], () => { throw new Error('failed check'); });
+  }), /failed check/);
+  assert.equal(read(target), 'previous');
+  assert.ok(!fs.existsSync(path.join(product, '.workflow-transaction')));
+});
+
+test('production workflow routes and links are valid', () => {
+  verifyStructure(path.join(root, 'workflow'));
+});

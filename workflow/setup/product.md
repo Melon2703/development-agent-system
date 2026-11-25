@@ -1,44 +1,15 @@
-# Product installation and upgrade
+# Product setup
 
-Use Python 3.9 or newer and Git 2.28 or newer. The optional managed profile also uses Node.js 22.20 or newer, npm and curl with network access to GitHub and npm. Run the installer from an independent toolkit checkout. Use an independent product root outside the toolkit and other repositories.
+Run the [toolkit Quick Start](https://github.com/Melon2703/development-agent-system#quick-start) from an independent product directory. Use `init` for a new product, `adopt` for an existing Git root, and `update` for a managed installation. The CLI installs the selected skills and validates the result. On another device, use `restore` from the product checkout to reproduce its locked skills.
 
-## New product
+## Start work
 
-From the toolkit checkout, run the installer with the new product path. It initializes a Git repository if necessary and installs the workflow, a scoped `AGENTS.md` block, and an installation receipt.
+Open the product folder in ChatGPT Work and use the [starter prompts](clients.md). Start [Product framing](../stages/product-framing.md) for greenfield work. For adoption, check the relevant repo rules, docs, tests, tracker, skills, and Figma references. Route the next change through [Feature intake](../stages/feature-intake.md), or use [Maintenance and evidence](../stages/maintenance.md) for an accepted finding. Reuse applicable artifacts and open only the work record needed for the next scope.
 
-```sh
-python3 workflow/tools/install.py new /path/to/new-product
-```
+## Resolve installation conflicts
 
-Open the product folder as a local ChatGPT Work project and use the [Work prompt](clients.md#work). Start [Product framing](../stages/product-framing.md). The agent opens the first work record when work begins. Open Codex in the same product root once an engineering or design lane is ready.
+The CLI preserves existing instructions outside its managed block, product decisions, and unrelated skills. Reconcile reported overlaps or local edits before retrying. During an update, the previous installation is retained until the candidate passes verification. An ordinary failure during replacement rolls back already applied changes.
 
-## Existing product
+If execution was interrupted and the CLI reports `.workflow-transaction`, keep that directory while checking whether another operation is active. If the process has ended, the saved paths and numbered backups in its recovery record can be inspected against the last known product commit. Preserve product changes outside the affected paths. Resume normal installation after recovering the owned paths and clearing the abandoned staging directory.
 
-```sh
-python3 workflow/tools/install.py adopt /path/to/existing-product
-```
-
-The installer checks Git root and instruction conflicts and scopes the change to the managed workflow. When it reports a conflict, have the adoption agent inspect the existing instructions and workflow and reconcile them explicitly. After installation, the agent inspects relevant repo rules, checks, docs, tracker, skills and Figma references. Route the next change through [Feature intake](../stages/feature-intake.md), or use [Maintenance and evidence](../stages/maintenance.md) for an accepted finding. Reuse applicable artifacts and initialize the smallest necessary work record.
-
-## Managed capabilities
-
-From the product root, explicitly opt in to the selected profile if useful. The workflow also has native fallback procedures.
-
-```sh
-python3 workflow/tools/skills.py restore --profile selected
-python3 workflow/tools/skills.py validate
-```
-
-To intentionally obtain newer revisions, run `python3 workflow/tools/skills.py update` from the same root. Review the updated method instructions before using them and commit the resulting `.workflow-skills-lock.json`. The updater checks known compatibility boundaries and installed integrity. Review new procedural requirements in the instructions themselves. On another device, run `python3 workflow/tools/skills.py restore` from that locked checkout. Restore uses the saved revisions. The skill files can be regenerated from the lock. Leave unrelated skills in place. See [client setup](clients.md) for native authentication and discovery. Central updates affect a product only when its owner runs an update there or adopts a newer snapshot.
-
-## Upgrade the workflow snapshot
-
-From the desired toolkit checkout, run the upgrade command. It checks the installed snapshot and managed instructions for local changes, verifies version and schema compatibility, and validates the replacement. Resolve reported differences with the product owner and record any product rules in the product's own instructions.
-
-```sh
-python3 workflow/tools/install.py upgrade /path/to/existing-product
-```
-
-From the product root, run `python3 workflow/tools/validate.py --installed`. Review the diff before committing. Work records and product decisions stay in their existing homes. For workflow rollback, use the preceding product revision to restore the installed workflow, receipt and managed instruction block, preserving later edits outside the block. Validate the result.
-
-To roll back a managed update, keep the current lock in place and export the prior committed lock to a temporary file. Then run `python3 workflow/tools/skills.py rollback --lock-file /path/to/prior-lock.json` from the product root.
+For an intentional rollback, start from the earlier committed workflow, routing block, and receipts. Use `restore` in a clean checkout of that revision to regenerate the matching skills from its lock.
