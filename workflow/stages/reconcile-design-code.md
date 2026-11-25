@@ -1,6 +1,6 @@
 # Reconcile design and code
 
-**ID** `reconcile-design-code` · **Owner** Codex with the human and affected design and code owners
+**ID** `reconcile-design-code` · **Owner** Design and code reconciliation with the affected owners and the human
 
 Resolve differences between intended behavior, approved design, running code, and component mappings.
 
@@ -15,9 +15,9 @@ Identify both revisions and the owners who can decide which changes to retain. A
 
 ## Procedure
 
-1. Compare written intent, exact Figma nodes, and the running implementation. Identify missing states, token or component differences, and mapping drift. Separate an implementation defect from evidence that the intended behavior or design needs revision.
-2. If design guides the correction, hand off approved nodes, states, and connected components to the code owner. If runtime informs design, capture or recreate the relevant state as evidence. Normalize durable results through the Figma owner using existing components and variables.
-3. Record the agreed intent, source updates, affected revisions, and which downstream checks and mappings to repeat. If the change exceeds approved scope, record the proposed direction and route it for approval.
+1. Compare written intent, exact design references, and the running implementation. Identify missing states, token or component differences, and mapping drift. Separate an implementation defect from evidence that the intended behavior or design needs revision.
+2. If design guides the correction, hand off approved nodes, states, and connected components to the code owner. If runtime informs design, capture or recreate the relevant state as evidence. Normalize durable results through the design owner in the project’s canonical design source using its tools or the applicable [canvas integration](../integrations/figma.md#canvas-and-libraries).
+3. Update current canonical intent after approval. Record source updates, affected revisions, and which downstream checks and mappings to repeat. If the change exceeds approved scope, record the proposed direction and route it for approval.
 4. After corrections, confirm agreement at the affected revisions or hand off the exact remaining discrepancy to its owner.
 
 ## Outputs

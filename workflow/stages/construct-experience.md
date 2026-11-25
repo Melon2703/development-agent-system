@@ -1,6 +1,6 @@
 # Construct experience
 
-**ID** `construct-experience` · **Owner** Codex
+**ID** `construct-experience` · **Owner** Functional prototyping or design assembly
 
 Build either the functional experience needed to judge behavior or the assembled design needed to judge the intended experience.
 
@@ -9,7 +9,7 @@ Build either the functional experience needed to judge behavior or the assembled
 - **Required for both modes** Approved `work-scope` and `selected-ux`.
 - **Required for functional prototype** Runtime-first route and any real or simulated interface boundary essential to the test. A fixture is sufficient if it preserves the behavior under evaluation.
 - **Required for design assembly** Approved `visual-brief`, `foundation-set` and `component-set` applicable to the surface, and `runtime-approval` when runtime-first. Reuse approved library coverage where available.
-- **Optional** Relevant Figma nodes, approved contract details, comparison prototypes, review feedback, and implementation constraints.
+- **Optional** Relevant design nodes or references, approved contract details, comparison prototypes, review feedback, and implementation constraints.
 
 ## Preconditions and policies
 
@@ -18,7 +18,7 @@ Select one mode for the current task. For the first greenfield design assembly, 
 ## Procedure
 
 1. **Functional prototype** Build the smallest executable path that demonstrates the approved interaction and material states. Use existing comparison code if it still answers the question. Exercise the interaction in the browser or target runtime. Record fixtures, simplifications, and what the prototype establishes. Add visual detail only where it affects the question.
-2. **Design assembly** Inspect the exact Figma context. Assemble the required states with existing components, Auto Layout and semantic variables. Use runtime evidence for states and behavior that need it. Capture or reconstruct relevant approved runtime surfaces in Figma when useful, and normalize enough for coherent review.
+2. **Design assembly** Assemble the required states in the project’s design source with reusable system assets. Use the applicable [canvas integration](../integrations/figma.md#canvas-and-libraries) where supported. Use runtime evidence for states and behavior that need it. Capture or reconstruct relevant approved runtime surfaces in the design source when useful, and normalize enough for coherent review.
 3. Record missing coverage and discrepancies. Provide exact references and a short review path showing key states, responsive implications, and open issues.
 
 ## Outputs

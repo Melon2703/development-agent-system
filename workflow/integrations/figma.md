@@ -1,0 +1,19 @@
+# Figma execution
+
+The official Figma plugin or MCP supplies the technical method. See [client setup](../setup/clients.md#figma). Discover the installed skill name and prerequisites before using it. Confirm exact file and node IDs, write target, scope, and seat or library permissions. Reuse the connected library. Keep provisional exploration in designated areas.
+
+## Canvas and libraries
+
+For native edits use `figma-use` with the official companion instructions. In the inspected Figma 20.0.0 package, visible canvas changes also use `figma-generate-design` and foundations or standalone library components use `figma-generate-library`. Load the applicable references and follow the installed package's current companion requirements. Keep the resulting nodes editable. Report source and target revisions, changes, review evidence, and library publication separately. Publication requires its own authority.
+
+## Design to code
+
+Use `figma-design-to-code` or the installed official design implementation equivalent for approved node-to-code work. Load exact nodes, relevant connected mappings and repo components. Review the actual running output against approved scope. Reuse an approved design reference and existing repo patterns when native Figma access is unnecessary. Block work whose required design context cannot be verified.
+
+## Code Connect
+
+Use `figma-code-connect` and its installed companion instructions for eligible component pairs. Check the existing format and mapping ownership before invoking it. If the method requires a competing mapping for an already connected pair, use a supported approach for the canonical format or defer with the incompatibility recorded. Treat publication as a separate write. Record exact Figma/code references and verified property correspondence. Missing access holds the mapping assignment, and a release waits only when the mapping is an explicit requirement.
+
+## Visual exploration
+
+Figma Agent is an optional specialist when the project has access and an open-ended visual question warrants it. Use the approved comparison brief, preserve fixed UX and system constraints, and return exact reviewable references. For known changes, use the canvas workflow. When a bounded exploration can be done in the current session, use the current session and apply the same human selection gate.

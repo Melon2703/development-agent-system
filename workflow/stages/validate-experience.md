@@ -17,7 +17,7 @@ State what would uphold or invalidate each consequential assumption. Apply [cont
 ## Procedure
 
 1. Choose credible evidence for the question. Use clickable designs, functional prototypes, usability sessions, customer conversations, observed task failures, analytics, or dogfooding as appropriate.
-2. Observe users where feasible and identify the source and limits of every result. ChatGPT can synthesize evidence. AI critique can suggest questions to test.
+2. Observe users where feasible and identify the source and limits of every result. Synthesize observations and label AI critique separately as a source of questions to test.
 3. Record observations, confusion, supported or invalidated assumptions, and unresolved risks. Identify the smallest decision or deliverable that needs revision.
 4. Ask the human to accept the evidence and residual risk, gather better evidence, or revisit the relevant decision.
 

@@ -1,6 +1,6 @@
 # Product framing
 
-**ID** `product-framing` · **Owner** Human with ChatGPT
+**ID** `product-framing` · **Owner** Product reasoning with the human decision owner
 
 Define the user problem, value, and evidence before designing the solution.
 
@@ -15,9 +15,9 @@ Identify the human decision owner and the affected user or product area. Apply [
 
 ## Procedure
 
-1. Identify the user segment, problem and circumstances, desired user outcome, business objective, and known constraints.
+1. Read available evidence. For consequential open questions, use [product decision methods](../integrations/methods.md#product-decisions). Identify the user segment, problem and circumstances, desired user outcome, business objective, and known constraints.
 2. Separate observations from assumptions. Identify the assumptions most likely to reverse the decision and what would count as success or disconfirming evidence.
-3. Write or update a compact decision in the product docs. Bring only relevant evidence to human review.
+3. Propose a direction with its trade-offs. Draft the compact product brief in the canonical docs and record approval after the human decides.
 
 ## Outputs
 

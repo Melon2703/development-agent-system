@@ -29,7 +29,7 @@ Choose the review mode and compare against the approved decisions. Apply [contex
 
 ## Acceptance and approval
 
-The human approves the exact artifact and the scope of acceptance. Runtime behavior approval for a Figma deliverable leaves the later design gate open.
+The human approves the exact artifact and the scope of acceptance. Runtime behavior approval for a design deliverable leaves the later design gate open.
 
 ## Stop and parallel work
 
@@ -39,9 +39,9 @@ Stop dependent design preparation or integration pending the relevant decision. 
 
 | Outcome | Destination |
 | --- | --- |
-| Runtime approved, Figma deliverable required, first greenfield system review | [Foundations](foundations.md) to review the exact planned use |
-| Runtime approved, Figma deliverable required, system coverage missing | [Foundations](foundations.md) for foundation gaps or [Components](components.md) for component gaps |
-| Runtime approved, Figma deliverable required, approved coverage and any initial system reviews complete | [Construct experience](construct-experience.md) for design assembly |
+| Runtime approved, design deliverable required, first greenfield system review | [Foundations](foundations.md) to review the exact planned use |
+| Runtime approved, design deliverable required, system coverage missing | [Foundations](foundations.md) for foundation gaps or [Components](components.md) for component gaps |
+| Runtime approved, design deliverable required, approved coverage and any initial system reviews complete | [Construct experience](construct-experience.md) for design assembly |
 | Runtime-only reference approved | [Validate experience](validate-experience.md) if evidence it can provide is required, and [Integrate experience](integrate-experience.md) when dependencies allow |
 | Assembled design direction approved | [Prepare design](prepare-design.md) |
 | UX correct and open visual treatment needs exploration | [Visual exploration](visual-exploration.md) |

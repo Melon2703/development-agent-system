@@ -2,14 +2,14 @@
 
 ## One work record
 
-Use a tracker issue or one Markdown note per scope in the product repository, for example `docs/work/<work-id>.md`. Reuse an existing tracker where practical. Keep artifact contents in their canonical homes and put references in the note. The workflow files describe reusable artifact types under stage outputs. A work record identifies actual instances, which may share a type.
+Use a tracker issue or one Markdown note per scope in the product repository, for example `docs/work/<work-id>.md`. Reuse an existing tracker where practical. The coordinating agent keeps artifact contents in their canonical homes and puts references in the note. Link the existing engineering task graph if there is one. Use the [work record outline](../templates/work-record.md) if helpful. The workflow files describe reusable artifact types under stage outputs. A work record identifies actual instances, which may share a type.
 
 Record the goal, entry stage, coordinator, and current outcomes. Use a compact list or table with these fields as applicable.
 
 | Field | Record |
 | --- | --- |
 | Identity | `scope/artifact-id@revision`. Add a qualifier for distinct instances, such as `checkout/engineering-contract:quote@2`. |
-| Source | Exact file/section, code revision, test result, or Figma node and reviewable version or snapshot. |
+| Source | Exact file/section, code revision, test result, or design reference with a reviewable version or snapshot. |
 | Status | `draft`, `ready`, `approved`, `blocked`, `stale`, or `superseded`. |
 | Decision | Approver, date or durable decision link, approved scope, and any conditions. |
 | Uses | Exact revisions and, where useful, the sections or interfaces the artifact depends on. |
@@ -25,6 +25,10 @@ Add the current candidate stage and, for active lanes, their owner, write target
 - Multiple IDs or stages can point at one document or node. Record only changed or independently consumed artifacts. `Uses` tracks currently binding revisions. Where lanes have independent approvals, record separately scoped instances, such as a `work-scope:service` covering accepted service boundaries and checks. Link each to the decisions it consumes. `Evidence` pins observations and their conditions. Reassess a decision based on evidence when its conditions materially change.
 - The human approves consequential product, UX, design, contract, and release decisions. A stage can apply a durable human delegation for bounded judgment where its gate allows it. Working notes, comparisons, candidate designs, and prototypes may be `ready` without authorizing production use.
 
+## Resume across sessions and environments
+
+Before a handoff, use the existing record to point to current artifacts, approvals, evidence, next ready action, and any active owner or blocker. Carry forward exact published or otherwise accessible revisions. The receiving agent checks project access, permissions, and freshness, then resumes at the next ready action. Reuse completed work and approvals whose bindings still hold. Consult prior conversation only when a material fact has yet to be recorded. Interpret [older route labels](../setup/product.md#existing-work-records) without changing the approved design source or artifact IDs.
+
 ## Invalidation and resume
 
 1. Record the changed facet, evidence, and decision owner. Follow `Uses` across scopes and active assignments, notifying owners of shared consumers. Mark affected dependents `stale` transitively and pause their writes or merges. A material unresolved challenge can make an input stale before a replacement is approved. Preserve the old version and evidence.
@@ -39,9 +43,9 @@ Add the current candidate stage and, for active lanes, their owner, write target
 | Product behavior, UX and decision rationale | Repository product docs or linked durable decision record |
 | Architecture, data, business rules and interface contracts | Engineering docs and versioned contract definitions |
 | Actual production behavior | Running production code at an identified revision |
-| Stable visual foundations, components and patterns | Published Figma library or designated visual-system source |
+| Stable visual foundations, components and patterns | Published library or designated design-system source |
 | Approved experience design | Exact approved nodes or approved runtime reference |
-| Figma/code component identity and prop mapping | Code Connect when configured |
+| Design/code component identity and prop mapping | The project's configured component mappings |
 | Explorations and captured runtime frames | Evidence referenced in the work record |
 | Chat or agent transcripts | Working material used to update the relevant durable source |
 

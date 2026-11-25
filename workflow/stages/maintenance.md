@@ -1,13 +1,13 @@
 # Maintenance and evidence
 
-**ID** `maintenance` · **Owner** Human and Codex, with ChatGPT for product reasoning
+**ID** `maintenance` · **Owner** Maintenance and evidence triage with the human decision owner
 
 Triage new evidence, maintain consistency, and route the smallest necessary correction.
 
 ## Inputs
 
 - **Required** Evidence, an observed problem, a scheduled audit, or a named maintenance request.
-- **Optional** Existing work record, relevant product or UX decisions, exact Figma and code revisions, analytics, and mapping records.
+- **Optional** Existing work record, relevant product or UX decisions, exact design and code revisions, analytics, and mapping records.
 
 ## Preconditions and policies
 
@@ -16,8 +16,8 @@ Bound the audit or investigation. Apply [context and task briefs](../policies/co
 ## Procedure
 
 1. Gather relevant user evidence such as interviews, usability observations, analytics, support feedback, recordings, or repeated failures. Keep evidence sources identifiable.
-2. Check the affected area. In Figma, look for unused variables, detached instances, overrides, duplicates, obsolete components, and inconsistent naming. In code, look for duplicate primitives, arbitrary tokens, obsolete abstractions, and recurring patterns. Cross-check mappings, component APIs, tokens, and missing states. Find stale or duplicated documentation.
-3. Classify findings as product, UX or business rule, visual direction, shared-system, code, mapping, documentation, or unclear drift. Document the evidence, impact and owner. Apply invalidation if the finding materially challenges an approved decision.
+2. Check the affected area. In design assets, look for unused variables, detached instances, overrides, duplicates, obsolete components, and inconsistent naming. In code, look for duplicate primitives, arbitrary tokens, obsolete abstractions, and recurring patterns. Cross-check mappings, component APIs, tokens, and missing states. Find stale or duplicated documentation.
+3. Use [targeted debugging](../integrations/methods.md#implementation-and-debugging) for actual execution defects. Classify findings as product, UX or business rule, visual direction, shared-system, code, mapping, documentation, or unclear drift. Document the evidence, impact and owner. Apply invalidation if the finding materially challenges an approved decision.
 4. Resolve routine documentation fixes within assigned bounds. For other work, use or obtain the smallest approved scope. Prefer repeatable deterministic checks for recurring audits.
 
 ## Outputs
@@ -30,7 +30,7 @@ The human confirms material conclusions or priorities. The maintenance owner ver
 
 ## Stop and parallel work
 
-Do not modify shared sources while the correct intent is in dispute. Figma, code, and documentation audits can run independently with pinned references. Coordinate source changes through the responsible owners.
+Do not modify shared sources while the correct intent is in dispute. Design, code, and documentation audits can run independently with pinned references. Coordinate source changes through the responsible owners.
 
 ## Routing
 

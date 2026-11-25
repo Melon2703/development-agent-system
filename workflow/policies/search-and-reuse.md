@@ -1,6 +1,6 @@
 # Search, reuse, and system growth
 
-1. Search the relevant code, Figma libraries, connected mappings, patterns, tokens, or documentation before introducing a reusable artifact.
+1. Search the relevant code, design libraries, connected mappings, patterns, tokens, or documentation before introducing a reusable artifact.
 2. Inspect the nearest analogous uses and their contracts. Reuse a suitable abstraction, or extend it when the new use is a legitimate, compatible variant.
 3. Create only when the existing system cannot express the need cleanly. Keep new primitives and variants provisional or local until evidence supports a shared commitment.
 

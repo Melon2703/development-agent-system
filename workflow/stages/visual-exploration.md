@@ -1,6 +1,6 @@
 # Visual exploration
 
-**ID** `visual-exploration` · **Owner** Figma Agent with the human
+**ID** `visual-exploration` · **Owner** Open-ended visual exploration with the human decision owner
 
 Resolve a genuinely open visual question through a bounded exploration.
 
@@ -15,7 +15,7 @@ The originating human gate confirms that the question is visual, open-ended, and
 
 ## Procedure
 
-1. Brief the agent on only the selected surfaces, fixed behavior and component semantics, visual aspects it may change, and what the human will compare. Use a fresh exploration for a materially different question.
+1. Use an available visual exploration capability, such as the applicable [specialist integration](../integrations/figma.md#visual-exploration), only when it adds value. Scope the brief to the selected surfaces, fixed behavior and component semantics, editable visual details, and the comparison criteria. Use a separate context only if earlier exploration would bias the result.
 2. Produce a small set of distinct directions. For calibration, constrain work to the relevant type, density, hierarchy, imagery relationship, or component treatment. For an experience, explore the approved composition while preserving the UX.
 3. Compare options and let the human select a treatment, retain the existing design, or reconsider the question. Record the selected direction and rationale. Keep raw output exploratory.
 
@@ -42,4 +42,4 @@ End exploration once the decision can be made or the question proves unproductiv
 | Experience direction selected or existing design retained | [Prepare design](prepare-design.md) |
 | Experience exploration inconclusive | [Review experience](review-experience.md) to reassess the brief or proceed with an acceptable existing candidate |
 | Evidence changes a visual principle, UX decision, or product assumption | [Visual direction](visual-direction.md), [UX definition](ux-definition.md), or [Product framing](product-framing.md), according to scope |
-| Specialist unavailable | Return to the originating [Foundations](foundations.md), [Components](components.md), or [Review experience](review-experience.md) gate to decide whether a bounded alternative is credible, or [Blocked](../README.md#blocked) |
+| Required exploration capability unavailable or equivalent evidence insufficient | Return to the originating [Foundations](foundations.md), [Components](components.md), or [Review experience](review-experience.md) gate to decide whether a bounded alternative is credible, or [Blocked](../README.md#blocked) |

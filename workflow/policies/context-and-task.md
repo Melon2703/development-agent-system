@@ -1,14 +1,27 @@
 # Context and task briefs
 
 1. Start with the current stage, its linked policies, and the assigned slice of the work record. Use the relevant product, design, or engineering index if exact inputs have yet to be located.
-2. Read exact document sections, repo paths, contracts, and Figma nodes. Search within large files or libraries before broad reads. Expand only to resolve a relevant dependency.
-3. Hand off durable references and decisions. A reasoning or exploration agent should receive the question, necessary evidence, and constraints. Keep unrelated flows, entire libraries, and chat history out of its context.
-4. Record new information once at its canonical source. Point to that source in later tasks.
+2. Read exact document sections, repo paths, contracts, and design references. Search within large files or libraries before broad reads. Reuse current context and expand only to resolve a relevant dependency.
+3. Resume from the [work record](artifact-state.md#resume-across-sessions-and-environments). Use a fresh session for degraded or excessive context, a necessary environment change, or independent review. Prefer native continuation while the current context and tools remain suitable.
+4. Author and maintain records and specifications for the user. Keep current intended behavior in its canonical source and use Git or linked decisions for history. Record approvals only when granted. Use [artifact outlines](../templates/artifacts.md) if useful.
 
-For a delegated task, record the goal, exact inputs and revisions, constraints and reuse targets, in/out-of-scope work with ownership and write targets, and observable completion criteria. Add the relevant gate or integration point. A short assignment in the work record is sufficient.
+## Adaptive execution
+
+At a meaningful change in task, stage, risk, or access, choose the lowest-total-cost strategy that reliably meets required quality. Consider complexity, verification requirements, context size, available tools, and permissions. Discover capabilities through the current client's tool and skill listings or a scoped access check when supported. Refer to [client setup](../setup/clients.md) only for environment-specific details.
+
+- **Continue directly.** Keep the current agent, model, reasoning level, and session while they can meet the required quality. One agent may fill several roles. A ready stage proceeds within existing authority.
+- **Delegate selectively.** Use the smallest useful number of native subagents when supported and allowed. Delegate an isolated task to a lower-cost model only when its result is reliable and easy to verify, or to a stronger model or higher reasoning level when the task warrants it. Other reasons include independent review, independent work that benefits from concurrency, and research whose larger context would burden the main session. Compare total cost including duplicate context, coordination, verification, integration, and rework. Parallel work can trade more tokens for less elapsed time.
+- **Escalate for consequential gaps.** If a stronger delegated task cannot resolve the gap, change active settings only through an explicitly supported and authorized control. Otherwise persist progress and request a model, reasoning, or environment change only when it would materially improve the outcome. Without subagents, run suitable work sequentially or hand off the scoped task. Follow the [review gate](verification.md#review-depth) when independent judgment is required.
+- **Ask for human input** when a consequential decision, required approval, material ambiguity, or genuine blocker needs the human. Apply the existing [stop conditions](#stop-and-continue).
+
+For a delegated task, give the objective, scope, exact input revisions, constraints, expected result, completion checks, and ownership with explicit write targets or read-only scope. Ask for concise findings, evidence links, and blockers. The coordinating agent validates and integrates the result. Use [parallel work](parallel-work.md) when assignments overlap in time. A short assignment in the existing work record is sufficient when it needs to persist.
 
 ## Stop and continue
 
 Pause affected work and identify the decision owner when a missing or contradicted product, UX, visual, or architectural decision materially changes the result, a shared contract or published system needs material change, a destructive migration needs authorization, or a required input, tool, or approval is unavailable. Surface the evidence, possible consequences, and the smallest decision needed. Use the current stage's route or the router's [blocked state](../README.md#blocked).
 
 Search for existing patterns, solve local implementation details, correct defects within approved intent, and rerun affected checks within the assigned scope.
+
+## Durable learning
+
+After significant work or maintenance, capture new reusable learning in the smallest durable form that will prevent a recurrence. Use a regression check, contract, glossary entry, ADR or existing reference. Refine execution decisions when actual work reveals recurring costs in tokens or credits, elapsed time, rework, result quality, or coordination. Use observations already available from the client or work. Capture only lessons that change future decisions.

@@ -1,6 +1,6 @@
 # Foundations
 
-**ID** `foundations` · **Owner** Codex through Figma MCP, then human review
+**ID** `foundations` · **Owner** Visual foundations construction with human review
 
 Establish the smallest set of visual primitives the selected experience needs.
 
@@ -11,11 +11,11 @@ Establish the smallest set of visual primitives the selected experience needs.
 
 ## Preconditions and policies
 
-Identify the Figma file or shared library and who owns its changes. Apply [context and task briefs](../policies/context-and-task.md) and [search and reuse](../policies/search-and-reuse.md).
+Identify the design file or shared library and who owns its changes. Apply [context and task briefs](../policies/context-and-task.md) and [search and reuse](../policies/search-and-reuse.md).
 
 ## Procedure
 
-1. Inspect applicable library items. Reuse appropriate foundations or draft only the missing primitives.
+1. Reuse suitable foundations and draft only missing primitives. Use the project’s library tooling or the applicable [library integration](../integrations/figma.md#canvas-and-libraries).
 2. Use semantic color roles and variables, essential typography, spacing, radii, elevation, grids, and responsive modes as needed. Leave unused token families, modes, and variants out.
 3. Show the human a small representative surface and the relevant variables and styles. Pause construction at this gate.
 4. Review hierarchy, density, contrast, naming, consistency, library conflicts, and missing or gratuitous primitives. Classify remaining issues as mechanical, open visual, or fundamental.

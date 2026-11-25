@@ -1,6 +1,6 @@
 # Prepare design
 
-**ID** `prepare-design` · **Owner** Codex through Figma MCP, with human design approval
+**ID** `prepare-design` · **Owner** Design normalization with human design approval
 
 Make the selected design systematic and ready to use for validation and production.
 
@@ -15,7 +15,7 @@ Scope work to normalizing the selected direction. Apply [context and task briefs
 
 ## Procedure
 
-1. Replace exploratory one-offs with appropriate instances and variables. Normalize Auto Layout, layer names, and semantic roles. Preserve intentional differentiation.
+1. Normalize exploratory structures in the project’s design source using its tools or the applicable [canvas integration](../integrations/figma.md#canvas-and-libraries). Keep intentional visual differentiation, editable layout and coherent system usage.
 2. Check required states and responsive behavior against the approved scope. Annotate behavior only where the design or its runtime reference does not explain it.
 3. Compare with the selected direction. Record gaps and exact versioned nodes for downstream work. Keep new shared patterns provisional and bring material differences to the human.
 

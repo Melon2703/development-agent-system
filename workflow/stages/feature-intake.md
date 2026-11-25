@@ -1,6 +1,6 @@
 # Feature intake
 
-**ID** `feature-intake` · **Owner** Human with Codex or ChatGPT for the relevant question
+**ID** `feature-intake` · **Owner** Scope triage with product or technical reasoning and human approval as needed
 
 Qualify a change in an existing product and reuse the artifacts that still apply.
 
@@ -15,9 +15,9 @@ Identify the feature owner and likely user and technical boundaries. Apply [cont
 
 ## Procedure
 
-1. Check whether the user problem and outcome, required behavior, and visual principles are understood. Identify the lowest-cost way to resolve any uncertainty. Record whether known alternatives need static or runtime comparison.
-2. Locate exact applicable decisions, approved designs or runtime references, Figma and code components, and contract versions. Bind existing product, UX, visual and system artifacts at their verified scope. Existing conventions may satisfy a visual brief when their applicability is confirmed.
-3. For a routine bounded change, record the approved intent and reusable references inline in the work record. If existing evidence is inadequate, identify the first decision or producer that needs attention.
+1. Classify [execution depth](../README.md#execution-depth) and assess [verification risk](../policies/verification.md#review-depth) separately. Check whether the user problem and outcome, required behavior, and visual principles are understood. Identify the lowest-cost way to resolve any uncertainty. Record whether known alternatives need static or runtime comparison.
+2. Locate exact applicable decisions, approved designs or runtime references, design and code components, and contract versions. Bind existing product, UX, visual and system artifacts at their verified scope. Existing conventions may satisfy a visual brief when their applicability is confirmed.
+3. For routine work, capture the bounded authorization, references and checks inline in the work record. This can serve as the intake note and scope. If existing evidence is inadequate, identify the first decision or producer that needs attention.
 4. Hand off the intended change, gaps, candidate evaluation route, and evidence needed for scope approval. Reuse a current approved `work-scope` when its bounds and acceptance still match.
 
 ## Outputs
@@ -36,6 +36,7 @@ Pause construction when context, ownership, or prior approval is uncertain. Inde
 
 | Outcome | Destination |
 | --- | --- |
+| Routine intent, boundaries and authorization verified | [Work scope](work-scope.md) using its routine mode and the separate verification risk assessment |
 | Problem or outcome unclear | [Product framing](product-framing.md) |
 | Behavior unclear or hypotheses need definition | [UX definition](ux-definition.md) |
 | Product-wide visual principles need revision | [Visual direction](visual-direction.md) |
