@@ -115,6 +115,7 @@ test('init, validate, restore, and no package added to product', t => {
   assert.equal(git(['branch', '--show-current']), 'main');
   const lockPath = path.join(product, '.workflow-skills-lock.json');
   const initialLock = read(lockPath);
+  assert.equal(git(['check-ignore', '.workflow-transaction/recovery.json']), '.workflow-transaction/recovery.json');
   passed(cli('init'));
   assert.equal(read(lockPath), initialLock);
   fs.rmSync(path.join(product, '.agents', 'skills', 'old-skill'), { recursive: true });
@@ -128,6 +129,9 @@ test('adopt preserves instructions, native lock and unrelated skills', t => {
   const { git, cli, product } = fixture(t);
   git(['init', '-q']);
   write(path.join(product, 'AGENTS.md'), '# Project rules\r\nKeep this section verbatim.\r\n');
+  const ignore = '# Keep these rules\r\ndist/\r\n!/.workflow-transaction/';
+  const ignoreFile = path.join(product, '.gitignore');
+  write(ignoreFile, ignore);
   save(path.join(product, 'skills-lock.json'), { skills: { unrelated: { source: 'other/repo' } } });
   const unmanaged = path.join(product, '.agents', 'skills', 'unrelated');
   fs.mkdirSync(unmanaged, { recursive: true });
@@ -138,6 +142,10 @@ test('adopt preserves instructions, native lock and unrelated skills', t => {
   assert.equal(read(path.join(unmanaged, 'SKILL.md')), 'existing');
   assert.equal(read(path.join(product, 'product.md')), 'existing');
   assert.match(read(path.join(product, 'skills-lock.json')), /other\/repo/);
+  assert.equal(read(ignoreFile), ignore + '\r\n/.workflow-transaction/\r\n');
+  assert.equal(git(['check-ignore', 'dist/output', '.workflow-transaction/recovery.json']), 'dist/output\n.workflow-transaction/recovery.json');
+  passed(cli('update'));
+  assert.equal(read(ignoreFile), ignore + '\r\n/.workflow-transaction/\r\n');
 });
 
 test('selective updates, combined update, and managed dependency migration', t => {
@@ -146,10 +154,12 @@ test('selective updates, combined update, and managed dependency migration', t =
   const lockFile = path.join(product, '.workflow-skills-lock.json');
   const version = path.join(product, 'workflow', 'VERSION');
   const existing = read(lockFile);
+  fs.unlinkSync(path.join(product, '.gitignore')); // Installations made before the ignore rule.
   profile('old-skill', '2.1.0');
   passed(cli('update', '--workflow'));
   assert.equal(read(lockFile), existing);
   assert.equal(read(version).trim(), '2.1.0');
+  assert.equal(read(path.join(product, '.gitignore')), '/.workflow-transaction/\n');
   profile('new-skill', '2.2.0');
   assert.match(cli('update', '--workflow').stderr, /reviewed profile/);
   assert.equal(read(version).trim(), '2.1.0');

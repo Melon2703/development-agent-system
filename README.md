@@ -24,18 +24,28 @@ npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-sy
 npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-system.git#main' update
 ```
 
-Add `--workflow` or `--skills` after `update` for a selective update. Skill-only updates follow the installed workflow’s reviewed profile. Use a full update when the profile changes. Add `--workflow` to `init` or `adopt` to skip managed skills, and use `update --skills` to enroll later. Commit the installed workflow, instructions, receipts, and managed skills with the product. The lock supports reproducible restoration.
+### Choose an update
+
+| Command | Workflow | Managed skills |
+| --- | --- | --- |
+| `update` | Installs the workflow bundled with the requested Git ref. | Applies that workflow’s reviewed seed, including additions or removals. A workflow-only installation stays workflow-only. |
+| `update --workflow` | Installs the workflow bundled with the requested Git ref. | Leaves the installed lock and skill files in place. A managed installation must already satisfy the incoming profile and pass integrity checks, or the update stops. |
+| `update --skills` | Keeps the installed workflow version. | Applies the seed bundled in the **installed** workflow, even if the CLI came from a newer ref. It enrolls a workflow-only installation and can restore missing managed files. |
+
+`#main` requests the current official snapshot. A release tag or commit requests a specific snapshot. A full update is the path to a newly released skill profile. Everyday updates use reviewed pins and never resolve upstream default-branch tips. Add `--workflow` to `init` or `adopt` to skip managed skills. Commit the installed workflow, instructions, receipts, and managed skills with the product. The CLI adds a rule for `/.workflow-transaction/` to the product’s `.gitignore`. Git applies the rule to untracked files.
 
 ## Restore on another device
 
 Open your product checkout at its committed revision and run:
 
 ```sh
-npx --yes 'git+https://github.com/Melon2703/development-agent-system.git#v2.2.0' restore
+npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-system.git#main' restore
 ```
 
 This recreates the skills at their recorded commits. Use a release tag, or a full Git commit hash for an immutable CLI pin, in place of `main` when you want a specific version of the CLI and its bundled snapshot. Use `validate` as a standalone check where useful. Native Figma authentication and browser tooling are configured separately. See [client setup and starter prompts](workflow/setup/clients.md).
 
 ## Maintainers
 
-Run `npm ci --ignore-scripts`, `npm test`, and `npm pack --dry-run`. The package version is recorded in each installed workflow receipt. See the [changelog](https://github.com/Melon2703/development-agent-system/blob/main/CHANGELOG.md) and [human guide](https://github.com/Melon2703/development-agent-system/tree/main/guide) for product development, skill seed review, context, and periodic audits.
+Open the central repository and ask **“Run the periodic system audit.”** The agent follows the [central maintenance procedure](https://github.com/Melon2703/development-agent-system/blob/main/maintenance/periodic-audit.md). The fitting cadence depends on how much comparable work is available, and the audit runs on request.
+
+Run `npm ci --ignore-scripts`, `npm test`, and `npm pack --dry-run`. Before publishing, verify the actual private-GitHub `npx` path and all eight skills in an isolated product. Check restoration from its committed lock, full and selective updates, any changed dependencies, and a failed update followed by a successful retry. Validate the prior release and install the candidate from an authorized private release ref. Publish the reviewed snapshot to `main` and tag the release when the checks pass. The package version is recorded in each installed workflow receipt. See the [changelog](https://github.com/Melon2703/development-agent-system/blob/main/CHANGELOG.md) and [human guide](https://github.com/Melon2703/development-agent-system/tree/main/guide).

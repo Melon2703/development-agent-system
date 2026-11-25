@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.1
+
+- Report Codex activity across reporting boundaries with native response usage, cumulative fallback, Git worktree scoping, fork and duplicate handling, context samples, and measured turn time.
+- Add an on-demand central audit with a review and approval path for upstream skills. Expand the human guide and document exactly which release and skill profile each update uses.
+- Preserve product ignore rules while excluding transaction staging. Remove tracked Finder metadata.
+
 ## 2.2.0
 
 - Bind selective updates, restoration, and validation to the installed workflow’s reviewed skill profile. Add workflow-only installation and a staged maintainer seed refresh.

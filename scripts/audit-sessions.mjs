@@ -2,29 +2,174 @@ import { createHash } from 'node:crypto';
 import { createReadStream, lstatSync, readdirSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
+import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { createZstdDecompress } from 'node:zlib';
+import { run } from '../lib/core.mjs';
 
-const tokenFields = ['input_tokens', 'cached_input_tokens', 'output_tokens', 'reasoning_output_tokens'];
+const tokenFields = ['input_tokens', 'cached_input_tokens', 'cache_write_input_tokens',
+  'output_tokens', 'reasoning_output_tokens', 'total_tokens'];
+const eventFields = ['toolCalls', 'repeatedCalls', 'delegations', 'compactions', 'loggedErrors',
+  'loggedFailedCommands', 'userMessages', 'configuredTurns'];
 const numeric = value => Number.isSafeInteger(value) && value >= 0;
 const timestamp = value => typeof value === 'string' ? Date.parse(value) : NaN;
+const label = value => typeof value === 'string' && /^[a-z\d][a-z\d._-]{0,79}$/i.test(value) ? value : 'unknown';
+const usage = value => Object.fromEntries(tokenFields.filter(field => numeric(value?.[field])).map(field => [field, value[field]]));
+const hasUsage = value => tokenFields.some(field => numeric(value?.[field]));
+const sameUsage = (a, b) => hasUsage(a) && tokenFields.every(field => a?.[field] === b?.[field]);
+const count = (object, field) => { object[field] = (object[field] ?? 0) + 1; };
+const logName = /\.jsonl(\.zst)?$/;
 
 function* files(location) {
   const stat = lstatSync(location);
-  if (stat.isFile() && location.endsWith('.jsonl')) yield location;
+  if (stat.isFile() && logName.test(location)) yield location;
   if (stat.isDirectory()) {
     for (const entry of readdirSync(location, { withFileTypes: true })) {
-      if (entry.isDirectory() || (entry.isFile() && entry.name.endsWith('.jsonl'))) yield* files(path.join(location, entry.name));
+      if (entry.isDirectory() || (entry.isFile() && logName.test(entry.name))) yield* files(path.join(location, entry.name));
     }
   }
 }
 
-async function session(file, repo, since, until) {
-  const input = createReadStream(file);
-  const lines = createInterface({ input, crlfDelay: Infinity });
-  let result;
-  const calls = new Set();
+function repositoryScope(repo) {
+  const cache = new Map();
+  function identity(cwd) {
+    if (typeof cwd !== 'string' || !path.isAbsolute(cwd)) return undefined;
+    if (!cache.has(cwd)) {
+      let result;
+      try {
+        const local = realpathSync(cwd);
+        const git = run('git', ['rev-parse', '--git-common-dir'], local);
+        if (git.status === 0) result = realpathSync(path.resolve(local, git.stdout.trim()));
+        else if (/not a git repository/.test(git.stderr)) result = null;
+      } catch {
+        // The worktree may have moved or been removed since the session.
+      }
+      cache.set(cwd, result);
+    }
+    return cache.get(cwd);
+  }
+  const target = identity(repo);
+  if (target === undefined) throw new Error('Cannot resolve the reporting repository.');
+  return cwd => {
+    const candidate = identity(cwd);
+    if (candidate === undefined || target !== null) return candidate === undefined ? undefined : candidate === target;
+    const relative = path.relative(repo, realpathSync(cwd));
+    return candidate === null && relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative);
+  };
+}
+
+function recordEvents(result, row, calls) {
+  const data = row.payload;
+  if (row.type === 'compacted') result.compactions++;
+  if (row.type === 'response_item' && ['function_call', 'custom_tool_call'].includes(data.type) && typeof data.name === 'string') {
+    const digest = createHash('sha256').update(JSON.stringify([data.name, data.arguments ?? data.input ?? null])).digest('hex');
+    result.toolCalls++;
+    if (calls.has(digest)) result.repeatedCalls++;
+    calls.add(digest);
+    if (/(?:^|[._])spawn_agent$/.test(data.name)) result.delegations++;
+  }
+  if (row.type !== 'event_msg') return;
+  if (data.type === 'user_message') result.userMessages++;
+  if (data.type === 'error') result.loggedErrors++;
+  if (data.type === 'exec_command_end' && Number.isInteger(data.exit_code) && data.exit_code !== 0) result.loggedFailedCommands++;
+}
+
+function snapshotUsage(info, counters, result, uncertainBaseline, report) {
+  const total = info.total_token_usage;
+  const last = info.last_token_usage;
   const amounts = {};
+  let reset = false;
+  let incomplete = false;
+  for (const field of tokenFields) {
+    const previous = counters.total[field];
+    const current = numeric(total?.[field]) ? total[field] : undefined;
+    const increment = numeric(last?.[field]) ? last[field] : undefined;
+    if (current !== undefined) counters.total[field] = current;
+    if (current === undefined && increment === undefined) continue;
+    if (current !== undefined && previous !== undefined && current < previous) reset = true;
+    if (counters.native.length) continue;
+    if (current === undefined) {
+      // The next cumulative snapshot already includes this incremental event.
+      counters.interim[field] = (counters.interim[field] ?? 0) + increment;
+      amounts[field] = increment;
+    } else {
+      const interim = counters.interim[field] ?? 0;
+      delete counters.interim[field];
+      if (previous === undefined && !uncertainBaseline && !interim) amounts[field] = current;
+      else if (previous !== undefined && current >= previous + interim) amounts[field] = current - previous - interim;
+      else if (increment !== undefined) {
+        amounts[field] = increment;
+        if (previous === undefined && current !== increment + interim) incomplete = true;
+      }
+      else incomplete = true;
+    }
+  }
+  if (report && reset) result.decreasingTokenCounters++;
+  if (report && incomplete) result.ambiguousTokenSnapshots++;
+  if (counters.native.length) {
+    const latest = counters.native.at(-1);
+    if (report && (counters.native.length > 1 ||
+      (!sameUsage(latest.usage, last) && !sameUsage(latest.thread_token_usage, total)))) result.ambiguousTokenSnapshots++;
+    counters.native.length = 0;
+    counters.interim = {};
+  }
+  return amounts;
+}
+
+function recordContext(context, info, window) {
+  const size = numeric(info?.model_context_window) && info.model_context_window > 0 ? info.model_context_window : window;
+  if (!size) return;
+  context.windows.add(size);
+  // Codex uses the last request's total as a proxy for occupied context.
+  const latest = info?.last_token_usage?.total_tokens;
+  if (!numeric(latest)) return;
+  context.samples++;
+  context.peakPercent = Math.max(context.peakPercent ?? 0, Math.round(1000 * latest / size) / 10);
+}
+
+function activeMilliseconds(intervals) {
+  let total = 0;
+  let end = -Infinity;
+  for (const [from, to] of intervals.sort(([a], [b]) => a - b)) {
+    total += Math.max(0, to - Math.max(from, end));
+    end = Math.max(end, to);
+  }
+  return total;
+}
+
+async function session(file, scope, since, until) {
+  const input = createReadStream(file);
+  const decoder = file.endsWith('.zst') ? createZstdDecompress() : null;
+  const decoded = decoder && pipeline(input, decoder).then(() => null, error => error);
+  const lines = createInterface({ input: decoder ?? input, crlfDelay: Infinity });
+  let result;
+  let start;
+  let currentScope;
+  let legacyHistory;
+  let inherited;
+  let modelWindow;
+  let lastSnapshot;
+  let checkpoint;
+  let settings;
+  let unknownScope = false;
+  const calls = new Set();
+  const observedSettings = new Set();
+  const counters = { total: {}, interim: {}, native: [] };
+  const turns = new Map();
+  const intervals = [];
+  const inPeriod = when => when >= since && when < until;
+  const touch = when => {
+    result.first = Math.min(result.first, when);
+    result.last = Math.max(result.last, when);
+  };
+  function observeSettings() {
+    if (!settings || observedSettings.has(settings.key)) return;
+    observedSettings.add(settings.key);
+    if (settings.model !== 'unknown') result.configuredTurns++;
+    count(result.models, settings.model);
+    count(result.reasoningEfforts, settings.effort);
+  }
   try {
     for await (const line of lines) {
       if (!line.trim()) continue;
@@ -39,63 +184,180 @@ async function session(file, repo, since, until) {
       const data = row?.payload;
       const when = timestamp(row?.timestamp);
       if (!result) {
-        if (row?.type !== 'session_meta' || typeof data?.id !== 'string' ||
-          typeof data.cwd !== 'string' || !path.isAbsolute(data.cwd)) return { unsupported: true };
-        let cwd;
-        try {
-          cwd = realpathSync(data.cwd);
-        } catch {
-          cwd = path.resolve(data.cwd);
-        }
-        const relative = path.relative(repo, cwd);
-        const start = timestamp(data.timestamp ?? row.timestamp);
+        if (row?.type !== 'session_meta' || typeof data?.id !== 'string' || !data.id) return { unsupported: true };
+        if (data.history_mode != null && !['legacy', 'paginated'].includes(data.history_mode)) return { unsupported: true };
+        start = timestamp(data.timestamp ?? row.timestamp);
         if (!Number.isFinite(start)) return { unsupported: true };
-        if (relative.startsWith('..' + path.sep) || relative === '..' || path.isAbsolute(relative) || start < since || start >= until) return {};
-        result = { id: data.id, start, last: start, rows: 0, malformedRows: 0, tokenSnapshots: 0, counterResets: 0,
-          toolCalls: 0, repeatedCalls: 0, delegations: 0, compactions: 0, loggedErrors: 0, loggedFailedCommands: 0,
-          userMessages: 0, configuredTurns: 0 };
+        const parent = data.parent_thread_id ?? data.source?.subagent?.thread_spawn?.parent_thread_id;
+        const role = data.thread_source === 'guardian_review' ? 'approvalReview'
+          : parent || data.source?.subagent || data.thread_source === 'subagent' ? 'subagent'
+            : data.forked_from_id ? 'fork' : 'root';
+        legacyHistory = data.history_mode !== 'paginated' && (role !== 'root' || Boolean(data.forked_from_id));
+        inherited = legacyHistory;
+        currentScope = scope(data.cwd);
+        result = { id: data.id, role, first: Infinity, last: -Infinity, latest: start, ownRows: 0, matched: false,
+          malformedRows: 0, untimedRows: 0, tokenSnapshots: 0, nativeRecords: [],
+          decreasingTokenCounters: 0, ambiguousTokenSnapshots: 0, ambiguousHistoryRows: 0, excludedHistoryRows: 0,
+          unresolvedWorkspaceRows: 0, incompleteTurns: 0, completedTurns: 0, activeMs: 0, tokens: {},
+          models: Object.create(null), reasoningEfforts: Object.create(null),
+          context: { windows: new Set(), samples: 0, peakPercent: null },
+          ...Object.fromEntries(eventFields.map(field => [field, 0])) };
+        if (currentScope) touch(start);
+        continue;
       }
-      if (!Number.isFinite(when) || when < since || when >= until || !data) continue;
-      result.rows++;
-      result.last = Math.max(result.last, when);
-      if (row.type === 'compacted') result.compactions++;
-      if (row.type === 'turn_context' && typeof data.model === 'string') result.configuredTurns++;
-      if (row.type === 'response_item' && ['function_call', 'custom_tool_call'].includes(data.type) && typeof data.name === 'string') {
-        const digest = createHash('sha256').update(JSON.stringify([data.name, data.arguments ?? data.input ?? null])).digest('hex');
-        result.toolCalls++;
-        if (calls.has(digest)) result.repeatedCalls++;
-        calls.add(digest);
-        if (/(?:^|[._])spawn_agent$/.test(data.name)) result.delegations++;
+      if (!data || typeof data !== 'object') continue;
+      if (!Number.isFinite(when)) {
+        result.untimedRows++;
+        continue;
       }
-      if (row.type !== 'event_msg') continue;
-      if (data.type === 'user_message') result.userMessages++;
-      if (data.type === 'error') result.loggedErrors++;
-      if (data.type === 'exec_command_end' && Number.isInteger(data.exit_code) && data.exit_code !== 0) result.loggedFailedCommands++;
-      if (data.type !== 'token_count' || !data.info?.total_token_usage) continue;
-      result.tokenSnapshots++;
-      for (const field of tokenFields) {
-        const value = data.info.total_token_usage[field];
-        if (!numeric(value)) continue;
-        if (amounts[field] !== undefined && amounts[field] > value) result.counterResets++;
-        amounts[field] = Math.max(amounts[field] ?? 0, value);
+      const event = row.type === 'event_msg' ? data.type : null;
+      const info = event === 'token_count' ? data.info : null;
+      const native = row.type === 'token_usage_record' && data.thread_id === result.id && hasUsage(data.usage);
+      if (row.type === 'compacted' && data.latest_token_usage_record) checkpoint = data.latest_token_usage_record;
+      if (row.type === 'token_usage_record' && data.thread_id && data.thread_id !== result.id) {
+        if (hasUsage(data.thread_token_usage)) checkpoint = data;
+        if (currentScope && inPeriod(when)) result.excludedHistoryRows++;
+        continue;
+      }
+      if (inherited && event === 'task_started' && numeric(data.started_at) && data.started_at >= Math.floor(start / 1000)) inherited = false;
+      // A fork can replay old rows with new timestamps. Only explicit ownership
+      // or a local turn start establishes new work in a legacy fork.
+      if (row.type === 'session_meta' || when < start || (inherited && !native)) {
+        if (inPeriod(when) && currentScope) count(result, inherited && when >= start && row.type !== 'session_meta' ? 'ambiguousHistoryRows' : 'excludedHistoryRows');
+        continue;
+      }
+      if (native) checkpoint = undefined;
+      if (info && checkpoint) {
+        const replayed = sameUsage(checkpoint.thread_token_usage, info.total_token_usage) &&
+          sameUsage(checkpoint.usage, info.last_token_usage);
+        checkpoint = undefined;
+        if (replayed) {
+          // A resumed window can emit a prior request's counters as an initial snapshot.
+          Object.assign(counters.total, usage(info.total_token_usage));
+          counters.interim = {};
+          if (currentScope && inPeriod(when)) result.excludedHistoryRows++;
+          continue;
+        }
+      }
+      if (row.type === 'compacted' && checkpoint?.thread_id && checkpoint.thread_id !== result.id) {
+        if (currentScope && inPeriod(when)) result.excludedHistoryRows++;
+        continue;
+      }
+      result.latest = Math.max(result.latest, when);
+      result.ownRows++;
+      const scheduled = typeof data.turn_id === 'string' ? data.turn_id : '';
+      if (row.type === 'turn_context') {
+        if (data.cwd !== undefined) {
+          // A start marker may precede its corresponding context record.
+          currentScope = scope(data.cwd);
+          if (turns.has(scheduled)) turns.get(scheduled).inScope = currentScope;
+        }
+        if (numeric(data.model_context_window) && data.model_context_window > 0) modelWindow = data.model_context_window;
+        const model = label(data.model);
+        const effort = label(data.effort ?? data.reasoning_effort);
+        settings = { key: JSON.stringify([scheduled || when, model, effort]), model, effort };
+      }
+      if (event === 'task_started' || event === 'turn_started') {
+        modelWindow = numeric(data.model_context_window) && data.model_context_window > 0 ? data.model_context_window : undefined;
+        settings = undefined;
+        turns.set(scheduled, { start: when, inScope: currentScope });
+        continue;
+      }
+      if (event === 'task_complete' || event === 'turn_complete' || event === 'turn_aborted') {
+        const opened = turns.get(scheduled);
+        turns.delete(scheduled);
+        const from = numeric(data.duration_ms) && data.duration_ms <= when ? when - data.duration_ms : opened?.start;
+        if (opened?.inScope ?? currentScope) {
+          if (from === undefined || from > when) {
+            if (inPeriod(when)) result.incompleteTurns++;
+          } else if (from < until && when >= since) {
+            intervals.push([Math.max(since, start, from), Math.min(until, when)]);
+            result.completedTurns++;
+            result.matched = true;
+            touch(Math.max(start, from));
+            touch(when);
+            observeSettings();
+          }
+        }
+      }
+      if (currentScope === undefined && inPeriod(when)) {
+        unknownScope = true;
+        result.unresolvedWorkspaceRows++;
+      }
+      const report = currentScope === true && inPeriod(when);
+      if (currentScope) touch(when);
+      if (report) {
+        result.matched = true;
+        observeSettings();
+        recordEvents(result, row, calls);
+        if (row.type === 'token_usage_record' && !data.thread_id && hasUsage(data.usage)) result.ambiguousTokenSnapshots++;
+        if (row.type === 'turn_context') recordContext(result.context, null, modelWindow);
+      }
+      if (native) {
+        counters.native.push(data);
+        if (report) {
+          if (typeof data.response_id === 'string' && data.response_id) result.nativeRecords.push([data.response_id, usage(data.usage)]);
+          else result.ambiguousTokenSnapshots++;
+        }
+      }
+      if (!info || (!hasUsage(info.total_token_usage) && !hasUsage(info.last_token_usage))) continue;
+      const key = JSON.stringify([row.timestamp, usage(info.total_token_usage), usage(info.last_token_usage)]);
+      if (key === lastSnapshot) continue;
+      lastSnapshot = key;
+      if (report) {
+        result.tokenSnapshots++;
+        recordContext(result.context, info, modelWindow);
+      }
+      const needsBaseline = legacyHistory || result.role !== 'root' || start < since || result.malformedRows > 0;
+      const amounts = snapshotUsage(info, counters, result, needsBaseline, report);
+      if (report) addUsage(result.tokens, amounts);
+    }
+    if (decoded) {
+      const error = await decoded;
+      if (error) throw error;
+    }
+    if (!result) return { unsupported: true };
+    for (const turn of turns.values()) {
+      if (turn.inScope && turn.start < until && (turn.start >= since || result.last >= since)) {
+        result.incompleteTurns++;
+        result.matched = true;
+        touch(turn.start);
       }
     }
-    return result ? { ...result, tokens: amounts } : { unsupported: true };
+    return { ...result, unknownScope, activeMs: activeMilliseconds(intervals) };
   } finally {
     lines.close();
     input.destroy();
+    decoder?.destroy();
+  }
+}
+
+function addUsage(target, values) {
+  for (const field of tokenFields) {
+    if (numeric(values[field])) target[field] = (target[field] ?? 0) + values[field];
   }
 }
 
 export async function audit(locations, repo, since, until) {
   const sessions = new Map();
+  const scope = repositoryScope(realpathSync(repo));
   let unsupportedLogs = 0;
   let unreadableLogs = 0;
   let duplicates = 0;
-  for (const file of new Set(locations.flatMap(location => [...files(location)]))) {
+  const discovered = new Set();
+  for (const location of locations) {
+    try {
+      const found = [...files(location)];
+      if (!found.length && lstatSync(location).isFile()) unsupportedLogs++;
+      for (const file of found) discovered.add(path.resolve(file));
+    } catch {
+      unreadableLogs++;
+    }
+  }
+  for (const file of [...discovered].sort()) {
     let value;
     try {
-      value = await session(file, repo, since, until);
+      value = await session(file, scope, since, until);
     } catch {
       unreadableLogs++;
       continue;
@@ -104,23 +366,55 @@ export async function audit(locations, repo, since, until) {
     if (!value.id) continue;
     const prior = sessions.get(value.id);
     if (prior) duplicates++;
-    if (!prior || value.last > prior.last || (value.last === prior.last && value.rows > prior.rows)) sessions.set(value.id, value);
+    if (!prior || value.latest > prior.latest || (value.latest === prior.latest && value.ownRows > prior.ownRows)) sessions.set(value.id, value);
   }
-  const matched = [...sessions.values()];
-  const sum = field => matched.reduce((total, item) => total + item[field], 0);
+  const all = [...sessions.values()];
+  const matched = all.filter(item => item.matched);
+  const sum = (field, items = matched) => items.reduce((total, item) => total + item[field], 0);
+  const responses = new Set();
+  let duplicateResponses = 0;
+  for (const item of matched) {
+    for (const [id, amounts] of item.nativeRecords) {
+      if (responses.has(id)) duplicateResponses++;
+      else {
+        responses.add(id);
+        addUsage(item.tokens, amounts);
+      }
+    }
+  }
   const tokens = Object.fromEntries(tokenFields.map(field => {
     const observed = matched.filter(item => item.tokens[field] !== undefined);
     return [field, { count: observed.length ? observed.reduce((n, item) => n + item.tokens[field], 0) : null, sessions: observed.length }];
   }));
-  const observedEvents = Object.fromEntries(
-    ['toolCalls', 'repeatedCalls', 'delegations', 'compactions', 'loggedErrors', 'loggedFailedCommands', 'userMessages', 'configuredTurns']
-      .map(field => [field, matched.length ? sum(field) : null]));
+  const observedEvents = Object.fromEntries(eventFields.map(field => [field, matched.length ? sum(field) : null]));
+  const group = (map, values) => {
+    for (const [key, value] of Object.entries(values)) map[key] = (map[key] ?? 0) + value;
+    return map;
+  };
+  const breakdown = field => matched.reduce((map, item) => group(map, item[field]), Object.create(null));
+  const context = matched.filter(item => item.context.samples);
+  const scopes = matched.map(item => [Math.max(since, item.first), Math.min(until, item.last)]);
+  const ambiguousHistoryRows = sum('ambiguousHistoryRows', all);
   return {
-    sessions: matched.length, duplicates, unsupportedLogs, unreadableLogs, malformedRows: sum('malformedRows'),
-    tokenSnapshots: sum('tokenSnapshots'), decreasingTokenCounters: sum('counterResets'), tokens,
-    sessionSpanSeconds: matched.length ? Math.round(matched.reduce((n, item) => n + item.last - item.start, 0) / 1000) : null,
+    sessions: matched.length,
+    sessionKinds: Object.fromEntries(['root', 'fork', 'subagent', 'approvalReview'].map(role => [role, matched.filter(item => item.role === role).length])),
+    duplicates, duplicateResponses, unsupportedLogs, unreadableLogs,
+    unresolvedWorkspaceLogs: all.filter(item => item.unknownScope).length,
+    unresolvedWorkspaceRows: sum('unresolvedWorkspaceRows', all),
+    malformedRows: sum('malformedRows', all), untimedRows: sum('untimedRows', all),
+    excludedHistoryRows: sum('excludedHistoryRows', all), ambiguousHistoryRows,
+    tokenSnapshots: sum('tokenSnapshots'), nativeResponses: responses.size,
+    tokenCoveredSessions: matched.filter(item => hasUsage(item.tokens)).length,
+    decreasingTokenCounters: sum('decreasingTokenCounters'), ambiguousTokenSnapshots: sum('ambiguousTokenSnapshots'),
+    tokens, models: breakdown('models'), reasoningEfforts: breakdown('reasoningEfforts'),
+    context: { windows: [...new Set(matched.flatMap(item => [...item.context.windows]))].sort((a, b) => a - b),
+      samples: context.reduce((n, item) => n + item.context.samples, 0),
+      peakObservedRequestPercent: context.length ? Math.max(...context.map(item => item.context.peakPercent)) : null },
+    sessionSpanSeconds: matched.length ? Math.round(scopes.reduce((n, [first, last]) => n + Math.max(0, last - first), 0) / 1000) : null,
+    activeTurnSeconds: sum('completedTurns') ? Math.round(sum('activeMs') / 1000) : null,
+    completedTurns: sum('completedTurns'), incompleteTurns: sum('incompleteTurns'),
     observedEvents,
-    unavailable: ['billing or credits', 'active task duration', 'verification outcomes', 'confirmed rework or human intervention'],
+    unavailable: ['billing or credits', 'exclusive model compute time', 'verification outcomes', 'confirmed rework or human intervention'],
   };
 }
 

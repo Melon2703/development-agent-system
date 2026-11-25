@@ -3,3 +3,5 @@
 The [workflow router](workflow/README.md) defines the portable product workflow. For product work, use only the current stage, relevant policies, and scoped artifacts. Agents maintain project records. Humans make consequential decisions.
 
 For toolkit changes, use [README.md](README.md) for distribution and validation. Keep the distributable tree self-contained and preserve independent product state and instructions.
+
+When asked to run the periodic system audit, follow [the central audit procedure](maintenance/periodic-audit.md).

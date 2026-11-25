@@ -20,6 +20,22 @@ Run in the product directory.
   restore                Restore managed skills from the committed product lock
   validate               Check the installed workflow and managed skills`;
 
+function prepareTransactionIgnore(root, staging) {
+  const target = '.gitignore';
+  const file = path.join(root, target);
+  const stat = info(file);
+  assert(!stat || stat.isFile(), 'Expected an ordinary .gitignore file.');
+  const existing = stat ? fs.readFileSync(file) : Buffer.alloc(0);
+  const rules = existing.toString('utf8').split(/\r?\n/).filter(line => line.trim() && !line.startsWith('#'));
+  if (['/.workflow-transaction/', '.workflow-transaction/'].includes(rules.at(-1))) return [];
+  const newline = existing.includes('\r\n') ? '\r\n' : '\n';
+  const separator = existing.length && existing.at(-1) !== 10 ? newline : '';
+  const next = path.join(staging, target);
+  fs.writeFileSync(next, Buffer.concat([existing, Buffer.from(separator + '/.workflow-transaction/' + newline)]));
+  if (stat) fs.chmodSync(next, stat.mode & 0o777);
+  return [[target, next]];
+}
+
 async function main([command, ...flags]) {
   if (!command || ['--help', '-h'].includes(command)) return console.log(usage);
   if (command === '--version') return console.log(version);
@@ -68,6 +84,7 @@ async function main([command, ...flags]) {
       changes.push([RECEIPT, file]);
     }
     assert(JSON.stringify(inspectWorkflow(root)) === JSON.stringify(current), 'Workflow or AGENTS.md changed during preparation.');
+    if (installing || command === 'update') changes.push(...prepareTransactionIgnore(root, staging));
     if (!git) output(run('git', ['init', '--quiet', '-b', 'main', '--template='], root), 'Initialize product Git repository');
     publish(changes, () => {
       if (!skillsOnly) verifyStructure(path.join(root, 'workflow'));

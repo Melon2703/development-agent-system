@@ -1,6 +1,6 @@
 {
   "name": "development-agent-system",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "private": true,
   "description": "Portable product workflow and managed agent skills",
   "repository": "git+https://github.com/Melon2703/development-agent-system.git",

@@ -1,26 +1,48 @@
 # How product development works
 
-The Development Agent System gives agents a small set of decisions, evidence, and checks to work from. It preserves the product’s agreed behavior across tools and sessions. Each product owns its specifications, work records, and verification commands.
+The Development Agent System gives an agent the decisions, evidence, and checks it needs for the work at hand. You approve consequential choices. The agent records those choices and keeps the product’s own specifications and work record current. You can change agents or clients and continue from the same record.
 
-A new idea starts with product framing. Clarify the user, problem, and success criterion. Establish UX, visual direction, and technical boundaries, then approve a small end-to-end slice. A static design helps compare layout. A runnable prototype is better for testing complex interaction. Use the cheaper experiment when it can settle the question.
+## From idea to production
 
-| Work | Typical path |
-| --- | --- |
-| Routine | A bounded copy or styling change can be scoped, made, and checked in one pass using the existing issue or work record. |
-| Standard | A feature reuses the relevant design, code, and approvals. Reopen decisions affected by the change. |
-| Major | A new product or consequential change needs explicit evidence, scope, integration checks, and approval. |
+Suppose you want customers to reserve an item online and pick it up in a store. The agent first identifies who needs this, what makes pickup difficult today, and how you will tell whether the change helps. Product framing records the value, evidence and risks. UX definition specifies the behavior, visual direction captures how it should feel and communicate, and the engineering plan establishes technical boundaries. Approve the smallest end-to-end scope that can answer the important questions. For pickup, that might be one item, one store, and one complete reservation with clear failure feedback. The workflow calls this first representative experience the **golden slice**.
 
-Size and risk are separate. A small permission change can require independent review and real integration evidence. A broad but reversible design exploration may need a prototype and human selection before any production work.
+The agent constructs and reviews the slice in the chosen design or runtime medium. It validates the risky assumptions, such as whether a customer can recover when inventory changes. After the relevant approvals, it integrates production code and design, checks the actual assembled runtime, and presents the evidence at the release gate. Where the scope requires it, the verification covers accessibility, error handling, responsiveness and real dependency behavior. An approval authorizes the agreed delivery step. Your product’s own release tools and permissions govern deployment. The workflow also routes follow-up evidence and differences between design and production. [Workflow router](../workflow/README.md)
+
+| Work | Example | How it proceeds |
+| --- | --- | --- |
+| Routine | Correct a misleading label on an existing screen. | In one pass, confirm the scope, make the change, and run the applicable checks. Keep necessary evidence in the existing issue or work record. |
+| Standard | Add a pickup location to an existing checkout. | Reuse the current design and contracts where the work fits their approval. Run the design and engineering steps needed for the changed scope. |
+| Major | Launch pickup or change who can reserve stock. | Establish evidence and explicit scope, then run the relevant design, engineering, integration and approval gates. |
+
+Work size and verification depth are separate. A small authorization change may warrant independent review and real integration evidence.
+
+## Choose where to learn
+
+Use **design-first** when a design artifact can settle the important questions about structure, visual hierarchy or layout. Review the selected design, prepare its states and responsive behavior for implementation, then validate it in the medium required by the scope. Use **runtime-first** when timing, keyboard flow, live feedback, gestures or state changes determine whether the experience works. Review a runnable prototype and preserve the approved runtime reference. Both routes still lead through relevant evidence, production integration and verification. Design tools can be used on either route when they add evidence. [Work scope](../workflow/stages/work-scope.md)
+
+A UX hypothesis is an answer you can test. For pickup, one hypothesis might be that people choose a store first. Another might be that they choose an item first and then see nearby stock. Compare the known alternatives against the same tasks, constraints and success criteria. Static views may settle information hierarchy. Use a functional prototype when the comparison depends on actual filtering or navigation. Record the evidence and ask for the selection when the choice is consequential. Open-ended visual exploration is a separate step for questions without meaningful ready-made alternatives. [Compare UX](../workflow/stages/compare-ux.md) · [Select UX](../workflow/stages/select-ux.md)
+
+## Grow a design system from use
+
+Start with the minimum foundations and components needed by the golden slice. A pickup experience might need a type scale, feedback colors, a store selector and a stock status. Review their sufficiency for the slice and mark new or changed assets provisional. Provisional assets can supply a reviewed experience under the approved scope. Stabilization considers actual use, which parts generalize and who consumes them. Publish a stable set when the experience supports it. If a proposed token or component change alters a condition that was already tested, revise and revalidate the affected experience before publishing. [Foundations](../workflow/stages/foundations.md) · [Components](../workflow/stages/components.md) · [Stabilize the system](../workflow/stages/stabilize-system.md)
+
+## Overlap work with independent inputs
 
 ```mermaid
 flowchart TD
-  A["Approved scope"] --> B["Design evidence"]
-  A --> C["Approved engineering boundary"]
-  B --> D["Integration"]
+  A["Approved slice scope"] --> B["Design and experience evidence"]
+  A --> C["Engineering against an approved contract"]
+  B --> D["Production integration"]
   C --> D
-  D --> E["Verification and delivery gate"]
+  D --> E["Verification and release decision"]
 ```
 
-Design and engineering can overlap once their inputs are approved and independent. For example, a team can design a catalog while implementing a stable inventory interface. A fixture can help verify the frontend early. The real system still needs to pass integration checks. The human owns consequential decisions. Changing an approved upstream input makes affected outputs stale while other lanes can continue.
+For pickup, a designer can test how stores are presented while engineering implements an independently approved availability interface. Each lane needs its own ready inputs, write boundary, and integration point. A fixture can exercise the front end before the service is ready. At integration, the actual service and UI must pass the required checks together. If service semantics are still being decided, work that consumes them waits. [Parallel work](../workflow/policies/parallel-work.md)
 
-See [execution and context](execution-and-context.md) and [harness maintenance](harness-and-improvement.md).
+## Figma and Code Connect
+
+With authorized official Figma tools, the agent can use specific file and node references for design review, library reuse and implementation. Record the approved revision and confirm the write scope before changing shared design artifacts. Products can use other tools if they can preserve the same references, approvals and evidence.
+
+Code Connect links stable Figma component variants and properties to real production components and their props. For example, an approved pickup status component can point to the existing component and show how to represent availability. Make or update the mapping when the design and implementation have stable identities and the project has access. Verify the mapping and the rendered result. The product’s configured mappings remain the reference for component identity. [Figma integration](../workflow/integrations/figma.md) · [Connect components](../workflow/stages/connect-components.md)
+
+Continue with [execution and context](execution-and-context.md) or [harness maintenance](harness-and-improvement.md).
