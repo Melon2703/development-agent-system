@@ -1,0 +1,35 @@
+{
+  "cliPackage": "skills@1.9.0",
+  "clients": {
+    "codex": "project discovery via .agents/skills",
+    "work": "explicit read of the installed SKILL.md when its method and dependencies fit"
+  },
+  "providers": {
+    "mattpocock/skills": {
+      "license": "licenses/mattpocock.txt",
+      "skills": {
+        "grilling": {"path": "skills/productivity/grilling"},
+        "domain-modeling": {"path": "skills/engineering/domain-modeling", "files": ["GLOSSARY-FORMAT.md", "ADR-FORMAT.md"]},
+        "codebase-design": {"path": "skills/engineering/codebase-design", "files": ["DEEPENING.md", "DESIGN-IT-TWICE.md"]},
+        "tdd": {"path": "skills/engineering/tdd", "files": ["mocking.md", "tests.md"], "skills": ["codebase-design"]},
+        "code-review": {"path": "skills/engineering/code-review"},
+        "diagnosing-bugs": {
+          "path": "skills/engineering/diagnosing-bugs",
+          "executables": {
+            "scripts/hitl-loop.template.sh": "35103539fc36873eea36074769ad454f9379d6fc8b2dc0e26ce987fd3bfe5503"
+          }
+        }
+      }
+    },
+    "addyosmani/agent-skills": {
+      "license": "licenses/addyosmani.txt",
+      "skills": {
+        "api-and-interface-design": {"path": "skills/api-and-interface-design"},
+        "browser-testing-with-devtools": {"path": "skills/browser-testing-with-devtools", "optionalTool": "isolated Chrome DevTools MCP"}
+      }
+    }
+  },
+  "nativePlugins": {
+    "figma": "Figma MCP and official skills, managed and authenticated in the client"
+  }
+}

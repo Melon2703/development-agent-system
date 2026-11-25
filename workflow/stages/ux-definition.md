@@ -1,6 +1,6 @@
 # UX definition
 
-**ID** `ux-definition` · **Owner** Human with ChatGPT
+**ID** `ux-definition` · **Owner** ChatGPT Work with the human
 
 Specify intended product behavior and resolve UX uncertainty through reasoning wherever possible.
 
@@ -15,11 +15,11 @@ Load the relevant flows and constraints. Apply [context and task briefs](../poli
 
 ## Procedure
 
-1. Define entry and exit conditions, primary and alternate paths, information and actions at each step, navigation, state transitions, validation, and permissions.
+1. Read the existing flow and evidence. Use [product decision methods](../integrations/methods.md#product-decisions) when unresolved decisions or domain language warrant it. Define entry and exit conditions, primary and alternate paths, information and actions at each step, navigation, state transitions, validation, and permissions.
 2. Specify relevant loading, empty, disabled, error, cancellation, recovery and success states. Record responsive, keyboard, and accessibility requirements.
 3. Evaluate serious competing behaviors in text. For each, capture what it optimizes, trade-offs, assumptions, risks, and evidence that would decide it.
 4. Select a clear winner with the human. If needed, carry forward only the strongest hypotheses and isolate the invariant behavior.
-5. Update the canonical flow. When revising a decision, record the affected facets and preserve earlier evidence.
+5. Maintain the canonical flow as decisions are accepted. When revising a decision, record the affected facets and preserve earlier evidence.
 
 ## Outputs
 

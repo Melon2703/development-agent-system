@@ -13,7 +13,7 @@ Promote durable patterns after experience validation or make a scoped repair to 
 
 ## Preconditions and policies
 
-Identify publication and shared ownership. Apply [context and task briefs](../policies/context-and-task.md), [search and reuse](../policies/search-and-reuse.md), and [artifact state](../policies/artifact-state.md).
+Identify publication and shared ownership. Use [official library methods](../integrations/figma.md#canvas-and-libraries) for technical changes. Apply [context and task briefs](../policies/context-and-task.md), [search and reuse](../policies/search-and-reuse.md), and [artifact state](../policies/artifact-state.md).
 
 ## Procedure
 

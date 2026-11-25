@@ -12,14 +12,14 @@ Verify the actual release candidate against approved product, design, engineerin
 
 ## Preconditions and policies
 
-Agree on the candidate revision, environment, and approvals needed. Apply [verification](../policies/verification.md) and [context and task briefs](../policies/context-and-task.md).
+Agree on the candidate revision, environment, approvals and [review depth](../policies/verification.md#review-depth). For routine work use the inline scope and existing approvals. Apply [verification](../policies/verification.md) and [context and task briefs](../policies/context-and-task.md).
 
 ## Procedure
 
-1. Run relevant automated checks and exercise the real application or entry point. Verify the intended deployment boundaries and primary and failure paths.
+1. Apply the [review and runtime methods](../integrations/methods.md#review-and-runtime) when warranted. Run relevant executable quality checks and exercise the real application or entry point where applicable.
 2. Where applicable, review responsive, accessibility and interaction behavior, visual fidelity, required states, and runtime errors. Compare exact design or runtime references.
 3. Classify failures. Fix local defects and re-run affected checks. Route material decision failures to the responsible stage with the evidence.
-4. Record results, unresolved risks, skipped checks, and dispositions. Ask the human to accept readiness or use an explicitly delegated gate for a bounded routine release.
+4. Record review ownership and results, unresolved risks, skipped checks, and dispositions. Ask the human to accept readiness or use an explicitly delegated gate for a bounded routine release.
 5. Deliver only within existing authorization. Record delivery or hand off the approved candidate to the release owner.
 
 ## Outputs
@@ -32,7 +32,7 @@ Required checks pass on the scoped candidate, required product evidence is accep
 
 ## Stop and parallel work
 
-Hold delivery while a required check, approval, or in-scope mapping is unresolved. Independent checks can run against the same immutable candidate under [parallel work](../policies/parallel-work.md). Consolidate the gate on one revision after fixes.
+Hold delivery while a required check, required independent review, approval, or release-required mapping is unresolved. Independent checks can run against the same immutable candidate under [parallel work](../policies/parallel-work.md). Consolidate the gate on one revision after fixes.
 
 ## Routing
 

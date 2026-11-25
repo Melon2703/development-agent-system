@@ -17,7 +17,7 @@ Confirm mapping ownership and access. Existing stable components can be connecte
 ## Procedure
 
 1. Prioritize high-value recurring components. Inspect existing mappings and confirm equivalence of purpose, relevant states, variants and property semantics at the exact revisions.
-2. Map the Figma component, production component and imports, corresponding properties and props, meaningful variants, and a valid usage example. Include component-specific guidance when it changes implementation.
+2. Delegate mapping to [official Code Connect](../integrations/figma.md#code-connect). Require correct imports, meaningful variants, property correspondence and a valid usage example.
 3. Check the mapping and how the integration surfaces it for the selected node. Publish when authorized. Check affected references for stale mappings.
 4. Record mapped components and explicit deferrals. Route semantic differences to their design, code, or contract owners.
 

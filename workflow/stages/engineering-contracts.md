@@ -1,6 +1,6 @@
 # Engineering contracts
 
-**ID** `engineering-contracts` · **Owner** Codex with the human, with ChatGPT for architectural trade-offs
+**ID** `engineering-contracts` · **Owner** ChatGPT Work leads conceptual specification with the human. Codex owns repository investigation and contract feasibility
 
 Develop the technical specification and approve boundaries that allow implementation and design to progress independently.
 
@@ -16,8 +16,8 @@ Identify the contract owner and the consumer of each boundary. Apply [context an
 
 ## Procedure
 
-1. Inspect only the relevant architecture, data and interfaces. Reuse established boundaries. For a feasibility question, report the constraint, viable alternatives, and UX impact.
-2. For initial planning, specify architecture and deployment constraints, ownership, relevant data and interface shapes, integration points, risk, and verification strategy. Identify decisions deferred pending UX or evidence.
+1. Codex inspects relevant architecture, data and interfaces. Return feasibility evidence, alternatives and UX impact to Work. Use [engineering design methods](../integrations/methods.md#engineering-design) for meaningful domain, seam, API or quality questions.
+2. For initial planning, specify architecture and deployment constraints, ownership, relevant data and interface shapes, integration points, risk, and verification strategy. Define applicable executable quality constraints in existing checks or CI and record owners and approval for material changes. Identify decisions deferred pending UX or evidence.
 3. For each independently implementable unit or integration boundary, specify relevant inputs/outputs, domain rules and invariants, errors, state changes, authorization, persistence, compatibility, and acceptance examples. Cover retries, migrations, or rollback where applicable.
 4. Identify which interface facts may change with UX. Approve invariant units separately. Name the pending decision for each deferred contract.
 5. Get architectural and contract approval. Share exact contract revisions and acceptable fixtures with the affected producers and consumers.

@@ -1,6 +1,6 @@
 # Visual direction
 
-**ID** `visual-direction` · **Owner** Human with ChatGPT
+**ID** `visual-direction` · **Owner** ChatGPT Work with the human
 
 Define visual principles that guide design decisions and leave room for the first experience to test them.
 

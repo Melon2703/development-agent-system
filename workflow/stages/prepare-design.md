@@ -15,7 +15,7 @@ Scope work to normalizing the selected direction. Apply [context and task briefs
 
 ## Procedure
 
-1. Replace exploratory one-offs with appropriate instances and variables. Normalize Auto Layout, layer names, and semantic roles. Preserve intentional differentiation.
+1. Use [official canvas methods](../integrations/figma.md#canvas-and-libraries) to normalize exploratory structures. Keep intentional visual differentiation, editable layout and coherent system usage.
 2. Check required states and responsive behavior against the approved scope. Annotate behavior only where the design or its runtime reference does not explain it.
 3. Compare with the selected direction. Record gaps and exact versioned nodes for downstream work. Keep new shared patterns provisional and bring material differences to the human.
 

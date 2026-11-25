@@ -7,7 +7,16 @@ Use the smallest set of stages that can produce an approved, verified product ch
 - **Greenfield** — Open a work record and start at [Product framing](stages/product-framing.md). Approve the problem, UX basis, technical plan, visual direction, and golden-slice scope before substantial construction. Record unresolved hypotheses and the evidence needed to select one.
 - **Existing product or new feature** — Start at [Feature intake](stages/feature-intake.md). Reuse applicable approvals, contracts, components, and exact design references.
 - **Maintenance, drift, or new evidence** — Start at [Maintenance and evidence](stages/maintenance.md).
+- **Installing or adopting** — See [product setup](setup/product.md).
 - **Assigned stage** — Open its file below and the policies it links. Use the work record and task brief to find exact inputs. For a producer lookup, search the artifact ID under `## Outputs` in `stages/`.
+
+## Execution depth
+
+- **Routine** — Feature intake records authorized local intent and checks inline. Run the bounded work through the routine mode in Work scope and verify the result at the appropriate risk level.
+- **Standard** — Reuse applicable artifacts and reopen only the decisions required for the feature. Run the applicable design and engineering steps.
+- **Major** — Complete the relevant reasoning, evidence and integration gates. Split execution only when its inputs are approved and independent.
+
+Choose [verification depth](policies/verification.md#review-depth) separately. Agents author and maintain specifications, records, tickets and evidence, and ask the human for consequential decisions.
 
 ## Determine readiness
 
@@ -25,7 +34,7 @@ Record the missing input, access, evidence, or decision, its owner, and the next
 
 ### Complete
 
-Close the assigned scope with approved outcomes, evidence, and any explicitly accepted deferrals. Record follow-up maintenance separately. When the human declines the work, record the decision and stop the affected scope.
+Close the assigned scope with approved outcomes, evidence, and any explicitly accepted deferrals. Capture [durable learning](policies/context-and-task.md#durable-learning) when significant. Record follow-up maintenance separately. When the human declines the work, record the decision and stop the affected scope.
 
 ## Stage index
 

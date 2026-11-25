@@ -15,8 +15,8 @@ The lane's behavior and write targets are independent of any unresolved visual o
 
 ## Procedure
 
-1. Inspect the relevant code, tests, and dependency boundaries. Preserve behavior relied on by existing callers.
-2. Implement the agreed rules and durable state incrementally. Handle specified errors, compatibility, permissions, concurrency, partial failure, and retry semantics as applicable.
+1. Use the scoped [implementation method](../integrations/methods.md#implementation-and-debugging) when useful. Preserve behavior relied on by existing callers and follow existing executable quality constraints.
+2. Deliver the approved behavior through its public interface. Include relevant errors, compatibility, permissions, concurrency, partial failure and retry semantics.
 3. Run relevant automated tests and contract checks. Exercise integration points or note where fixtures substitute for real dependencies.
 4. Record the revision, access or rollout requirements, evidence and unresolved checks. Hand off the contract version, runnable service or code reference, and the integration point.
 

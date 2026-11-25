@@ -16,7 +16,7 @@ Hypotheses differ on a decision that could change the product experience. Apply 
 ## Procedure
 
 1. Identify the variable under test and the expected interaction difference.
-2. Materialize comparable Figma frames for structure, density, hierarchy, or conventional navigation. Use functional prototypes for gestures, filters, keyboard flow, scrolling, motion, live feedback, or other behavior that needs execution.
+2. Use [official canvas methods](../integrations/figma.md#canvas-and-libraries) to materialize comparable Figma frames for structure, density, hierarchy, or conventional navigation. Use functional prototypes for gestures, filters, keyboard flow, scrolling, motion, live feedback, or other behavior that needs execution.
 3. Hold content, labels, viewport, rough style, and fidelity constant where they are outside the question. Test that each prototype demonstrates its intended behavior.
 4. Record exact references, comparison conditions, caveats, and observed differences.
 

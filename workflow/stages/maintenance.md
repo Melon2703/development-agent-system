@@ -17,7 +17,7 @@ Bound the audit or investigation. Apply [context and task briefs](../policies/co
 
 1. Gather relevant user evidence such as interviews, usability observations, analytics, support feedback, recordings, or repeated failures. Keep evidence sources identifiable.
 2. Check the affected area. In Figma, look for unused variables, detached instances, overrides, duplicates, obsolete components, and inconsistent naming. In code, look for duplicate primitives, arbitrary tokens, obsolete abstractions, and recurring patterns. Cross-check mappings, component APIs, tokens, and missing states. Find stale or duplicated documentation.
-3. Classify findings as product, UX or business rule, visual direction, shared-system, code, mapping, documentation, or unclear drift. Document the evidence, impact and owner. Apply invalidation if the finding materially challenges an approved decision.
+3. Use [targeted debugging](../integrations/methods.md#implementation-and-debugging) for actual execution defects. Classify findings as product, UX or business rule, visual direction, shared-system, code, mapping, documentation, or unclear drift. Document the evidence, impact and owner. Apply invalidation if the finding materially challenges an approved decision.
 4. Resolve routine documentation fixes within assigned bounds. For other work, use or obtain the smallest approved scope. Prefer repeatable deterministic checks for recurring audits.
 
 ## Outputs

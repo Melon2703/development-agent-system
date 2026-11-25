@@ -15,7 +15,7 @@ Identify the Figma file or shared library and who owns its changes. Apply [conte
 
 ## Procedure
 
-1. Inspect applicable library items. Reuse appropriate foundations or draft only the missing primitives.
+1. Use [official library methods](../integrations/figma.md#canvas-and-libraries) to reuse suitable foundations and draft only missing primitives.
 2. Use semantic color roles and variables, essential typography, spacing, radii, elevation, grids, and responsive modes as needed. Leave unused token families, modes, and variants out.
 3. Show the human a small representative surface and the relevant variables and styles. Pause construction at this gate.
 4. Review hierarchy, density, contrast, naming, consistency, library conflicts, and missing or gratuitous primitives. Classify remaining issues as mechanical, open visual, or fundamental.

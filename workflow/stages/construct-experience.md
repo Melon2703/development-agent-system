@@ -18,7 +18,7 @@ Select one mode for the current task. For the first greenfield design assembly, 
 ## Procedure
 
 1. **Functional prototype** Build the smallest executable path that demonstrates the approved interaction and material states. Use existing comparison code if it still answers the question. Exercise the interaction in the browser or target runtime. Record fixtures, simplifications, and what the prototype establishes. Add visual detail only where it affects the question.
-2. **Design assembly** Inspect the exact Figma context. Assemble the required states with existing components, Auto Layout and semantic variables. Use runtime evidence for states and behavior that need it. Capture or reconstruct relevant approved runtime surfaces in Figma when useful, and normalize enough for coherent review.
+2. **Design assembly** Use [official canvas methods](../integrations/figma.md#canvas-and-libraries) to assemble the required states with reusable system assets. Use runtime evidence for states and behavior that need it. Capture or reconstruct relevant approved runtime surfaces in Figma when useful, and normalize enough for coherent review.
 3. Record missing coverage and discrepancies. Provide exact references and a short review path showing key states, responsive implications, and open issues.
 
 ## Outputs

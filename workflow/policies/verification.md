@@ -12,3 +12,9 @@ For production changes, use the checks that apply:
 - Classify failures by source so the relevant owner can address them. Local defects should be fixed and rechecked in scope. Material findings against approved decisions return through the applicable stage outcome.
 
 Product evidence and production verification answer different questions. Label customer observation, analytics, dogfooding, and AI critique by source. Use real-user evidence for consequential assumptions where feasible and state what risk remains when it is unavailable. AI critique may identify questions to test.
+
+## Review depth
+
+Assess risk independently of scope size. Use targeted checks and self-review for low-risk work. Use a fresh reviewer for meaningful or risky changes and pin the revision, originating spec and relevant standards. Add specialist checks and real integration evidence for critical areas such as authorization, payments, migrations and data integrity. Capture runtime console, network and responsive evidence where it can resolve an acceptance question.
+
+Record reviewer scope and checks that actually ran. If required independence or evidence cannot be obtained, hold the gate and identify the missing prerequisite. Keep existing executable quality constraints in force. Changes to their acceptance bar require the authority that owns it.

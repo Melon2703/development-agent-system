@@ -2,7 +2,7 @@
 
 ## One work record
 
-Use a tracker issue or one Markdown note per scope in the product repository, for example `docs/work/<work-id>.md`. Reuse an existing tracker where practical. Keep artifact contents in their canonical homes and put references in the note. The workflow files describe reusable artifact types under stage outputs. A work record identifies actual instances, which may share a type.
+Use a tracker issue or one Markdown note per scope in the product repository, for example `docs/work/<work-id>.md`. Reuse an existing tracker where practical. The coordinating agent keeps artifact contents in their canonical homes and puts references in the note. Link the existing engineering task graph if there is one. Use the [work record outline](../templates/work-record.md) if helpful. The workflow files describe reusable artifact types under stage outputs. A work record identifies actual instances, which may share a type.
 
 Record the goal, entry stage, coordinator, and current outcomes. Use a compact list or table with these fields as applicable.
 

@@ -15,7 +15,7 @@ Know the states and visual responsibilities each component needs to cover. Apply
 
 ## Procedure
 
-1. Search the library. Identify reusable instances, legitimate extensions, and justified additions.
+1. Use [official library methods](../integrations/figma.md#canvas-and-libraries) to find reusable instances, legitimate extensions and justified additions.
 2. Build the required variants and interactive states using semantic variables, Auto Layout, meaningful names, and responsive behavior where needed.
 3. Present exact components and representative usage to the human. Pause assembly pending review.
 4. Review boundaries, duplicated patterns, states, scope of variants, visual hierarchy, and likely reuse. Classify remaining issues and record decisions.
