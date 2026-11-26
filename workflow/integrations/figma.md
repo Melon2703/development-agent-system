@@ -8,7 +8,7 @@ Follow the installed package's current requirements for `figma-use`, `figma-gene
 
 Retrieve exact nodes, component IDs, or scoped instance and token references first. Expand to the smallest containing frame or library subset only when a dependency is missing. For production-ready design, verify component reuse, applicable semantic variables, Auto Layout and responsive constraints, meaningful layer and component names, and all required states. Record intentional exceptions with the reviewed design revision.
 
-Use captures of the exact reviewed nodes through the official plugin. Follow its inline image and export rules and the [visual evidence guidance](../policies/context-and-task.md#deterministic-execution-and-context-health). Record the node, revision, state and any export limitation.
+Use captures of the exact reviewed nodes through the official plugin. Follow its inline image and export rules and the [visual evidence guidance](../policies/context-and-task.md#deterministic-execution-and-context-health). Apply [revision binding](../policies/artifact-state.md#revision-binding) and record any export limitation.
 
 ## Design to code
 

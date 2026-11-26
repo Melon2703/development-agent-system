@@ -18,7 +18,7 @@ Agree on the candidate revision, environment, approvals and [review depth](../po
 ## Procedure
 
 1. Apply the [review and runtime methods](../integrations/methods.md#review-and-runtime) when warranted. Run relevant executable quality checks and exercise the real application or entry point where applicable.
-2. Where applicable, review responsive, accessibility and interaction behavior, visual fidelity, required states, and runtime errors. Compare exact design or runtime references.
+2. Where applicable, review responsive, accessibility and interaction behavior, visual fidelity, required states, and runtime errors. Compare exact design or runtime references and [recheck mutable bindings](../policies/artifact-state.md#revision-binding).
 3. Classify failures. Fix local defects and re-run affected checks. Route material decision failures to the responsible stage with the evidence.
 4. Record review ownership and results, unresolved risks, skipped checks, and dispositions. Ask the human to accept readiness or use an explicitly delegated gate for a bounded routine release.
 5. Deliver only within existing authorization. Record delivery or hand off the approved candidate to the release owner.

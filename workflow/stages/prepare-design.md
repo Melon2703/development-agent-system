@@ -17,7 +17,7 @@ Scope work to normalizing the selected direction. Apply [context and task briefs
 
 1. Normalize exploratory structures in the project’s design source using its tools or the applicable [canvas integration](../integrations/figma.md#canvas-and-libraries). Keep intentional visual differentiation, editable layout and coherent system usage.
 2. Check component reuse, semantic design tokens, editable responsive layout, useful names, and required states against the approved scope. Apply the [tool-specific acceptance criteria](../integrations/figma.md#canvas-and-libraries) when using that integration. Annotate behavior only where the references leave it unclear.
-3. Compare with the selected direction. Record gaps and exact versioned nodes for downstream work. Keep new shared patterns provisional and bring material differences to the human.
+3. Compare with the selected direction. Record gaps and [bind the exact reviewed design](../policies/artifact-state.md#revision-binding) for downstream work. Keep new shared patterns provisional and bring material differences to the human.
 
 ## Outputs
 

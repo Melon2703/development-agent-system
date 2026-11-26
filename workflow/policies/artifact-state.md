@@ -17,6 +17,14 @@ Record the goal, entry stage, coordinator, and current outcomes. Use a compact l
 
 Add the current candidate stage and, for active lanes, their owner, write targets and integration point. Record blockers and the next review or actions in the same place.
 
+Summarize what changed and link the canonical spec, Git changes, decisions, and check outputs. Keep check logs and captures at durable, access-appropriate references. Carry the result, limitations and disposition into the record so a reviewer can tell what passed, what remains open, and what to do next without rereading a transcript.
+
+## Revision binding
+
+- Pin code and runtime to a commit or a reproducible snapshot or manifest of the exact tested files. Record any local changes, build inputs, dependencies, or environment details that can affect reproduction. Use a run or result reference to bind observations to that candidate and its applicable decision revisions.
+- For a design, record the exact file, node and state plus a retrievable native version or revision when the tool exposes one. Where exact revision retrieval is unavailable, keep a timestamped scoped snapshot or reproducible fingerprint of the reviewed material. Record its scope, retrieval or capture steps, and limits. A fingerprint identifies the captured material. For example, an image digest cannot verify editable properties, variant bindings or offscreen states.
+- Recheck mutable references against the reviewed evidence before release. If a material facet cannot be tied to the reviewed source, record the gap and hold the affected gate pending verification or an authorized decision on a permissible exception. Route material drift through [invalidation](#invalidation-and-resume). Use the same binding rules for an approved runtime-only reference.
+
 ## Readiness and approval
 
 - `draft` is editable and may feed a stage that explicitly reviews drafts. `ready` means checked and available at the stated revision. `approved` adds a recorded acceptance by the authority required for that decision. The decision record identifies whether that authority was exercised by a human, exercised under explicit delegation, or inherited for the stated use. A stage may require either status as specified. `blocked`, `stale`, and `superseded` cannot satisfy a current dependency.

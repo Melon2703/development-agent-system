@@ -6,7 +6,15 @@ Prefer existing tests, linters, type checks, build and runtime checks, structura
 
 For non-trivial business behavior and reproducible regressions, default to a test of the expected public behavior. Confirm the test fails for the expected reason, implement the smallest change that passes, then run affected checks. Reuse the product test framework. A simple change can use a targeted check. Exploratory prototypes can use direct observations until their behavior becomes a production commitment. If a failure cannot be captured as a reliable test, record the reproducible check and its limit.
 
-During planning and the first runnable increment, carry forward the smallest useful product harness. Record how to start the product, run checks, reproduce failures, inspect relevant logs, and verify important business and UI behavior in the product’s existing docs. Reuse its commands. Advisory instructions guide work. Deterministic checks produce evidence. CI and native hooks enforce constraints only when configured for that purpose.
+## Product harness
+
+During planning, choose repeatable checks based on regression impact, expected reruns, reliability, and maintenance cost. Reuse the product’s runner, CLI, or browser tooling. A routine change can use an existing targeted check. For recurring UI journeys, consider executable assertions for state transitions, persistence across reload, empty and failure states, focus, overflow at specified widths, and unexpected runtime errors. Keep exploratory, visual, and interaction review where judgment is needed. Screenshot comparisons can supplement that review.
+
+With the first runnable increment, run the applicable checks and link their executable entrypoints in the product’s existing docs. Record startup and check commands, target environment, seeded inputs, expected assertions and failure signal, relevant logs, and reset or cleanup steps. Verify that a new run starts from known state and that a new check can detect its intended failure. Record checks that depend on later increments or real dependencies as open. Keep manual checks reproducible and identify them in the evidence. CI and native hooks enforce checks when configured.
+
+Use isolated test data and scoped, reversible faults for approved failure behavior, with a reset or teardown check. Record the fault boundary and which real interfaces the fixture bypasses. Use the assigned owner’s authority for routine in-contract fixture choices and honor any [method-specific confirmation](../integrations/methods.md#review-and-runtime). If authority or access is missing, use an authorized equivalent that exercises the needed behavior or keep that check open. Use [browser isolation and cleanup](../setup/clients.md#browser-verification) for local browser tests.
+
+## Production checks
 
 For production changes, use the checks that apply:
 
@@ -17,7 +25,7 @@ For production changes, use the checks that apply:
 - Inspect console, service, or runtime errors. Verify flows on real dependencies or a production-like setup. Identify any fixture-only result and keep required real-interface checks open.
 - Classify failures by source so the relevant owner can address them. Local defects should be fixed and rechecked in scope. Material findings against approved decisions return through the applicable stage outcome.
 
-Product evidence and production verification answer different questions. Apply the [decision authority](artifact-state.md#decision-authority) for evidence sufficiency and residual risk. Label customer observation, analytics, dogfooding, and AI critique by source. Use real-user evidence for consequential assumptions where feasible and state what risk remains when it is unavailable. AI critique may identify questions to test.
+Product evidence and production verification answer different questions. Apply the [decision authority](artifact-state.md#decision-authority) for evidence sufficiency and residual risk. Label customer observation, analytics, dogfooding, and AI critique by source. Use real-user evidence for consequential assumptions where feasible and state what risk remains when it is unavailable. AI critique can identify questions to test. Claims about user behavior require relevant user evidence.
 
 ## Review depth
 
