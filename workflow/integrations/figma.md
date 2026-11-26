@@ -4,9 +4,11 @@ The official Figma plugin or MCP supplies the technical method. See [client setu
 
 ## Canvas and libraries
 
-For native edits use `figma-use` with the official companion instructions. In the inspected Figma 20.0.0 package, visible canvas changes also use `figma-generate-design` and foundations or standalone library components use `figma-generate-library`. Load the applicable references and follow the installed package's current companion requirements. Keep the resulting nodes editable. Report source and target revisions, changes, review evidence, and library publication separately. Publication requires its own authority.
+Follow the installed package's current requirements for `figma-use`, `figma-generate-design` for visible changes, and `figma-generate-library` for foundation or library work. Read each required skill in full through the supported mechanism and follow its invocation and reference requirements. Fetch the references needed for the current operation as directed by those skills. Handle truncation through the [context policy](../policies/context-and-task.md). Keep the resulting nodes editable. Report source and target revisions, changes, review evidence, and library publication separately. Publication requires its own authority.
 
 Retrieve exact nodes, component IDs, or scoped instance and token references first. Expand to the smallest containing frame or library subset only when a dependency is missing. For production-ready design, verify component reuse, applicable semantic variables, Auto Layout and responsive constraints, meaningful layer and component names, and all required states. Record intentional exceptions with the reviewed design revision.
+
+Use captures of the exact reviewed nodes through the official plugin. Follow its inline image and export rules and the [visual evidence guidance](../policies/context-and-task.md#deterministic-execution-and-context-health). Record the node, revision, state and any export limitation.
 
 ## Design to code
 

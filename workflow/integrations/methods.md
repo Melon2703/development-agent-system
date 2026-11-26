@@ -1,6 +1,6 @@
 # Scoped methods
 
-Open only the section linked by the current stage. Use the applicable upstream instructions unchanged when the version, companion files, permissions and client match. A method cannot expand its assignment or approve a decision. Prefer an already available verified equivalent. See [client setup](../setup/clients.md) for invocation.
+Open the section linked by the current stage. Use the stage's native procedure for straightforward work when it meets the required outcome and no specialized method is required. When a skill applies, follow its upstream instructions unchanged, including required reads, companions and invocation, when the version, permissions and client match. A method cannot expand its assignment or approve a decision. Use a verified equivalent when the method choice is open. See [client setup](../setup/clients.md) for invocation.
 
 ## Product decisions
 

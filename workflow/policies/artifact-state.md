@@ -33,7 +33,7 @@ Add the current candidate stage and, for active lanes, their owner, write target
 
 ## Resume across sessions and environments
 
-Before a handoff, use the existing record to point to current artifacts, approvals, evidence, next ready action, and any active owner or blocker. Carry forward exact published or otherwise accessible revisions. The receiving agent checks project access, permissions, and freshness, then resumes at the next ready action. Reuse completed work and approvals whose bindings still hold. Consult prior conversation only when a material fact has yet to be recorded. Interpret [older route labels](../setup/product.md#existing-work-records) without changing the approved design source or artifact IDs.
+Before a pause or handoff that affects continuation, checkpoint the assigned objective and scope in the existing record. Link exact accessible revisions, decisions and their authority, evidence, blockers, owners, and the next ready action. Record any authorized recovery scope, including for recovery in the same session. Link a new session to the original task. On resumption, check project access, permissions, and freshness before continuing at the next ready action. Reuse completed work and approvals whose bindings still hold. Consult prior conversation only when a material fact has yet to be recorded. Interpret [older route labels](../setup/product.md#existing-work-records) without changing the approved design source or artifact IDs.
 
 ## Invalidation and resume
 

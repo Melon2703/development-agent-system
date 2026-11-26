@@ -16,6 +16,10 @@ Use native subagents when the assignment warrants them and the client permits de
 
 Use native status or context information when the client exposes it. The supported `/compact` control can condense earlier context after a checkpoint. Current chat access and usage views are client-specific. See [desktop commands](https://learn.chatgpt.com/docs/reference/slash-commands).
 
+Inspect the active tool's return and wait descriptions before using a yielded operation. Use its returned handle and a supported wait or completion mechanism, leaving room for an operator stop and resource checkpoints.
+
+In the tested Codex Desktop Goal runs, a paused recovery turn used session resources outside the Goal meter and an active turn exceeded its budget before automatic continuation stopped. Verify the current client's behavior and delegated coverage. Track related work separately when coverage is unknown.
+
 ## Figma
 
 For projects that use Figma, connect the official plugin or remote MCP where supported and authenticate to the intended team. Verify node access, permissions, and tool availability in the session before execution. Use the [Figma integration](../integrations/figma.md) for canvas, library, implementation, or mapping work. Plugin installation, browser tools, and authentication are device-specific. See [official setup](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/).
