@@ -33,7 +33,11 @@ Add the current candidate stage and, for active lanes, their owner, write target
 
 ## Resume across sessions and environments
 
-Before a pause or handoff that affects continuation, checkpoint the assigned objective and scope in the existing record. Link exact accessible revisions, decisions and their authority, evidence, blockers, owners, and the next ready action. Record any authorized recovery scope, including for recovery in the same session. Link a new session to the original task. On resumption, check project access, permissions, and freshness before continuing at the next ready action. Reuse completed work and approvals whose bindings still hold. Consult prior conversation only when a material fact has yet to be recorded. Interpret [older route labels](../setup/product.md#existing-work-records) without changing the approved design source or artifact IDs.
+Before a pause or handoff that affects continuation, checkpoint the assigned objective, stage, and scope in the existing record. Link exact accessible revisions, including the candidate, accepted decisions and their authority, evidence, blockers, owners, and the next ready action. Record applicable session and native goal IDs, state, and resource boundaries when exposed. Link a new session to the original task.
+
+For a material incident, record its evidence, authorized recovery scope, actions and checks, outcome, elapsed and active time where available, and observed usage. Include same-session recovery and related work outside the native goal meter. Keep token usage, native goal charges, and billed credits distinct and label missing measurements. Link scoped evidence from the existing record.
+
+On resumption, check project access, permissions, freshness, and the applicable [stop and continue conditions](context-and-task.md#stop-and-continue). Reuse completed work and approvals whose bindings still hold. Consult prior conversation only when a material fact has yet to be recorded. Interpret [older route labels](../setup/product.md#existing-work-records) without changing the approved design source or artifact IDs.
 
 ## Invalidation and resume
 

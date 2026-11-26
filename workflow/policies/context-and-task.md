@@ -32,9 +32,21 @@ At meaningful checkpoints, compare verified progress with available resource mea
 
 ## Stop and continue
 
-Pause affected work and identify the decision owner when a missing or contradicted product, UX, visual, or architectural decision materially changes the result, a shared contract or published system needs material change, a destructive migration needs authorization, or a required input, tool, or approval is unavailable. Surface the evidence, possible consequences, and the smallest decision needed. Use the current stage's route or the router's [blocked state](../README.md#blocked).
-
 Search for existing patterns, solve local implementation details, correct defects within approved intent, and rerun affected checks within the assigned scope.
+
+Pause affected work for owner review when a missing or contradicted product, UX, visual, or architectural decision materially changes the result, a shared contract or published system needs material change, or a destructive migration needs authorization.
+
+| Observation | Action |
+| --- | --- |
+| Expected development feedback, such as an intentional test red for the specified behavior | Confirm the failure reason and continue the test cycle. An unexpected failure needs diagnosis before progress or acceptance. |
+| Known transient infrastructure failure with an observable or documented cause and remedy | Use bounded recovery only within the conditions below. For a browser profile conflict, use the [browser setup and lifecycle checks](../setup/clients.md#browser-verification). |
+| Missing decision, access, approval, or required evidence, uncertain ownership or cause, or unsuccessful bounded recovery | Stop the affected scope. Preserve the checkpoint and use the stage's outcome route or the router's [blocked state](../README.md#blocked). Give the owner the evidence, possible consequences, and smallest decision or action needed. |
+
+Before recovery, confirm the affected scope and resource ownership, the authority for the specific action, reversibility, and proportionate time and resource cost. Honor stricter task or experiment stop conditions and all native permission, approval, and security controls. Obtain separate authorization before recovery changes workflow, global settings, credentials, or another session's process. Prefer one targeted correction followed by the smallest smoke check that proves the missing capability. Follow documented retry semantics within that approved scope. If the failure persists or a required condition is uncertain, stop and escalate with the checkpoint intact.
+
+Pause when an agreed resource threshold is reached or the next action would cross it. Use supported native controls for active work and automatic continuation where available. Check the resulting turn and task state and surface any unverified stop or pause. Ending a reply alone leaves continuation unverified. Treat resource limits as advisory during an active turn unless the environment demonstrates enforcement. Account for recovery, delegated work, and work outside a native budget within the full task boundary. Refer any limit increase to the owner.
+
+Checkpoint before material recovery and record the result in the [existing work record](artifact-state.md#resume-across-sessions-and-environments). Authorization to recover while paused covers only the specified recovery and its checks. Resume the paused task only with separate owner authority and after rechecking readiness. Confirm effective continuation at the checkpoint. See [client controls](../setup/clients.md#codex) for a concrete example.
 
 ## Durable learning
 

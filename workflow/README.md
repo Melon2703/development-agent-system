@@ -30,7 +30,7 @@ Choose reasoning, matched static alternatives, or functional prototypes accordin
 
 ### Blocked
 
-Record the missing input, access, evidence, or decision, its owner, and the next check. Route to the named producer or ask the decision owner. Pause the affected scope, keep unrelated ready work moving, and recheck prerequisites on resumption.
+Use [stop and continue](policies/context-and-task.md#stop-and-continue) for execution failures and bounded recovery. Record the missing input, access, evidence, or decision, its owner, and the next check. Route to the named producer or ask the decision owner. Pause the affected scope, keep unrelated authorized work moving within the effective resource boundary, and recheck prerequisites on resumption.
 
 ### Complete
 
