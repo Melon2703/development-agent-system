@@ -6,7 +6,7 @@ Verify the actual release candidate against approved product, design, engineerin
 
 ## Inputs
 
-- **Required** Approved `work-scope`, the exact ready `production-build` or standalone code-only `behavior-build`, and its applicable approved `selected-ux`, `approved-design` or `runtime-approval`, and `engineering-contract` references.
+- **Required** Approved `work-scope`, the exact ready `production-build` or standalone code-only `behavior-build`, and its applicable approved `selected-ux`, `approved-design` or `runtime-approval` references, plus applicable ready `engineering-contract` revisions with their required decisions accepted.
 - **Required for a greenfield golden slice** Approved `validation-record` bound to the applicable experience evidence.
 - **Required as scoped** Real dependencies, approved `validation-record` for other work needing validation, ready `mapping-record` for components delivery explicitly depends on, and relevant rollout or migration checks. A first verification pass can proceed while outstanding gate requirements are completed.
 - **Optional** Incremental check evidence, earlier findings, existing release checklist, and customer validation caveats.
@@ -29,7 +29,7 @@ Agree on the candidate revision, environment, approvals and [review depth](../po
 
 ## Acceptance and approval
 
-Required checks pass on the scoped candidate, required product evidence is accepted, and material drift or blocking issues are resolved. Record acceptance of any permissible exception and its owner. The human gate applies to material releases and exceptions. A delivery decision is independent of optional mappings.
+Required checks pass on the scoped candidate, required product evidence is accepted, and material drift or blocking issues are resolved. Record acceptance of any permissible exception and its owner. The human accepts material releases and exceptions on the verified revision. For bounded routine delivery, apply existing standing authority only within its recorded scope. Readiness and independent review evidence support the decision. Execute delivery or publication only with the applicable authority and permissions. The release decision is independent of optional mappings.
 
 ## Stop and parallel work
 
@@ -43,7 +43,7 @@ Hold delivery while a required check, required independent review, approval, or 
 | Implementation or contract defect | [Implement behavior](implement-behavior.md), [Integrate experience](integrate-experience.md), or [Engineering contracts](engineering-contracts.md), according to source, then repeat affected checks |
 | Evidence invalidates product value or UX | [Product framing](product-framing.md) or [UX definition](ux-definition.md) |
 | Visual direction or expression needs a decision | [Visual direction](visual-direction.md) for principles, [Review experience](review-experience.md) for treatment with an existing candidate, or [Construct experience](construct-experience.md) to assemble a candidate |
-| Mechanical design discrepancy or true interaction missing from design | [Prepare design](prepare-design.md) when the approved selection is available, or [Reconcile design and code](reconcile-design-code.md) to qualify existing evidence and determine the correction |
+| Mechanical design discrepancy or an established interaction needs annotation | [Prepare design](prepare-design.md) when the approved selection is available, or [Reconcile design and code](reconcile-design-code.md) to qualify existing evidence and determine the correction |
 | Shared design-system defect | [Stabilize system](stabilize-system.md) for stable assets, or [Foundations](foundations.md) or [Components](components.md) for provisional assets |
 | Required product evidence or mapping remains | [Validate experience](validate-experience.md) or [Connect components](connect-components.md), then [Verify release](verify-release.md) for the gate |
 | Blocked check, decision, or delivery authority | [Blocked](../README.md#blocked) for a required check or decision, or [Complete](../README.md#complete) after an approved handoff to the authorized release owner |

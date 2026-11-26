@@ -3,7 +3,7 @@
 1. Start with the current stage, its linked policies, and the assigned slice of the work record. Use the relevant product, design, or engineering index if exact inputs have yet to be located.
 2. Read exact document sections, repo paths, contracts, and design references. Reuse instructions and artifacts already read at the current revision. Read again when they change or a material detail is uncertain.
 3. Resume from the [work record](artifact-state.md#resume-across-sessions-and-environments). Use a fresh session for degraded or excessive context, a necessary environment change, or independent review. Prefer native continuation while the current context and tools remain suitable.
-4. Author and maintain records and specifications for the user. Keep current intended behavior in its canonical source and use Git or linked decisions for history. Record approvals only when granted. Use [artifact outlines](../templates/artifacts.md) if useful.
+4. Author and maintain records and specifications for the user. Keep current intended behavior in its canonical source and use Git or linked decisions for history. Record the applicable [decision authority](artifact-state.md#decision-authority) alongside evidence and readiness. Use [artifact outlines](../templates/artifacts.md) if useful.
 
 ## Adaptive execution
 

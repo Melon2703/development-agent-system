@@ -6,7 +6,7 @@ Deliver UI-independent domain logic, persistence, services, or API behavior with
 
 ## Inputs
 
-- **Required** Approved `work-scope` including the unit, approved `engineering-contract` for the unit and any touched interfaces, and its applicable approved product behavior.
+- **Required** Approved `work-scope` including the unit, ready `engineering-contract` for the unit and any touched interfaces, with its required decisions accepted, and its applicable approved product behavior.
 - **Optional** Existing implementation, fixtures, feasibility notes, and repository engineering conventions.
 
 ## Preconditions and policies
@@ -15,7 +15,7 @@ The lane's behavior and write targets are independent of any unresolved visual o
 
 ## Procedure
 
-1. Follow the behavior-first test loop in [verification](../policies/verification.md) for non-trivial behavior and reproducible regressions. Use the applicable [implementation method](../integrations/methods.md#implementation-and-debugging). Preserve behavior relied on by existing callers.
+1. Follow the behavior-first test loop in [verification](../policies/verification.md) for non-trivial behavior and reproducible regressions. Use the applicable [implementation method](../integrations/methods.md#implementation-and-debugging). Confirm the permitted testing boundary before invoking a method that requires it. Preserve behavior relied on by existing callers.
 2. Deliver the approved behavior through its public interface. Include relevant errors, compatibility, permissions, concurrency, partial failure and retry semantics.
 3. Run relevant automated tests and contract checks. Exercise integration points or note where fixtures substitute for real dependencies.
 4. Record the revision, access or rollout requirements, evidence and unresolved checks. Hand off the contract version, runnable service or code reference, and the integration point.
@@ -26,7 +26,7 @@ The lane's behavior and write targets are independent of any unresolved visual o
 
 ## Acceptance and approval
 
-The implementation meets the unit's contract and incremental checks. Routine in-contract code follows repo review rules. Changes to approved rules or a shared boundary require the human decision or bounded delegation specified by engineering contracts.
+The implementation meets the unit's contract and incremental checks. Routine in-contract code follows repo review rules. Route material changes to approved rules or a shared boundary through [Engineering contracts](engineering-contracts.md) before changing the implementation.
 
 ## Stop and parallel work
 

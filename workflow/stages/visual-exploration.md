@@ -37,7 +37,7 @@ End exploration once the decision can be made or the question proves unproductiv
 | Outcome | Destination |
 | --- | --- |
 | Calibration requires foundation changes | [Foundations](foundations.md) for normalization and review |
-| Calibration supports a component treatment with current foundations | [Components](components.md) when its inputs are approved, otherwise [Foundations](foundations.md) to approve foundation coverage first |
+| Calibration supports a component treatment with current foundations | [Components](components.md) when its inputs are approved, otherwise [Foundations](foundations.md) to establish foundation coverage first |
 | Calibration confirms current basis or yields no useful option | Return with the evidence to the originating [Foundations](foundations.md) or [Components](components.md) gate |
 | Experience direction selected or existing design retained | [Prepare design](prepare-design.md) |
 | Experience exploration inconclusive | [Review experience](review-experience.md) to reassess the brief or proceed with an acceptable existing candidate |

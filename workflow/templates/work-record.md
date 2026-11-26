@@ -10,4 +10,4 @@ Use an existing tracker record or a scoped note. The agent maintains this record
 
 | Identity | Source | Status | Decision | Uses | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| scope/artifact-id@revision | Exact reference | Recorded state | Approver, approved scope, conditions and date or decision link | Binding revisions | Historical observations or checks |
+| scope/artifact-id@revision | Exact reference | Recorded state | Decision and owner, authority basis (including delegation or inheritance link), scope, conditions and date or decision link. Leave empty for readiness alone. Label experiment-only simulation. | Binding revisions | Historical observations or checks |

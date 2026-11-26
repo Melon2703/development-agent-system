@@ -6,11 +6,11 @@ Implement the approved production experience or assemble changed code and its de
 
 ## Inputs
 
-- **Required for all work** Approved `work-scope` and any approved `engineering-contract` touched or consumed by this integration.
+- **Required for all work** Approved `work-scope` and any ready `engineering-contract` touched or consumed by this integration, with its required decisions accepted.
 - **Required for routine work** The inline approved scope or delegation and relevant intent references. Escalate material changes to the appropriate decision stage.
 - **Required for other user-facing changes** Approved `selected-ux` and either `approved-design` or a `runtime-approval` explicitly accepted as the production visual and behavioral reference.
 - **Required to start a unit** Applicable production components or authority to build them in this unit, approved usage constraints, and any validation explicitly required before that work. Where a unit consumes new shared assets, it needs their approved production coverage.
-- **Required to close integration** Ready `behavior-build` for assigned separate behavior lanes and available real dependencies at the candidate revision. Require an approved `system-release` for initial shared-system coverage or new or changed shared assets the scope requires in production. An unblocked unit can start earlier against approved contracts and permitted fixtures.
+- **Required to close integration** Ready `behavior-build` for assigned separate behavior lanes and available real dependencies at the candidate revision. Require an approved `system-release` for initial shared-system coverage or new or changed shared assets the scope requires in production. An unblocked unit can start earlier against ready contracts with required decisions accepted and permitted fixtures.
 - **Optional** Exact design references and component mappings, implementation constraints, and prototype code suitable for production reuse.
 
 ## Preconditions and policies

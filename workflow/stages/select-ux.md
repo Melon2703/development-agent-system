@@ -37,10 +37,9 @@ When evidence is insufficient, stop dependent work and request a better comparis
 
 | Outcome | Destination |
 | --- | --- |
-| Approved, runtime-first, scope and visual principles still fit | [Construct experience](construct-experience.md) for runtime evidence |
-| Approved, Design-first, first greenfield system review | [Foundations](foundations.md) to review the exact planned use |
-| Approved, Design-first, foundation or component coverage is missing | [Foundations](foundations.md) for foundation gaps, [Components](components.md) if only components are missing |
-| Approved, Design-first with approved coverage and any initial system reviews complete | [Construct experience](construct-experience.md) for assembly |
+| Approved, runtime-first, scope and visual principles still fit and runtime evidence is needed | [Construct experience](construct-experience.md) for runtime evidence |
+| Approved, design-first, scope and visual principles still fit | [Work scope](work-scope.md) to apply its design-first route with the current selection |
+| Approved, runtime-first, reusable runtime approval still applies | [Work scope](work-scope.md) to apply its route for existing approval |
 | Choice changes visual assumptions or in/out-of-scope work | [Visual direction](visual-direction.md) or [Work scope](work-scope.md), according to what changed |
 | Selection unblocks a contract | [Engineering contracts](engineering-contracts.md) for that boundary |
 | Better interaction evidence needed | [Compare UX](compare-ux.md), with revised criteria or medium approved through [Work scope](work-scope.md) if applicable |

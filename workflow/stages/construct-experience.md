@@ -8,12 +8,12 @@ Build either the functional experience needed to judge behavior or the assembled
 
 - **Required for both modes** Approved `work-scope` and `selected-ux`.
 - **Required for functional prototype** Runtime-first route and any real or simulated interface boundary essential to the test. A fixture is sufficient if it preserves the behavior under evaluation.
-- **Required for design assembly** Approved `visual-brief`, `foundation-set` and `component-set` applicable to the surface, and `runtime-approval` when runtime-first. Reuse approved library coverage where available.
-- **Optional** Relevant design nodes or references, approved contract details, comparison prototypes, review feedback, and implementation constraints.
+- **Required for design assembly** Approved `visual-brief`, ready `foundation-set` and `component-set` covering the surface with any required decisions accepted, and approved `runtime-approval` when runtime-first. Checked provisional assets may be used locally. Reuse approved library coverage where available.
+- **Optional** Relevant design nodes or references, applicable contract details with required decisions accepted, comparison prototypes, review feedback, and implementation constraints.
 
 ## Preconditions and policies
 
-Select one mode for the current task. For the first greenfield design assembly, record the scoped human reviews of foundations and components. Apply [context and task briefs](../policies/context-and-task.md), [search and reuse](../policies/search-and-reuse.md), and [verification](../policies/verification.md) for executable work.
+Select one mode for the current task. In runtime-first mode, verify that any essential real or simulated boundary reflects its approved semantics and permitted fixture scope. For design assembly, record the checked coverage and exact revisions consumed. Apply [context and task briefs](../policies/context-and-task.md), [search and reuse](../policies/search-and-reuse.md), and [verification](../policies/verification.md) for executable work.
 
 ## Procedure
 
@@ -28,7 +28,7 @@ Select one mode for the current task. For the first greenfield design assembly, 
 
 ## Acceptance and approval
 
-The result demonstrates the approved behavior in the chosen medium and can be reviewed against scope. The human accepts or redirects it in experience review.
+The result demonstrates the approved behavior in the chosen medium and can be reviewed against scope. Record it as ready for the human decision in experience review.
 
 ## Stop and parallel work
 

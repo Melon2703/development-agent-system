@@ -19,7 +19,7 @@ State what would uphold or invalidate each consequential assumption. Apply [cont
 1. Choose credible evidence for the question. Use clickable designs, functional prototypes, usability sessions, customer conversations, observed task failures, analytics, or dogfooding as appropriate.
 2. Observe users where feasible and identify the source and limits of every result. Synthesize observations and label AI critique separately as a source of questions to test.
 3. Record observations, confusion, supported or invalidated assumptions, and unresolved risks. Identify the smallest decision or deliverable that needs revision.
-4. Ask the human to accept the evidence and residual risk, gather better evidence, or revisit the relevant decision.
+4. Apply the evidence disposition below. If a new decision is required, present the evidence and remaining risk, or route the finding to the responsible decision stage.
 
 ## Outputs
 
@@ -27,18 +27,18 @@ State what would uphold or invalidate each consequential assumption. Apply [cont
 
 ## Acceptance and approval
 
-The human confirms that evidence is sufficient for the decision. If real-user evidence is unavailable and proceeding is reasonable, explicitly approve the residual risk and record how it will be followed up. Hold work that needs stronger evidence.
+The human decides whether the evidence is sufficient for the intended use and explicitly accepts any permissible residual risk with a follow-up owner. Reuse a recorded evidence disposition only when its approved use, tested assumptions and conditions, evidence sufficiency and limits, and residual risk still hold at the current revision. Bind the current evidence and explain why the disposition still applies. AI critique can inform the disposition. Label it by source and keep any missing user evidence visible. Hold dependent work when evidence is insufficient or a new decision is required.
 
 ## Stop and parallel work
 
-Pause dependent stabilization or delivery when evidence contradicts a binding decision. Independent evidence collection can run against the same artifact revision under [parallel work](../policies/parallel-work.md).
+Pause affected work when evidence contradicts a binding decision or the decision owner rejects the evidence or its residual risk. Independent evidence collection can run against the same artifact revision under [parallel work](../policies/parallel-work.md).
 
 ## Routing
 
 | Outcome | Destination |
 | --- | --- |
-| Evidence accepted for the initial design system or a scoped system promotion | [Stabilize system](stabilize-system.md) |
-| Evidence accepted and production integration remains | [Integrate experience](integrate-experience.md) |
+| Evidence accepted and scope requires an initial shared-system release or a scoped system promotion | [Stabilize system](stabilize-system.md) |
+| Evidence accepted and production integration is ready to proceed | [Integrate experience](integrate-experience.md) |
 | Evidence accepted and production candidate is assembled | [Verify release](verify-release.md) |
 | Approved evidence fulfills the current validation-only assignment | [Complete](../README.md#complete) for that assignment, with any follow-on work recorded separately |
 | Product assumption fails | [Product framing](product-framing.md) |

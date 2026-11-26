@@ -11,7 +11,7 @@ Record the goal, entry stage, coordinator, and current outcomes. Use a compact l
 | Identity | `scope/artifact-id@revision`. Add a qualifier for distinct instances, such as `checkout/engineering-contract:quote@2`. |
 | Source | Exact file/section, code revision, test result, or design reference with a reviewable version or snapshot. |
 | Status | `draft`, `ready`, `approved`, `blocked`, `stale`, or `superseded`. |
-| Decision | Approver, date or durable decision link, approved scope, and any conditions. |
+| Decision | Accepted decision, owner and authority basis, approved scope, conditions, and date or durable decision link. |
 | Uses | Exact revisions and, where useful, the sections or interfaces the artifact depends on. |
 | Evidence | Exact historical observations or comparisons used to make a decision, when relevant. |
 
@@ -19,11 +19,17 @@ Add the current candidate stage and, for active lanes, their owner, write target
 
 ## Readiness and approval
 
-- `draft` is editable and may feed a stage that explicitly reviews drafts. `ready` means checked and available at the stated revision. `approved` adds the recorded authority required for that artifact. A stage may require either status as specified. `blocked`, `stale`, and `superseded` cannot satisfy a current dependency.
+- `draft` is editable and may feed a stage that explicitly reviews drafts. `ready` means checked and available at the stated revision. `approved` adds a recorded acceptance by the authority required for that decision. The decision record identifies whether that authority was exercised by a human, exercised under explicit delegation, or inherited for the stated use. A stage may require either status as specified. `blocked`, `stale`, and `superseded` cannot satisfy a current dependency.
 - Start from a stage's required inputs and mode. An input marked “approved” requires approval. Unqualified inputs require current `ready` or `approved` revisions. Optional inputs become dependencies only if consumed as current constraints. A review may inspect a rejected or stale item as historical evidence where the stage allows it.
 - Existing artifacts can satisfy prerequisites. Record the reference, revision, applicable scope, and inherited approval or verification evidence. The coordinator checks fit, including against current behavior and scope. Ask the relevant human to approve material extensions or uncertain applicability. A merge, publication, or chat comment alone does not establish approval.
 - Multiple IDs or stages can point at one document or node. Record only changed or independently consumed artifacts. `Uses` tracks currently binding revisions. Where lanes have independent approvals, record separately scoped instances, such as a `work-scope:service` covering accepted service boundaries and checks. Link each to the decisions it consumes. `Evidence` pins observations and their conditions. Reassess a decision based on evidence when its conditions materially change.
-- The human approves consequential product, UX, design, contract, and release decisions. A stage can apply a durable human delegation for bounded judgment where its gate allows it. Working notes, comparisons, candidate designs, and prototypes may be `ready` without authorizing production use.
+- Technical readiness records a check. When a gate calls for approval, a technical check alone cannot satisfy it. Working notes, comparisons, candidate designs, and prototypes can be ready for review or other explicitly permitted use.
+
+## Decision authority
+
+- The human owns consequential product intent, UX and visual direction, material deviations, unresolved residual risk, irreversible or shared-system commitments, external delivery, and required security, privacy and permission decisions. Use explicit standing delegation only within its recorded boundary and where the gate permits it. Routine technical choices within approved intent and contracts belong to the assigned owner. Native permissions, required security reviews and publication authority still apply.
+- Record the decision, exact artifact revision, scope and conditions, and the owner and basis of authority in the existing work record or linked decision. Record who acted under a delegation and link its source. Silence, a ready artifact, or a tool permission does not grant product approval. Simulated decisions are experiment-only. Label them as simulated and keep them ineligible for real approval gates.
+- Present compatible decisions together when their evidence is available. For each, show the recommended choice, meaningful alternatives, evidence and limits, and what acceptance or rejection unblocks. In a sequenced review, settle prerequisites first and reassess any later decision that relied on them. Hold dependent decisions whose evidence no longer fits. Keep each disposition and its bindings in the existing record. Unknown future artifacts still need their applicable review.
 
 ## Resume across sessions and environments
 
@@ -34,7 +40,7 @@ Before a handoff, use the existing record to point to current artifacts, approva
 1. Record the changed facet, evidence, and decision owner. Follow `Uses` across scopes and active assignments, notifying owners of shared consumers. Mark affected dependents `stale` transitively and pause their writes or merges. A material unresolved challenge can make an input stale before a replacement is approved. Preserve the old version and evidence.
 2. Return to the responsible producer or decision stage via the applicable outcome row. Publish the replacement revision with its required approval. Mark the prior revision `superseded` when replaced. Lanes with unaffected bindings can continue. For instance, a service lane can keep using an independently approved scope and invariant domain contract while a presentation decision is revised.
 3. Review each affected output against the new inputs. Rebind to current revisions with a recorded compatibility rationale and any required approval, or rebuild and repeat affected verification. Recheck historical evidence if its assumptions changed. Resume from the earliest affected stage once its current inputs are ready.
-4. If compatibility is unclear, keep the affected work paused. Never silently move a decision or its approval to a changed revision.
+4. If compatibility is unclear, keep the affected work paused. Where a stage explicitly permits a mechanical rebind, record the source decision, exact old and new revisions, and the checks establishing equivalence. Keep this as inherited authority and obtain a new disposition for material changes.
 
 ## Canonical homes
 

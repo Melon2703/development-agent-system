@@ -4,7 +4,7 @@ Use the smallest set of stages that can produce an approved, verified product ch
 
 ## Start here
 
-- **Greenfield** — Open a work record and start at [Product framing](stages/product-framing.md). Approve the problem, UX basis, technical plan, visual direction, and golden-slice scope before substantial construction. Record unresolved hypotheses and the evidence needed to select one. The approved scope establishes whether a reproducible runtime can serve as the canonical experience or separate design and shared-system deliverables are needed.
+- **Greenfield** — Open a work record and start at [Product framing](stages/product-framing.md). Settle the problem, UX basis, visual direction, and golden-slice scope and establish a ready technical plan before substantial construction. Use the [decision policy](policies/artifact-state.md#decision-authority) to group decisions supported by current evidence. Record unresolved hypotheses and the evidence needed to select one. The approved scope establishes whether a reproducible runtime can serve as the canonical experience or separate design and shared-system deliverables are needed.
 - **Existing product or new feature** — Start at [Feature intake](stages/feature-intake.md). Reuse applicable approvals, contracts, components, and exact design references.
 - **Maintenance, drift, or new evidence** — Start at [Maintenance and evidence](stages/maintenance.md).
 - **Installing or adopting** — See [product setup](setup/product.md).
@@ -26,7 +26,7 @@ Choose [verification depth](policies/verification.md#review-depth) separately. A
 4. Record the outcome, produced revisions, evidence, and approvals. Follow the matching route and continue directly when the destination is ready and within existing authority. Pause when a gate needs a decision or unavailable evidence, when another prerequisite is blocked, or when the assigned scope ends. When switching sessions or tools, [resume from the work record](policies/artifact-state.md#resume-across-sessions-and-environments).
 5. When a decision changes, apply [invalidation](policies/artifact-state.md#invalidation-and-resume). Resume affected work at the earliest decision or producer that needs revision.
 
-Choose reasoning, matched static alternatives, or functional prototypes according to what will answer the question. Reserve open visual exploration for genuinely unresolved visual questions. Keep the first system provisional, search before creating, and verify in the actual runtime where behavior matters. The human owns consequential product, UX, visual, architectural, and release decisions. Use accessible equivalents that preserve the approved artifacts and review. See [client and tool setup](setup/clients.md) when an integration is needed.
+Choose reasoning, matched static alternatives, or functional prototypes according to what will answer the question. Reserve open visual exploration for genuinely unresolved visual questions. Keep the first system provisional, search before creating, and verify in the actual runtime where behavior matters. Apply the [decision authority](policies/artifact-state.md#decision-authority) required by each gate. Use accessible equivalents that preserve the approved artifacts and review. See [client and tool setup](setup/clients.md) when an integration is needed.
 
 ### Blocked
 

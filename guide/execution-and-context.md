@@ -8,12 +8,12 @@ An artifact is a specific piece of product work, such as the approved pickup UX,
 | --- | --- |
 | `draft` | An explicitly designated review may use it. |
 | `ready` | The stated revision is checked and available for a stage that can use it. |
-| `approved` | The required decision is recorded for the exact revision and scope. |
+| `approved` | The required decision and its authority are recorded for the exact revision and scope. |
 | `blocked` | A specific prerequisite or decision is missing. |
 | `stale` | A change or new evidence invalidated an assumption used by this revision. |
 | `superseded` | A newer revision has replaced it. |
 
-If the approved pickup design changes how stores are ordered, follow the recorded dependency links. Pause affected work and mark its outputs stale. Send the change back to the stage or owner that can decide it. An independent inventory contract can remain usable. When the replacement is approved, update compatible bindings with the reason, rebuild affected work where needed, and repeat the relevant checks. A prior approval applies to the revision and scope it covered. [Artifact state and sources](../workflow/policies/artifact-state.md)
+If the approved pickup design changes how stores are ordered, follow the recorded dependency links. Pause affected work and mark its outputs stale. Send the change back to the stage or owner that can decide it. An independent inventory contract can remain usable. When the replacement is approved, update compatible bindings with the reason, rebuild affected work where needed, and repeat the relevant checks. Where a gate permits mechanical rebinding, record the source approval and equivalence evidence with the new revision. [Artifact state and sources](../workflow/policies/artifact-state.md)
 
 ## Who acts when
 

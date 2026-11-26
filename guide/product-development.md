@@ -6,7 +6,7 @@ The Development Agent System gives an agent the decisions, evidence, and checks 
 
 Suppose you want customers to reserve an item online and pick it up in a store. The agent first identifies who needs this, what makes pickup difficult today, and how you will tell whether the change helps. Product framing records the value, evidence and risks. UX definition specifies the behavior, visual direction captures how it should feel and communicate, and the engineering plan establishes technical boundaries. Approve the smallest end-to-end scope that can answer the important questions. For pickup, that might be one item, one store, and one complete reservation with clear failure feedback. The workflow calls this first representative experience the **golden slice**.
 
-The agent constructs and reviews the slice in the chosen design or runtime medium. It validates the risky assumptions, such as whether a customer can recover when inventory changes. After the relevant approvals, it integrates production code and design, checks the actual assembled runtime, and presents the evidence at the release gate. Where the scope requires it, the verification covers accessibility, error handling, responsiveness and real dependency behavior. An approval authorizes the agreed delivery step. Your product’s own release tools and permissions govern deployment. The workflow also routes follow-up evidence and differences between design and production. [Workflow router](../workflow/README.md)
+Once UX is settled, the agent can present visual direction, consequential engineering trade-offs, and scope for one ordered review if the evidence is ready. Routine technical choices stay with the engineer. The agent constructs and reviews the slice in the chosen design or runtime medium. It validates the risky assumptions, such as whether a customer can recover when inventory changes. After the relevant approvals, it integrates production code and design, checks the actual assembled runtime, and presents the evidence at the release gate. Where the scope requires it, the verification covers accessibility, error handling, responsiveness and real dependency behavior. An approval authorizes the agreed delivery step. Your product’s own release tools and permissions govern deployment. The workflow also routes follow-up evidence and differences between design and production. [Workflow router](../workflow/README.md)
 
 | Work | Example | How it proceeds |
 | --- | --- | --- |
@@ -24,14 +24,14 @@ A UX hypothesis is an answer you can test. For pickup, one hypothesis might be t
 
 ## Grow a design system from use
 
-Start with the minimum foundations and components needed by the golden slice. A pickup experience might need a type scale, feedback colors, a store selector and a stock status. Review their sufficiency for the slice and mark new or changed assets provisional. Provisional assets can supply a reviewed experience under the approved scope. Stabilization considers actual use, which parts generalize and who consumes them. Publish a stable set when the experience supports it. If a proposed token or component change alters a condition that was already tested, revise and revalidate the affected experience before publishing. [Foundations](../workflow/stages/foundations.md) · [Components](../workflow/stages/components.md) · [Stabilize the system](../workflow/stages/stabilize-system.md)
+Start with the minimum foundations and components needed by the golden slice. A pickup experience might need a type scale, feedback colors, a store selector and a stock status. The agent checks them for the slice and records reversible local assets as provisional. The human reviews their effect in the composed experience. Provisional assets can supply a reviewed experience under the approved scope. Stabilization considers actual use, which parts generalize and who consumes them. Review the proposed stable set with its owner, including compatibility and consumer evidence, before authorized publication. If a proposed token or component change alters a condition that was already tested, revise and revalidate the affected experience before publishing. [Foundations](../workflow/stages/foundations.md) · [Components](../workflow/stages/components.md) · [Stabilize the system](../workflow/stages/stabilize-system.md)
 
 ## Overlap work with independent inputs
 
 ```mermaid
 flowchart TD
   A["Approved slice scope"] --> B["Design and experience evidence"]
-  A --> C["Engineering against an approved contract"]
+  A --> C["Engineering against a ready contract"]
   B --> D["Production integration"]
   C --> D
   D --> E["Verification and release decision"]

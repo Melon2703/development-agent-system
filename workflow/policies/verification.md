@@ -17,7 +17,7 @@ For production changes, use the checks that apply:
 - Inspect console, service, or runtime errors. Verify flows on real dependencies or a production-like setup. Identify any fixture-only result and keep required real-interface checks open.
 - Classify failures by source so the relevant owner can address them. Local defects should be fixed and rechecked in scope. Material findings against approved decisions return through the applicable stage outcome.
 
-Product evidence and production verification answer different questions. Label customer observation, analytics, dogfooding, and AI critique by source. Use real-user evidence for consequential assumptions where feasible and state what risk remains when it is unavailable. AI critique may identify questions to test.
+Product evidence and production verification answer different questions. Apply the [decision authority](artifact-state.md#decision-authority) for evidence sufficiency and residual risk. Label customer observation, analytics, dogfooding, and AI critique by source. Use real-user evidence for consequential assumptions where feasible and state what risk remains when it is unavailable. AI critique may identify questions to test.
 
 ## Review depth
 

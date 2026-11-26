@@ -1,12 +1,12 @@
 # Prepare design
 
-**ID** `prepare-design` · **Owner** Design normalization with human design approval
+**ID** `prepare-design` · **Owner** Design normalization
 
 Make the selected design systematic and ready to use for validation and production.
 
 ## Inputs
 
-- **Required** Approved `design-selection`, `work-scope`, `selected-ux`, and applicable `foundation-set` and `component-set`.
+- **Required** Approved `design-selection` (or exact `approved-design` covering a mechanical correction), `work-scope` and `selected-ux`, plus applicable ready `foundation-set` and `component-set` with their required decisions accepted.
 - **Optional** Exact runtime references, defect evidence, and annotations for behavior that requires clarification.
 
 ## Preconditions and policies
@@ -25,11 +25,11 @@ Scope work to normalizing the selected direction. Apply [context and task briefs
 
 ## Acceptance and approval
 
-The human approves the normalized design, or its owner confirms that a mechanical-only pass satisfies a recorded human delegation and preserves the approved visual and UX decisions. Record the final revision even when an existing approved design needs little cleanup.
+For mechanical normalization within the accepted use, the design owner can carry forward the selection's approval once checks show unchanged visual and UX semantics, required states, and interface behavior. Record the source decision and revision, the exact normalized revision and equivalence evidence in the existing work record. Use inherited authority for `approved-design`. If equivalence is uncertain or the proposed use or experience materially changes, hold downstream use pending the appropriate decision.
 
 ## Stop and parallel work
 
-Pause if normalization changes the approved design intent or requires an unapproved shared abstraction. Normalize separate surfaces under shared conventions and review joined states before approval.
+Pause if normalization changes the approved design intent or requires an unapproved shared abstraction. Normalize separate surfaces under shared conventions and review joined states before recording the final revision.
 
 ## Routing
 
