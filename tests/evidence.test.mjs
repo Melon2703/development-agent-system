@@ -73,6 +73,9 @@ test('frozen captures are deterministic and relocated replay matches the local a
   fs.rmSync(log);
   const imported = run('audit', copy);
   assert.deepEqual(imported.metrics, JSON.parse(JSON.stringify(local)));
+  assert.deepEqual(imported.taskCoverage, {
+    scope: 'package-sessions', relatedSessions: 'unverified', unavailableIndexedSessions: [],
+  });
   assert.equal(imported.metrics.tokens.input_tokens.count, 14);
   assert.equal(imported.metrics.incompleteTurns, 0);
   assert.equal(run('audit', copy, '--session', id).metrics.sessions, 1);
@@ -126,6 +129,9 @@ test('missing, unsupported, malformed and reviewed derivative evidence stay visi
   const mixed = run('audit', evidence);
   assert.equal(mixed.manifest.content.coverage.native.state, 'partial');
   assert.deepEqual(mixed.manifest.content.sessions.map(session => session.state), ['available', 'missing', 'unsupported']);
+  assert.deepEqual(mixed.taskCoverage.unavailableIndexedSessions, [
+    { id: 'gone', state: 'missing' }, { id: 'legacy', state: 'unsupported' },
+  ]);
   assert.equal(mixed.manifest.content.coverage.references.state, 'inaccessible');
   assert.deepEqual(mixed.metrics.tokenCoverage, { status: 'partial', reasons: ['malformedRows'] });
   assert.equal(run('audit', evidence, '--session', 'gone').metrics, null);

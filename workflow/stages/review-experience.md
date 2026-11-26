@@ -29,7 +29,7 @@ Choose the review mode and compare against the approved decisions. Apply [contex
 
 ## Acceptance and approval
 
-The human approves the exact artifact and the scope of acceptance. Reuse a recorded approval where its revision and scope still cover the decision. Runtime behavior approval for a design deliverable leaves the later design gate open. A single ordered review can include the experience selection, checked handoff and evidence disposition when they concern the same reviewed experience and each decision has current evidence. Apply [Prepare design](prepare-design.md) and [Validate experience](validate-experience.md) in order for their applicable checks and dispositions.
+The human approves the exact artifact and the scope of acceptance. Reuse a recorded approval where its revision and scope still cover the decision. Runtime behavior approval for a design deliverable leaves the later design gate open. A single ordered review may settle selection, handoff and evidence disposition only when the evidence already meets the respective [preparation](prepare-design.md) and [validation](validate-experience.md) requirements and is bound to the exact revisions and intended use. If preparation or validation needs prior approval to produce evidence, settle that prerequisite first and review the resulting evidence separately.
 
 ## Stop and parallel work
 

@@ -9,6 +9,7 @@ export function auditDetail(limit) {
   const toolNames = Object.create(null);
   const completed = new Set();
   let usageUnits = 0;
+  let zeroDeltaLegacyRecords = 0;
   let waitCalls = 0;
   let commandCompletions = 0;
   let mcpCompletions = 0;
@@ -79,6 +80,7 @@ export function auditDetail(limit) {
     usage(kind, ref, fields, { id, requestSize } = {}) {
       if (!Object.keys(fields).length) return;
       usageUnits++;
+      if (kind === 'legacyUsage' && Object.values(fields).every(value => value === 0)) zeroDeltaLegacyRecords++;
       const input = fields.input_tokens;
       const cached = fields.cached_input_tokens;
       const output = fields.output_tokens;
@@ -100,7 +102,9 @@ export function auditDetail(limit) {
         field, { count: missing[field] ? null : totals[field] ?? null, missingUnits: missing[field] ?? 0 },
       ]));
       return {
-        usageUnits, derivedUsage, peakInputTokens, toolNames, waitCalls, commandCompletions, mcpCompletions,
+        usageUnits, nativeResponses: records.nativeUsage.count,
+        legacyUsageRecords: records.legacyUsage.count, zeroDeltaLegacyRecords,
+        derivedUsage, peakInputTokens, toolNames, waitCalls, commandCompletions, mcpCompletions,
         toolOutputRows, largestToolOutputRow,
         records: Object.fromEntries(Object.entries(records).map(([kind, series]) =>
           [kind, { ...series, omitted: series.count - series.rows.length }])),

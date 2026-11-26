@@ -355,7 +355,14 @@ async function main() {
   }) : null;
   const analyzer = available ? Object.fromEntries(['audit-sessions.mjs', 'audit-detail.mjs'].map(file => [file,
     hash(fs.readFileSync(new URL(`../../scripts/${file}`, import.meta.url)))])) : null;
-  return { manifest, selectedSession: values.session ?? null, analyzer, metrics };
+  return { manifest, selectedSession: values.session ?? null, analyzer, metrics,
+    taskCoverage: {
+      scope: values.session ? 'single-session' : 'package-sessions',
+      relatedSessions: 'unverified',
+      unavailableIndexedSessions: sessions.filter(session => session.state !== 'available')
+        .map(({ id, state }) => ({ id, state })),
+    },
+  };
 }
 
 main().then(result => console.log(JSON.stringify(result, null, 2))).catch(error => {

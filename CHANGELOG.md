@@ -11,7 +11,7 @@
 
 Existing products update independently. The eight reviewed skill pins and the standalone installed workflow are preserved. See [update and restore commands](README.md#quick-start), [decision examples](guide/product-development.md#decision-authority), and [audit and evidence workflows](guide/harness-and-improvement.md#review-how-the-system-is-working).
 
-Codex replay depends on supported native records and the declared workspace and time window. Evidence hashes verify consistency. The owner reviews disclosure and provenance separately. Future comparisons should match acceptance scope and report uncached input plus output, elapsed time including recovery, actual owner contacts, rework and verification quality. Improvements in those outcomes remain unmeasured.
+Codex replay binds interleaved usage to recorded turns and distinguishes unique native responses from supplementary usage records. Full-task claims require related-session reconciliation. Experience reviews require evidence for each decision, and authorized provisional integration can collect validation evidence before shared-system release. Replay depends on supported native records and the declared workspace and time window. Evidence hashes verify consistency. The owner reviews disclosure and provenance separately. Future comparisons should match acceptance scope and report uncached input plus output, elapsed time including recovery, actual owner contacts, rework and verification quality. Improvements in those outcomes remain unmeasured.
 
 ## 2.2.2
 

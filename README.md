@@ -60,9 +60,9 @@ This recreates the skills at their recorded commits. Use a release tag, or a ful
 
 ## Maintainers
 
-For a read-only execution audit, ask `Audit the last execution of test-proj`, `Audit execution <session-id>`, `Audit <product> for <date range>`, or `Compare execution A and B`. Open the central checkout in a separate local session with access to the product and its evidence. [Focused execution audit](maintenance/execution-audit.md)
+For a read-only execution audit, ask `Audit the last execution of test-proj`, `Audit execution <session-id>`, `Audit <product> for <date range>`, or `Compare execution A and B`. Open the central checkout in a separate local session with access to the product and its evidence. [Focused execution audit](https://github.com/Melon2703/development-agent-system/blob/main/maintenance/execution-audit.md)
 
-For transport between devices, open the central checkout and ask `Export execution evidence for <product and execution> to <local directory>`. On the receiving device, ask `Audit evidence <package path>` in the central checkout. [Portable evidence](maintenance/execution-evidence.md)
+For transport between devices, open the central checkout and ask `Export execution evidence for <product and execution> to <local directory>`. On the receiving device, ask `Audit evidence <package path>` in the central checkout. [Portable evidence](https://github.com/Melon2703/development-agent-system/blob/main/maintenance/execution-evidence.md)
 
 Open the central repository and ask **“Run the periodic system audit.”** The agent follows the [central maintenance procedure](https://github.com/Melon2703/development-agent-system/blob/main/maintenance/periodic-audit.md). Ask **“Update upstream skills”** to run only the [focused procedure](https://github.com/Melon2703/development-agent-system/blob/main/maintenance/periodic-audit.md#update-upstream-skills). The fitting cadence depends on how much comparable work is available, and the audit runs on request.
 

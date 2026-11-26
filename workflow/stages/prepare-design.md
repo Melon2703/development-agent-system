@@ -25,7 +25,7 @@ Scope work to normalizing the selected direction. Apply [context and task briefs
 
 ## Acceptance and approval
 
-For mechanical normalization within the accepted use, the design owner can carry forward the selection's approval once checks show unchanged visual and UX semantics, required states, and interface behavior. Record the source decision and revision, the exact normalized revision and equivalence evidence in the existing work record. Use inherited authority for `approved-design`. If equivalence is uncertain or the proposed use or experience materially changes, hold downstream use pending the appropriate decision.
+For mechanical normalization within the accepted use, the design owner can carry forward authority from the selection or exact approved design once checks show unchanged visual and UX semantics, required states, and interface behavior. Record the source decision and revision, the exact normalized revision and equivalence evidence in the existing work record. Use inherited authority for `approved-design`. If equivalence is uncertain or the proposed use or experience materially changes, hold downstream use pending the appropriate decision.
 
 ## Stop and parallel work
 

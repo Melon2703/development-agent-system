@@ -335,6 +335,9 @@ test('focused detail is bounded, deduplicated, and keeps unknown usage and inter
   assert.equal(scoped.unsupportedUsageRows, 1);
   assert.equal(scoped.observedEvents.loggedErrors, 0);
   assert.equal(scoped.nativeResponses, 2);
+  assert.equal(detail.nativeResponses, 2);
+  assert.equal(detail.legacyUsageRecords, 0);
+  assert.deepEqual(scoped.taskCoverage, { scope: 'single-session', relatedSessions: 'unverified' });
   assert.equal(detail.records.nativeUsage.rows[0].line, 4);
   assert.equal(detail.records.nativeUsage.rows[0].uncachedPlusOutput, 5);
   assert.equal(detail.records.nativeUsage.omitted, 1);
@@ -369,6 +372,51 @@ test('interleaved token events follow their recorded turn workspace and settings
   assert.equal(result.tokens.total_tokens.count, 11);
   assert.equal(result.details[0].records.nativeUsage.rows[0].turn, 'product');
   assert.deepEqual({ ...result.models }, { product: 1, returned: 1 });
+});
+
+test('interleaved starts bind usage and completion and withhold ambiguous attribution', async t => {
+  const { repo, tmp, create } = fixture(t);
+  const foreign = path.join(tmp, 'foreign');
+  fs.mkdirSync(foreign);
+  const context = (turn_id, cwd, time) => row('turn_context', { turn_id, cwd }, time);
+  const event = (type, turn_id, time) => row('event_msg', { type, turn_id }, time);
+  const native = (turn_id, amount, time) => row('token_usage_record', {
+    turn_id, thread_id: 'interleaved', response_id: `response-${time}`, usage: totals(amount),
+  }, time);
+  create('interleaved', row('session_meta', { id: 'interleaved', cwd: repo }),
+    event('task_started', 'product', 1), context('other', foreign, 2),
+    event('task_started', 'foreign', 3), native('product', 11, 4),
+    event('task_complete', 'product', 5), context('returned', repo, 6),
+    native('foreign', 100, 7), native(undefined, 200, 8),
+    event('task_complete', 'foreign', 9), native('unbound', 300, 10),
+    context('unresolvable', path.join(tmp, 'absent'), 11), native('unresolvable', 400, 12));
+  const result = await audit([tmp], repo, start, end, { detail: true });
+  assert.equal(result.completedTurns, 1);
+  assert.equal(result.nativeResponses, 1);
+  assert.equal(result.tokens.total_tokens.count, 11);
+  assert.equal(result.details[0].records.nativeUsage.rows[0].turn, 'product');
+  assert.equal(result.unresolvedWorkspaceRows, 4);
+  assert.equal(result.tokenCoverage.status, 'partial');
+  assert.ok(result.tokenCoverage.reasons.includes('unresolvedWorkspaceRows'));
+});
+
+test('zero-delta legacy records stay distinct from native model responses', async t => {
+  const { repo, tmp, create } = fixture(t);
+  const amounts = totals(11);
+  const snapshot = time => row('event_msg', { type: 'token_count',
+    info: { total_token_usage: amounts, last_token_usage: amounts } }, time);
+  create('mixed', row('session_meta', { id: 'mixed', cwd: repo }),
+    row('token_usage_record', {
+      thread_id: 'mixed', response_id: 'native', usage: amounts, thread_token_usage: amounts,
+    }, 1), snapshot(2), snapshot(3));
+  const result = await audit([tmp], repo, start, end, { detail: true });
+  const [detail] = result.details;
+  assert.equal(result.tokens.total_tokens.count, 11);
+  assert.equal(result.nativeResponses, 1);
+  assert.equal(detail.nativeResponses, 1);
+  assert.equal(detail.legacyUsageRecords, 1);
+  assert.equal(detail.zeroDeltaLegacyRecords, 1);
+  assert.equal(detail.usageUnits, 2);
 });
 
 test('unpaired completions use their turn workspace and keep raw metadata out of locators', async t => {

@@ -42,7 +42,7 @@ Start with the minimum foundations and components needed by the golden slice. A 
 ```mermaid
 flowchart TD
   A["Approved slice scope"] --> B["Design and experience evidence"]
-  A --> C["Engineering against a ready contract"]
+  A --> C["Engineering with a ready contract and required decisions accepted"]
   B --> D["Production integration"]
   C --> D
   D --> E["Verification and release decision"]

@@ -8,6 +8,7 @@ Test consequential assumptions before broad implementation or shared-system comm
 
 - **Required** Approved `work-scope`, relevant product or UX assumptions, and a reviewable artifact capable of testing them.
 - **Required by question** Approved `approved-design` for a separate design deliverable, approved `runtime-approval` for runtime-only visual validation or interaction validation, or ready `behavior-build` or `production-build` when the question requires production-like behavior. Initial greenfield stabilization requires evidence on the approved design, alongside runtime evidence for applicable behaviors.
+- **Provisional joined runtime** For the [authorized validation-only path](integrate-experience.md#inputs), ready `runtime-evidence` may satisfy the production-like behavior input if it can test the question. Keep the required design or runtime approvals for the intended use. Bind the disposition to the exact tested inputs. Recheck affected evidence if stabilization changes a tested condition.
 - **Optional** User observations, analytics, prior validation, support evidence, accessibility feedback, and AI critique.
 
 ## Preconditions and policies
@@ -44,4 +45,5 @@ Pause affected work when evidence contradicts a binding decision or the decision
 | Product assumption fails | [Product framing](product-framing.md) |
 | UX or feasible interaction fails | [UX definition](ux-definition.md) |
 | Visual expression fails while UX holds | [Review experience](review-experience.md) with a current candidate, [Construct experience](construct-experience.md) if a candidate needs rebuilding, or [Work scope](work-scope.md) if a runtime-only reference proves insufficient |
+| Joined runtime evidence is needed before required shared-system coverage can be approved | [Integrate experience](integrate-experience.md#inputs) when the provisional validation inputs and authorization are in place, or [Blocked](../README.md#blocked) if they are unavailable |
 | More evidence is needed | [Validate experience](validate-experience.md) with a revised method, or [Blocked](../README.md#blocked) if required evidence is unavailable |

@@ -216,6 +216,16 @@ async function session(file, repository, since, until, options) {
     result.firstObserved = Math.min(result.firstObserved, when);
     result.lastObserved = Math.max(result.lastObserved, when);
   };
+  function scopeForTurn(turnId) {
+    if (turnScopes.has(turnId)) return turnScopes.get(turnId);
+    if (turnId && changedScope) return undefined;
+    // Older rows can omit the turn ID. Competing workspaces make that
+    // fallback ambiguous even when the current workspace is known.
+    for (const turn of turns.values()) {
+      if (turn.inScope !== currentScope) return undefined;
+    }
+    return currentScope;
+  }
   function observeSettings(observed) {
     if (!observed || observedSettings.has(observed.key)) return;
     observedSettings.add(observed.key);
@@ -340,17 +350,17 @@ async function session(file, repository, since, until, options) {
       if (event === 'task_started' || event === 'turn_started') {
         modelWindow = numeric(data.model_context_window) && data.model_context_window > 0 ? data.model_context_window : undefined;
         settings = undefined;
-        turns.set(scheduled, { start: when, inScope: currentScope, ref });
+        if (scheduled && !turnScopes.has(scheduled)) turnScopes.set(scheduled, currentScope);
+        turns.set(scheduled, { start: when, inScope: turnScopes.has(scheduled) ? turnScopes.get(scheduled) : currentScope, ref });
         continue;
       }
       const recordedSettings = turnSettings.get(scheduled) ?? settings;
-      const rowScope = turnScopes.has(scheduled) ? turnScopes.get(scheduled) : currentScope;
+      const rowScope = scopeForTurn(scheduled);
       if (event === 'task_complete' || event === 'turn_complete' || event === 'turn_aborted') {
         const opened = turns.get(scheduled);
         turns.delete(scheduled);
         const from = numeric(data.duration_ms) && data.duration_ms <= when ? when - data.duration_ms : opened?.start;
-        const completionScope = turnScopes.has(scheduled) || !opened ? rowScope : opened.inScope;
-        if (completionScope === true) {
+        if (rowScope === true) {
           if (inPeriod(when)) count(result, event === 'turn_aborted' ? 'abortedTurns' : 'completedTurns');
           if (from === undefined || from > when) {
             if (inPeriod(when)) {
@@ -578,6 +588,10 @@ export async function audit(locations, repo, since, until, options = {}) {
     tokenCoverage: {
       status: !matched.some(item => hasUsage(item.tokens)) ? 'unavailable' : coverageReasons.length ? 'partial' : 'observed',
       reasons: coverageReasons,
+    },
+    taskCoverage: {
+      scope: options.sessionId ? 'single-session' : 'selected-sessions',
+      relatedSessions: 'unverified',
     },
     tokens, models: breakdown('models'), reasoningEfforts: breakdown('reasoningEfforts'),
     context: { windows: [...new Set(matched.flatMap(item => [...item.context.windows]))].sort((a, b) => a - b),
