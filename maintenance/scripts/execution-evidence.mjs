@@ -79,19 +79,26 @@ function readBytes(file, max, appendOnly = false) {
   }
 }
 
-function nativeHeader(data) {
-  const first = data.indexOf(10);
-  if (first < 0 || first > MiB || !isUtf8(data)) return null;
+function nativeSessionMetadata(data) {
+  const newline = data.indexOf(10);
+  const first = newline < 0 ? data.length : newline;
+  if (first > MiB) return null;
   try {
     const row = JSON.parse(data.subarray(0, first).toString());
-    const meta = row?.payload;
-    if (row?.type !== 'session_meta' || !name(meta?.id) || !Number.isFinite(Date.parse(meta.timestamp ?? row.timestamp)) ||
-        (meta.history_mode != null && !['legacy', 'paginated'].includes(meta.history_mode))) return null;
-    return meta;
+    return row?.type === 'session_meta' && typeof row.payload?.id === 'string' ? row : null;
   } catch (error) {
     if (error instanceof SyntaxError) return null;
     throw error;
   }
+}
+
+function nativeHeader(data) {
+  if (data.indexOf(10) < 0 || !isUtf8(data)) return null;
+  const row = nativeSessionMetadata(data);
+  const meta = row?.payload;
+  if (!name(meta?.id) || !Number.isFinite(Date.parse(meta.timestamp ?? row.timestamp)) ||
+      (meta.history_mode != null && !['legacy', 'paginated'].includes(meta.history_mode))) return null;
+  return meta;
 }
 
 function physicalRows(data) {
@@ -260,7 +267,7 @@ function exportEvidence(destination, values) {
     assert(classes.includes(kind) && name(label) && extra === undefined && !Object.hasOwn(overrides, kind),
       'Use --attach CLASS/LABEL=FILE with a valid class and filename label. A class with files cannot have a gap override.');
     const data = readBytes(source, Math.min(maxFile, maxPackage - total));
-    assert(mode === 'local' || !nativeHeader(data), 'A shareable attachment contains a native log.');
+    assert(mode === 'local' || !nativeSessionMetadata(data), 'A shareable attachment contains a native log.');
     attachments.push({ kind, label, ...add(`${kind}-${label}`, data) });
   }
   sessions.sort((a, b) => a.id < b.id ? -1 : Number(a.id > b.id));
@@ -311,7 +318,7 @@ function loadEvidence(directory) {
     const data = readBytes(path.join(root, entry.file), entry.size);
     assert(data.length === entry.size && hash(data) === entry.sha256, 'Evidence size or SHA-256 mismatch.');
     if (!native.has(entry.file)) {
-      assert(manifest.content.mode === 'local' || !nativeHeader(data), 'A shareable attachment contains a native log.');
+      assert(manifest.content.mode === 'local' || !nativeSessionMetadata(data), 'A shareable attachment contains a native log.');
       continue;
     }
     assert(nativeHeader(data)?.id === native.get(entry.file) && data.at(-1) === 10 &&

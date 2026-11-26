@@ -36,6 +36,7 @@ Pause work affected by unsettled visual principles. Engineering can proceed agai
 | Outcome | Destination |
 | --- | --- |
 | Greenfield visual brief approved, including any open questions | [Work scope](work-scope.md) once the initial technical plan is ready and its required decisions are accepted |
+| Greenfield direction and initial technical proposals have current evidence for one ordered review | [Work scope](work-scope.md) in draft review mode |
 | Existing-product visual brief approved | [Feature intake](feature-intake.md) to reassess scope and reuse |
 | Principles need refinement | [Visual direction](visual-direction.md) |
 | Positioning or UX changed | [Product framing](product-framing.md) for value or positioning, [UX definition](ux-definition.md) for behavior |

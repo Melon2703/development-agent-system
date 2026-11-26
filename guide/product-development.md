@@ -16,6 +16,17 @@ Once UX is settled, the agent can present visual direction, consequential engine
 
 Work size and verification depth are separate. A small authorization change may warrant independent review and real integration evidence.
 
+## Decision authority
+
+| Decision | Authority and evidence |
+| --- | --- |
+| Correct a label within approved meaning | The assigned owner checks the visible and accessible name. Use a standing delegation for delivery only if it covers that action and candidate. |
+| Change who can reserve stock | The human decision owner accepts the eligibility rule and residual risk. Record the exact decision and contract revisions. Independent review and real integration checks inform the release decision. |
+| Choose between visual directions and accept the slice scope | Review pinned visual and technical evidence in order. Settle the prerequisite choices before accepting scope. If a choice changes feasibility or evidence needs, revise the draft scope. |
+| Publish a shared library or product release | The release owner checks the verified revision, accepted disposition and publication authority. The client or deployment tool also requires its own permissions. |
+
+Record one disposition per consequential decision, including owner, authority, exact revision, scope and conditions. Technical readiness allows work to proceed where the applicable decisions are already settled. [Decision policy](../workflow/policies/artifact-state.md#decision-authority)
+
 ## Choose where to learn
 
 Use **design-first** when a design artifact can settle the important questions about structure, visual hierarchy or layout. Review the selected design, prepare its states and responsive behavior for implementation, then validate it in the medium required by the scope. Use **runtime-first** when timing, keyboard flow, live feedback, gestures or state changes determine whether the experience works. Review a reproducible runtime revision and preserve the human approval and the steps to revisit its important states. A greenfield slice may use that revision as its canonical experience when it supplies the required evidence and no separate design deliverable, independent design handoff, or shared-system consumer is needed. It still requires golden-slice validation and production release checks. Both routes still lead through relevant evidence, production integration and verification. Design tools can be used on either route when they add evidence. [Work scope](../workflow/stages/work-scope.md)

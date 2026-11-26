@@ -8,6 +8,7 @@ Approve the smallest meaningful change and the evidence needed to proceed.
 
 - **Required for routine work** Bounded approved intent or verified standing delegation, the relevant existing behavior or design references, and enough context to identify risk and affected checks.
 - **Required for greenfield** Approved `product-brief`, `ux-spec`, and `visual-brief`, plus a ready initial `engineering-plan` with any required technical decisions accepted.
+- **Required for greenfield draft scope in an ordered review** Approved `product-brief` and `ux-spec`, exact visual-direction and initial technical proposals, and current evidence for the pending choices. Draft the scope against explicit assumptions. Apply the greenfield requirements above before accepting it.
 - **Required for an existing UI change** Approved applicable `product-brief`, `ux-spec`, and `visual-brief`. Approved visual conventions can supply the brief.
 - **Required for code-only or maintenance** Approved intent for the bounded change, such as an accepted finding or requested repair, with applicable behavior decisions.
 - **Optional** `selected-ux`, `runtime-approval`, `engineering-contract` revisions, existing system coverage, `intake-note`, or `maintenance-report`.

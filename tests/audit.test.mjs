@@ -370,3 +370,33 @@ test('interleaved token events follow their recorded turn workspace and settings
   assert.equal(result.details[0].records.nativeUsage.rows[0].turn, 'product');
   assert.deepEqual({ ...result.models }, { product: 1, returned: 1 });
 });
+
+test('unpaired completions use their turn workspace and keep raw metadata out of locators', async t => {
+  const { repo, tmp, create } = fixture(t);
+  const foreign = path.join(tmp, 'foreign');
+  fs.mkdirSync(foreign);
+  const context = (turn_id, cwd, time) => row('turn_context', { turn_id, cwd }, time);
+  const completion = (turn_id, duration_ms, time) => row('event_msg',
+    { type: 'task_complete', turn_id, duration_ms }, time);
+  const privateText = 'private fixture / path';
+  create('scope', row('session_meta', {
+    id: 'scoped', cwd: repo, history_mode: 'paginated', parent_thread_id: privateText, forked_from_id: 'valid-fork',
+  }), context('product', repo, 1), context('foreign', foreign, 2), completion('product', 1000, 3),
+  context('unknown', path.join(tmp, 'gone'), 4), context('product', repo, 5),
+  completion('foreign', 2000, 6), completion('unknown', 3000, 7));
+  const report = await audit([tmp], repo, start, end, { detail: true, sessionId: 'scoped' });
+  assert.equal(report.completedTurns, 1);
+  assert.equal(report.overlappingTurns, 1);
+  assert.equal(report.activeTurnSeconds, 1);
+  assert.deepEqual(report.details[0].records.turns.rows.map(turn => turn.turn), ['product']);
+  assert.equal(report.details[0].parent, null);
+  assert.equal(report.details[0].forkedFrom, 'valid-fork');
+
+  create('others', row('session_meta', { id: privateText, cwd: repo, forked_from_id: privateText }),
+    row('event_msg', { type: 'user_message' }, 1));
+  const discovery = await audit([path.join(tmp, 'others.jsonl')], repo, start, end, { list: true });
+  assert.equal(discovery.candidates.length, 1);
+  assert.equal(discovery.candidates[0].id, null);
+  assert.equal(discovery.candidates[0].forkedFrom, null);
+  assert.doesNotMatch(JSON.stringify(discovery), /private fixture/);
+});

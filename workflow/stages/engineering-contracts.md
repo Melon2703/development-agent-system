@@ -43,6 +43,7 @@ Keep a contract that depends on unresolved UX or architecture out of dependent w
 | Outcome | Destination |
 | --- | --- |
 | Initial technical plan ready with any required decisions accepted | [Work scope](work-scope.md) once greenfield visual and UX inputs are ready |
+| Greenfield initial technical and visual-direction proposals have current evidence for one ordered review | [Work scope](work-scope.md) in draft review mode |
 | Independent unit contract ready with any required decisions accepted | [Implement behavior](implement-behavior.md) once the unit belongs to approved work scope |
 | UI-facing boundary ready with any required decisions accepted | [Integrate experience](integrate-experience.md) when its other inputs are ready |
 | Contract needs a selected hypothesis | Wait on [Select UX](select-ux.md) if comparison is planned, or [UX definition](ux-definition.md) for reasoning, then return here |

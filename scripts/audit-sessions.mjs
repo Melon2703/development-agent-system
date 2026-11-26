@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { createZstdDecompress } from 'node:zlib';
 import { run } from '../lib/core.mjs';
-import { auditDetail, rowReference } from './audit-detail.mjs';
+import { auditDetail, rowReference, safe as safeIdentifier } from './audit-detail.mjs';
 
 const tokenFields = ['input_tokens', 'cached_input_tokens', 'cache_write_input_tokens',
   'output_tokens', 'reasoning_output_tokens', 'total_tokens'];
@@ -268,8 +268,8 @@ async function session(file, repository, since, until, options) {
         result.initialScope = currentScope;
         result.firstObserved = Infinity;
         result.lastObserved = -Infinity;
-        result.parent = typeof parent === 'string' ? parent : null;
-        result.forkedFrom = typeof data.forked_from_id === 'string' ? data.forked_from_id : null;
+        result.parent = safeIdentifier(parent);
+        result.forkedFrom = safeIdentifier(data.forked_from_id);
         result.detail = options.detail ? auditDetail(options.limit ?? 200) : null;
         if (currentScope) touch(start);
         continue;
@@ -344,11 +344,13 @@ async function session(file, repository, since, until, options) {
         continue;
       }
       const recordedSettings = turnSettings.get(scheduled) ?? settings;
+      const rowScope = turnScopes.has(scheduled) ? turnScopes.get(scheduled) : currentScope;
       if (event === 'task_complete' || event === 'turn_complete' || event === 'turn_aborted') {
         const opened = turns.get(scheduled);
         turns.delete(scheduled);
         const from = numeric(data.duration_ms) && data.duration_ms <= when ? when - data.duration_ms : opened?.start;
-        if (opened ? opened.inScope : currentScope) {
+        const completionScope = turnScopes.has(scheduled) || !opened ? rowScope : opened.inScope;
+        if (completionScope === true) {
           if (inPeriod(when)) count(result, event === 'turn_aborted' ? 'abortedTurns' : 'completedTurns');
           if (from === undefined || from > when) {
             if (inPeriod(when)) {
@@ -369,7 +371,6 @@ async function session(file, repository, since, until, options) {
           }
         }
       }
-      const rowScope = turnScopes.has(scheduled) ? turnScopes.get(scheduled) : currentScope;
       if (rowScope === undefined && inPeriod(when)) {
         unknownScope = true;
         result.unresolvedWorkspaceRows++;
@@ -514,7 +515,7 @@ export async function audit(locations, repo, since, until, options = {}) {
   const all = [...sessions.values()];
   const matched = all.filter(item => item.matched);
   const candidate = item => ({
-    id: item.id, role: item.role, parent: item.parent, forkedFrom: item.forkedFrom, source: item.source,
+    id: safeIdentifier(item.id), role: item.role, parent: item.parent, forkedFrom: item.forkedFrom, source: item.source,
     started: new Date(item.started).toISOString(),
     firstObservedInScope: Number.isFinite(item.firstObserved) ? new Date(item.firstObserved).toISOString() : null,
     lastObservedInScope: Number.isFinite(item.lastObserved) ? new Date(item.lastObserved).toISOString() : null,

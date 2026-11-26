@@ -166,6 +166,35 @@ test('the index rejects unknown schemas, invalid paths, duplicate sessions and b
   change(manifest => { manifest.packageId = '0'.repeat(64); }, /fingerprint/);
 });
 
+test('shareable evidence rejects recognizable native sources outside the replay format', t => {
+  const { dir, product, log, run, fail } = fixture(t);
+  const header = row(0, 'session_meta', { id, cwd: product });
+  const damaged = Buffer.concat([Buffer.from(header), Buffer.from([0xff, 10])]);
+  const newer = row(0, 'session_meta', { id, cwd: product, history_mode: 'future' });
+  const share = path.join(dir, 'share');
+  const args = ['export', share, ...windowArgs, '--shareable', '--redacted', id,
+    '--attach', `derived/observation.csv=${log}`];
+  for (const data of [damaged, newer, header.trimEnd()]) {
+    fs.writeFileSync(log, data);
+    fail(/native log/, ...args);
+  }
+
+  fs.writeFileSync(log, 'count\n1\n');
+  const manifest = run(...args);
+  const [entry] = manifest.content.attachments;
+  fs.writeFileSync(path.join(share, entry.file), damaged);
+  entry.size = damaged.length;
+  entry.sha256 = hash(damaged);
+  // Recompute the consistency hash so import reaches the content guard.
+  const canonical = value => Array.isArray(value) ? value.map(canonical)
+    : value !== null && typeof value === 'object' ? Object.fromEntries(
+      Object.keys(value).sort().map(key => [key, canonical(value[key])]),
+    ) : value;
+  manifest.packageId = hash(JSON.stringify(canonical(manifest.content)));
+  fs.writeFileSync(path.join(share, 'manifest.json'), JSON.stringify(manifest));
+  fail(/native log/, 'validate', share);
+});
+
 test('import refuses damage, unsafe filesystem entries, direct archives and interrupted export', t => {
   const { dir, log, evidence, completed, run, fail, exportArgs } = fixture(t);
   run(...exportArgs());

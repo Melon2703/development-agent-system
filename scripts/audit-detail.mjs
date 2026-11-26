@@ -1,4 +1,4 @@
-const safe = value => typeof value === 'string' && /^[a-z\d][a-z\d._-]{0,127}$/i.test(value) ? value : null;
+export const safe = value => typeof value === 'string' && /^[a-z\d][a-z\d._-]{0,127}$/i.test(value) ? value : null;
 const nonnegative = value => Number.isSafeInteger(value) && value >= 0;
 
 export function auditDetail(limit) {

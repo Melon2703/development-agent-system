@@ -14,7 +14,7 @@ Use the smallest set of stages that can produce an approved, verified product ch
 
 - **Routine** — For bounded, authorized work, apply intake, scope, implementation, and verification decisions in one pass. Keep necessary evidence inline where the product already tracks the change. Record material decisions and use the applicable risk and approval gates.
 - **Standard** — Reuse applicable artifacts and reopen only the decisions required for the feature. Run the applicable design and engineering steps.
-- **Major** — Complete the relevant reasoning, evidence and integration gates. Split execution only when its inputs are approved and independent.
+- **Major** — Complete the relevant reasoning, evidence and integration gates. Split execution only when each lane’s inputs are independently ready and its required decisions are settled.
 
 Choose [verification depth](policies/verification.md#review-depth) separately. Agents author and maintain specifications, records, tickets and evidence, and ask the human for consequential decisions.
 

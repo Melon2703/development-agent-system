@@ -34,6 +34,20 @@ npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-sy
 
 `#main` requests the current official snapshot. A release tag or commit requests a specific snapshot. A full update is the path to a newly released skill profile. Everyday updates use reviewed pins and never resolve upstream default-branch tips. Add `--workflow` to `init` or `adopt` to skip managed skills. Commit the installed workflow, instructions, receipts, and managed skills with the product. The CLI adds a rule for `/.workflow-transaction/` to the product’s `.gitignore`. Git applies the rule to untracked files.
 
+### Short and reproducible Git commands
+
+npm supports the shorter GitHub spec `Melon2703/development-agent-system`. Verify it with a fresh npm cache and the intended private Git credentials before using it in a product. Keep the explicit HTTPS command above as the fallback. `--prefer-online` requests a freshness check for a moving branch.
+
+```sh
+# Short candidate for an authenticated environment
+npx --yes --prefer-online Melon2703/development-agent-system update
+
+# Replace the placeholder with the full published commit from the release record
+npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-system.git#FULL_COMMIT_SHA' update
+```
+
+Use the same package spec with `init`, `adopt` or `restore` as needed. For reproducibility use a full commit SHA. Each product chooses when to update from its own Git root.
+
 ## Restore on another device
 
 Open your product checkout at its committed revision and run:
@@ -52,4 +66,6 @@ For transport between devices, open the central checkout and ask `Export executi
 
 Open the central repository and ask **“Run the periodic system audit.”** The agent follows the [central maintenance procedure](https://github.com/Melon2703/development-agent-system/blob/main/maintenance/periodic-audit.md). Ask **“Update upstream skills”** to run only the [focused procedure](https://github.com/Melon2703/development-agent-system/blob/main/maintenance/periodic-audit.md#update-upstream-skills). The fitting cadence depends on how much comparable work is available, and the audit runs on request.
 
-Run `npm ci --ignore-scripts`, `npm test`, and `npm pack --dry-run`. Before publishing, verify the actual private-GitHub `npx` path and all eight skills in an isolated product. Check restoration from its committed lock, full and selective updates, any changed dependencies, and a failed update followed by a successful retry. Validate the prior release and install the candidate from an authorized private release ref. Publish the reviewed snapshot to `main` and tag the release when the checks pass. The package version is recorded in each installed workflow receipt. See the [changelog](https://github.com/Melon2703/development-agent-system/blob/main/CHANGELOG.md) and [human guide](https://github.com/Melon2703/development-agent-system/tree/main/guide).
+Run `npm ci --ignore-scripts`, `npm test`, and `npm pack --dry-run`. Test the exact local candidate in disposable products, covering the previous release, full and selective updates, restoration of all eight reviewed skills, and failure and retry. Check the actual private GitHub `npx` path with a fresh npm cache and test the moving branch with a warm cache. Record the revisions and Node/npm versions exercised.
+
+Prepare a clean scoped release commit and version tag after the candidate checks pass. The owner must authorize publishing the commit and tag to the private repository. Verify the remote tag resolves to the expected commit, then run the full-commit installation from a fresh directory and cache. The installed workflow receipt records the package version. See the [changelog](CHANGELOG.md) and [human guide](guide/product-development.md).

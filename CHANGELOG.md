@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.3.0
+
+- Run focused local execution audits by product, session or UTC window. Inspect scoped usage, turn boundaries and structured tool failures while keeping the aggregate report available.
+- Export, validate and replay portable evidence packages in the central checkout. Review selected derivatives before sharing and retain gaps in the report when original sources are unavailable.
+- Group consequential decisions when evidence supports an ordered review. Use checked local foundations and components for provisional assembly within the accepted scope.
+- Scope instruction reads, tool waits and visual evidence. Checkpoint exact inputs, authority and evidence before a session switch or bounded recovery.
+- Isolate browser tests, verify cleanup where available, and account for work outside native Goal meters. Apply explicit stop conditions and permissions during recovery.
+- Reuse product-owned verification entry points, bind evidence to the candidate and applicable decisions, and record results and limits once.
+
+Existing products update independently. The eight reviewed skill pins and the standalone installed workflow are preserved. See [update and restore commands](README.md#quick-start), [decision examples](guide/product-development.md#decision-authority), and [audit and evidence workflows](guide/harness-and-improvement.md#review-how-the-system-is-working).
+
+Codex replay depends on supported native records and the declared workspace and time window. Evidence hashes verify consistency. The owner reviews disclosure and provenance separately. Future comparisons should match acceptance scope and report uncached input plus output, elapsed time including recovery, actual owner contacts, rework and verification quality. Improvements in those outcomes remain unmeasured.
+
 ## 2.2.2
 
 - Deduplicate replayed usage snapshots and report partial token coverage when native and cumulative records cannot be reconciled.

@@ -31,7 +31,7 @@ The component owner checks reusable coverage and required states, including the 
 
 ## Stop and parallel work
 
-Pause dependent assembly for incomplete coverage or an unresolved decision it consumes. Keep provisional work isolated from shared consumers. Disjoint components may be built under approved foundations and naming rules using [parallel work](../policies/parallel-work.md). A shared reviewer checks consistency.
+Pause dependent assembly for incomplete coverage or an unresolved decision it consumes. Keep provisional work isolated from shared consumers. Disjoint components may be built under ready foundation coverage with applicable decisions and naming rules settled using [parallel work](../policies/parallel-work.md). A shared reviewer checks consistency.
 
 ## Routing
 
