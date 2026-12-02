@@ -13,14 +13,14 @@ Promote durable patterns after experience validation or make a scoped repair to 
 
 ## Preconditions and policies
 
-Identify publication and shared ownership. Use the project’s shared library tooling or the applicable [library integration](../integrations/figma.md#canvas-and-libraries) for technical changes. Apply [context and task briefs](../policies/context-and-task.md), [search and reuse](../policies/search-and-reuse.md), [artifact state](../policies/artifact-state.md), and [verification](../policies/verification.md#review-depth).
+Identify publication and shared ownership. For Figma library changes, use `figma-use` and `figma-generate-library`, plus `figma-generate-design` for visible changes under the [Figma operation rules](../integrations/methods.md#figma-methods). Apply [context and task briefs](../policies/context-and-task.md), [search and reuse](../policies/search-and-reuse.md), [artifact state](../policies/artifact-state.md), and [verification](../policies/verification.md#review-depth).
 
 ## Procedure
 
 1. Review affected tokens, modes, styles, components, variants, and responsive conventions in real usage. Keep, simplify, merge, rename, generalize, retire, or leave provisional based on the evidence and consumers.
 2. Check existing instances and planned code counterparts. Record compatibility, migration or deprecation needs, and any change to mappings. Keep one-off compositions local.
-3. Check planned changes against the approved experience and available implementation references. If they change an evaluated visual or behavioral condition, prepare and validate the revised experience with provisional assets first.
-4. Verify the smallest stable release against affected usages. Obtain applicable independent review and review the exact release with the human and library owner before publication. Publish approved changes only under publication authority through the library's normal process. Verify the published revisions, record compatibility and renew affected bindings or approvals, then record the stable coverage.
+3. Check planned changes against the approved experience and implementation references. If they change a tested condition, revise the provisional assets and take the revised experience through [review](review-experience.md) and [validation](validate-experience.md) before publishing.
+4. Verify the smallest stable release against affected usages. Apply [review depth](../policies/verification.md#review-depth). If the original two-axis method is explicitly required here, read and execute [code-review](../../.agents/skills/code-review/SKILL.md) and satisfy its committed-candidate and reviewer gates. Review the exact release with the human and library owner before authorized publication. Verify published revisions, record compatibility and renew affected bindings or approvals, then record the stable coverage.
 
 ## Outputs
 
@@ -39,12 +39,16 @@ Hold publication if the required evidence, independent review, or decision is mi
 
 | Outcome | Destination |
 | --- | --- |
-| Stable coverage approved and production work remains | [Integrate experience](integrate-experience.md) when production inputs are ready |
-| Repairs need design or code alignment | [Reconcile design and code](reconcile-design-code.md) when the resolution is unclear, [Prepare design](prepare-design.md) or [Integrate experience](integrate-experience.md) for an approved correction |
-| Stable counterparts ready to map | [Connect components](connect-components.md) when targeted component checks are available |
-| Provisional foundation or component model needs revision | [Foundations](foundations.md) or [Components](components.md), then reassess downstream approval |
-| Established system repair needs a different shared design decision | [Stabilize system](stabilize-system.md) with revised scope, or [Visual direction](visual-direction.md) for a product-wide principle |
-| Change invalidates the product or UX decision | [Product framing](product-framing.md) or [UX definition](ux-definition.md) |
-| Proposed changes alter the visual conditions used for validation | [Foundations](foundations.md) or [Components](components.md) for affected provisional revisions, then rebuild, [Review experience](review-experience.md), and [Validate experience](validate-experience.md) before publishing |
+| Stable coverage approved and production unit inputs ready | [Integrate experience](integrate-experience.md) |
+| Authoritative design or runtime intent unclear | [Reconcile design and code](reconcile-design-code.md) |
+| Intent settled and exact selection or approved design covers a mechanical correction | [Prepare design](prepare-design.md) |
+| Intent settled and approved production inputs cover a runtime correction | [Integrate experience](integrate-experience.md) |
+| Mapping in scope with verified stable published design and real code pair | [Connect components](connect-components.md) |
+| Provisional foundation model needs revision, including changes to tested conditions | [Foundations](foundations.md) |
+| Provisional component model needs revision and foundations still fit | [Components](components.md) |
+| Stable repair needs an owner decision within revised repair scope | [Stabilize system](stabilize-system.md) |
+| Product-wide visual principle needs revision | [Visual direction](visual-direction.md) |
+| Changes challenge product problem or value | [Product framing](product-framing.md) |
+| Changes challenge approved UX | [UX definition](ux-definition.md) |
 | Scoped system-only work approved and checked | [Complete](../README.md#complete) |
-| Required approval or publication access unavailable | [Blocked](../README.md#blocked) |
+| Required approval, evidence or publication access unavailable | [Blocked](../README.md#blocked) |

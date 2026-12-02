@@ -15,8 +15,8 @@ Hypotheses differ on a decision that could change the product experience. Apply 
 
 ## Procedure
 
-1. Identify the variable under test and the expected interaction difference.
-2. Create comparable design views with the project’s tools or the applicable [canvas integration](../integrations/figma.md#canvas-and-libraries) for structure, density, hierarchy, or conventional navigation. Use functional prototypes for gestures, filters, keyboard flow, scrolling, motion, live feedback, or other behavior that needs execution.
+1. Identify the variable under test and expected interaction difference. Pause before building if the hypotheses, criteria or medium need a new decision.
+2. Create matched static views for visible structure, density, hierarchy or conventional navigation. Use functional prototypes when selection needs evidence of gestures, filters, keyboard flow, scrolling, motion, live feedback or other executable behavior. For Figma authoring, invoke the client-managed `figma-use` and, for visible changes, `figma-generate-design` under the [Figma operation rules](../integrations/methods.md#figma-methods).
 3. Hold content, labels, viewport, rough style, and fidelity constant where they are outside the question. Test that each prototype demonstrates its intended behavior.
 4. Record exact references, comparison conditions, caveats, and observed differences.
 
@@ -36,7 +36,10 @@ Stop when sufficient evidence is ready or the experiment cannot distinguish the 
 
 | Outcome | Destination |
 | --- | --- |
-| Comparable artifacts ready, with any residual style question recorded | [Select UX](select-ux.md) |
-| Reasoning resolves the decision before artifacts are needed, or hypotheses are underspecified | [UX definition](ux-definition.md) to approve the decision or refine hypotheses |
-| Comparison exposes a deeper problem | [Product framing](product-framing.md) for value, [UX definition](ux-definition.md) for interaction |
+| Current matched comparison ready for owner selection | [Select UX](select-ux.md) |
+| Reasoning resolves the question before artifacts are needed | [UX definition](ux-definition.md) for the owner’s decision |
+| Hypotheses need revision before they can be compared | [UX definition](ux-definition.md) with the ambiguity |
+| Evidence challenges the product problem or value | [Product framing](product-framing.md) |
+| Evidence challenges the underlying behavior assumptions | [UX definition](ux-definition.md) |
+| Approved criteria or medium no longer fit unchanged hypotheses | [Blocked](../README.md#blocked) pending a revised work scope |
 | Required evidence or tool unavailable | [Blocked](../README.md#blocked) |

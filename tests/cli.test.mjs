@@ -17,8 +17,8 @@ const hash = content => createHash('sha256').update(content).digest('hex');
 const selected = { sourceType: 'github', source: 'fixture/skills', installMode: 'copy' };
 const sha = 'a'.repeat(40);
 const prose = name => `---\nname: ${name}\ndescription: Test skill\n---\n`;
-const lock = (name, commit = sha) => ({ version: 2, skills: {
-  [name]: { ...selected, skillPath: `skills/${name}/SKILL.md`, commit, computedHash: hash(prose(name)) },
+const lock = (name, commit = sha, skillPath = `skills/${name}/SKILL.md`) => ({ version: 2, skills: {
+  [name]: { ...selected, skillPath, commit, computedHash: hash(prose(name)) },
 } });
 
 function fixture(t) {
@@ -67,7 +67,7 @@ function fixture(t) {
     if (cmd === 'add') {
       const commit = url.split('/').at(-1);
       lock.skills[name] = { sourceType: 'github', source: 'fixture/skills', installMode: 'copy',
-        commit, skillPath: 'skills/' + name + '/SKILL.md', computedHash: hash(prose(name)) };
+        commit, skillPath: process.env.DAS_TEST_SKILL_PATH || 'skills/' + name + '/SKILL.md', computedHash: hash(prose(name)) };
       if (process.env.DAS_TEST_FAIL === 'renamed') {
         lock.skills.replacement = lock.skills[name];
         delete lock.skills[name];
@@ -85,13 +85,20 @@ function fixture(t) {
   write(intercept, "globalThis.fetch = async () => new Response('fixture license');\n");
 
   const integration = path.join(pkg, 'workflow', 'integrations');
-  function profile(name, version = '2.0.0') {
+  function profile(name, version = '2.0.0', sourcePath = `skills/${name}`) {
     save(path.join(pkg, 'package.json'), { version });
     write(path.join(integration, 'fixture-license.txt'), 'fixture license');
     save(path.join(integration, 'managed-skills.json'), { providers: {
-      'fixture/skills': { license: 'fixture-license.txt', skills: { [name]: { path: `skills/${name}` } } },
+      'fixture/skills': { license: 'fixture-license.txt', skills: { [name]: { path: sourcePath } } },
     } });
-    save(path.join(integration, 'selected-skills-lock.json'), lock(name));
+    save(path.join(integration, 'selected-skills-lock.json'), lock(name, sha, `${sourcePath}/SKILL.md`));
+    const linkedDocs = ['policies/artifact-state.md',
+      ...fs.readdirSync(path.join(root, 'workflow/stages')).map(file => `stages/${file}`)];
+    for (const file of linkedDocs) {
+      const source = read(path.join(root, 'workflow', file));
+      write(path.join(pkg, 'workflow', file), source.replace(/\.agents\/skills\/[a-z0-9-]+\/SKILL\.md/g,
+        `.agents/skills/${name}/SKILL.md`));
+    }
   }
   profile('old-skill');
   const launch = (entry, args, env) => invoke(process.execPath, [path.join(pkg, entry), ...args], product, {
@@ -231,6 +238,75 @@ test('failed and incompatible updates keep both previously installed parts', t =
   assert.deepEqual([read(receipt), read(lockFile)], snapshot);
 });
 
+test('3.0.0 migrates only the supported 2.x receipts and preserves product state', async t => {
+  for (const [from, to, flags, supported] of [
+    ['2.2.2', '3.0.0', ['--workflow'], true],
+    ['2.3.0', '3.0.0', [], true],
+    ['2.2.1', '3.0.0', [], false],
+    ['2.3.0', '3.0.1', [], false],
+  ]) {
+    await t.test(`${from} to ${to} ${flags.join(' ')}`.trim(), t => {
+      const { cli, product, profile } = fixture(t);
+      profile('old-skill', from);
+      passed(cli('init'));
+      const receipt = path.join(product, '.workflow-install.json');
+      const lock = path.join(product, '.workflow-skills-lock.json');
+      const version = path.join(product, 'workflow', 'VERSION');
+      const productFile = path.join(product, 'product.md');
+      const unrelatedSkill = path.join(product, '.agents/skills/local/SKILL.md');
+      fs.mkdirSync(path.dirname(unrelatedSkill));
+      write(productFile, 'product state');
+      write(unrelatedSkill, 'local skill');
+      const previous = read(receipt);
+      const previousLock = read(lock);
+      profile('old-skill', to);
+      const update = cli('update', ...flags);
+      if (supported) {
+        passed(update);
+        assert.equal(read(version).trim(), to);
+        assert.equal(JSON.parse(read(receipt)).version, to);
+      } else {
+        assert.equal(update.status, 1);
+        assert.match(update.stderr, /explicit schema migration/);
+        assert.equal(read(version).trim(), from);
+        assert.equal(read(receipt), previous);
+      }
+      passed(cli('validate'));
+      assert.equal(read(lock), previousLock);
+      assert.equal(read(productFile), 'product state');
+      assert.equal(read(unrelatedSkill), 'local skill');
+      assert.ok(!fs.existsSync(path.join(product, '.workflow-transaction')));
+    });
+  }
+});
+
+test('workflow replacement holds over existing checkpoint data and preserves project hooks', t => {
+  const { cli, product, profile } = fixture(t);
+  profile('old-skill', '2.3.0');
+  passed(cli('init', '--workflow'));
+  const template = 'workflow/setup/codex-hooks.template.json';
+  const receipt = path.join(product, '.workflow-install.json');
+  const customHooks = path.join(product, '.codex/hooks.json');
+  const staging = path.join(product, '.workflow-transaction');
+  const checkpoint = path.join(product, '.das-pilot');
+  const oldReceipt = read(receipt);
+  fs.mkdirSync(path.dirname(customHooks));
+  write(customHooks, 'project-owned configuration\n');
+  fs.mkdirSync(checkpoint);
+  write(path.join(checkpoint, 'checkpoint.json'), 'prior checkpoint and history\n');
+  profile('old-skill', '3.0.0');
+  assert.match(cli('update', '--workflow').stderr, /execution checkpoint already exists/);
+  assert.equal(read(receipt), oldReceipt);
+  assert.equal(read(path.join(product, 'workflow/VERSION')), '2.3.0\n');
+  assert.equal(read(path.join(checkpoint, 'checkpoint.json')), 'prior checkpoint and history\n');
+  assert.equal(read(customHooks), 'project-owned configuration\n');
+  assert.ok(!fs.existsSync(staging));
+  fs.renameSync(checkpoint, path.join(product, 'preserved-history'));
+  passed(cli('update', '--workflow'));
+  assert.equal(read(path.join(product, template)), read(path.join(root, template)));
+  assert.equal(read(customHooks), 'project-owned configuration\n');
+});
+
 test('workflow-only mode persists until intentional skills enrollment', t => {
   const { cli, product, profile } = fixture(t);
   passed(cli('init', '--workflow'));
@@ -251,6 +327,8 @@ test('validation and restore reject a lock for a different workflow profile', t 
   save(path.join(product, '.workflow-skills-lock.json'), lock('wrong-skill'));
   assert.match(cli('validate').stderr, /reviewed profile/);
   assert.match(cli('restore').stderr, /reviewed profile/);
+  save(path.join(product, '.workflow-skills-lock.json'), lock('old-skill', 'b'.repeat(40)));
+  assert.match(cli('validate').stderr, /reviewed profile/);
 });
 
 test('maintainers stage upstream candidates separately and accept only the reviewed hash', t => {
@@ -269,6 +347,55 @@ test('maintainers stage upstream candidates separately and accept only the revie
   const observed = prepared.stdout.match(/SHA-256: ([a-f0-9]{64})/)[1];
   passed(launch('scripts/skills-seed.mjs', ['accept', candidate, observed]));
   assert.equal(read(seed), read(path.join(candidate, '.workflow-skills-lock.json')));
+});
+
+test('upstream skill relocation preserves local links across candidate review and update', t => {
+  const { pkg, product, cli, launch, profile } = fixture(t);
+  passed(cli('init'));
+  const stage = 'workflow/stages/product-framing.md';
+  const before = read(path.join(product, stage));
+  const seed = path.join(pkg, 'workflow/integrations/selected-skills-lock.json');
+  const oldSeed = read(seed);
+  const candidate = path.join(path.dirname(product), 'relocated-candidate');
+  profile('old-skill', '2.1.0', 'skills/discovery/old-skill');
+  write(seed, oldSeed);
+  const prepared = launch('scripts/skills-seed.mjs', ['prepare', candidate], {
+    DAS_TEST_SKILL_PATH: 'skills/discovery/old-skill/SKILL.md',
+  });
+  passed(prepared);
+  assert.equal(read(seed), oldSeed);
+  const observed = prepared.stdout.match(/SHA-256: ([a-f0-9]{64})/)[1];
+  passed(launch('scripts/skills-seed.mjs', ['accept', candidate, observed]));
+  assert.match(cli('update', '--workflow').stderr, /reviewed profile/);
+  passed(cli('update'));
+  passed(cli('validate'));
+  assert.equal(read(path.join(product, stage)), before);
+  assert.equal(read(path.join(product, '.agents/skills/old-skill/SKILL.md')), prose('old-skill'));
+  assert.equal(JSON.parse(read(path.join(product, '.workflow-skills-lock.json'))).skills['old-skill'].skillPath,
+    'skills/discovery/old-skill/SKILL.md');
+});
+
+test('skill links validate against the profile without local originals', t => {
+  const { pkg, product, cli } = fixture(t);
+  const workflow = path.join(pkg, 'workflow');
+  const stage = path.join(workflow, 'stages/product-framing.md');
+  const original = read(stage);
+  verifyStructure(workflow);
+  write(stage, original.replaceAll('/old-skill/SKILL.md', '/renamed-skill/SKILL.md'));
+  assert.throws(() => verifyStructure(workflow), /outside the reviewed profile/);
+  write(stage, original.replace('/old-skill/SKILL.md', '/old-skill/missing.md'));
+  assert.throws(() => verifyStructure(workflow), /Invalid managed skill link/);
+  write(stage, original);
+  const seed = path.join(workflow, 'integrations/selected-skills-lock.json');
+  const pin = read(seed);
+  save(seed, lock('wrong-skill'));
+  assert.throws(() => verifyStructure(workflow), /outside the reviewed profile/);
+  write(seed, pin);
+  passed(cli('init'));
+  fs.unlinkSync(path.join(product, '.agents/skills/old-skill/SKILL.md'));
+  assert.match(cli('validate').stderr, /missing or differs from its managed lock/);
+  write(path.join(product, '.agents/skills/old-skill/SKILL.md'), prose('wrong-skill'));
+  assert.match(cli('validate').stderr, /missing or differs from its managed lock/);
 });
 
 test('conflicts and broken routes are rejected', t => {
@@ -300,6 +427,13 @@ test('production workflow routes and links are valid', () => {
   verifyStructure(path.join(root, 'workflow'));
 });
 
+test('Product framing links the mandatory Grilling original in its procedure', () => {
+  const stage = read(path.join(root, 'workflow/stages/product-framing.md'));
+  const procedure = stage.split(/^## Procedure[ \t]*\r?$/m)[1]?.split(/^## /m)[0];
+  assert.match(procedure ?? '', /\[[^\]\n]+\]\(\.\.\/\.\.\/\.agents\/skills\/grilling\/SKILL\.md\)/,
+    'Product framing Procedure must link the mandatory Grilling original.');
+});
+
 test('stage ownership and execution routing are independent of client integrations', () => {
   const workflow = path.join(root, 'workflow');
   const stages = path.join(workflow, 'stages');
@@ -310,7 +444,8 @@ test('stage ownership and execution routing are independent of client integratio
     assert.ok(owner, stage);
     assert.doesNotMatch(owner, /ChatGPT|Codex|Figma|MCP/i, stage);
   }
-  assert.match(router, /continue directly when the destination is ready/);
+  assert.match(router, /policies\/context-and-task\.md#supervised-tasks/);
+  assert.match(router, /At the assignment boundary, stop and hand off even when the next stage is ready/);
   assert.match(router, /policies\/context-and-task\.md#adaptive-execution/);
   assert.match(router, /policies\/artifact-state\.md#resume-across-sessions-and-environments/);
   const scope = read(path.join(stages, 'work-scope.md'));

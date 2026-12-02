@@ -1,0 +1,282 @@
+{
+  "stage": "verify-release",
+  "version": 2,
+  "releaseScopeVersion": 1,
+  "sourceSha256": "6447acfabbe77ace8a8fae65ac046153f4284700e561279ed20ffa871f383b5d",
+  "profiles": {
+    "production": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "production-build",
+          "readiness": "ready"
+        }
+      ]
+    ],
+    "standalone": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "behavior-build",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "methods": [
+    {
+      "id": "code-review",
+      "path": "../../../.agents/skills/code-review/SKILL.md",
+      "trigger": "twoAxisReview"
+    },
+    {
+      "id": "browser-testing-with-devtools",
+      "path": "../../../.agents/skills/browser-testing-with-devtools/SKILL.md",
+      "trigger": "devtools"
+    }
+  ],
+  "outputs": [
+    "release-evidence"
+  ],
+  "facts": [
+    "twoAxisReview",
+    "devtools",
+    "materialRelease",
+    "validationRequired",
+    "mappingRequired",
+    "contractInputs",
+    "independentReview",
+    "userFacing"
+  ],
+  "conditionalInputs": {
+    "userFacing": [
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "approved-design",
+          "readiness": "approved"
+        },
+        {
+          "kind": "runtime-approval",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "validationRequired": [
+      [
+        {
+          "kind": "validation-record",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "mappingRequired": [
+      [
+        {
+          "kind": "mapping-record",
+          "readiness": "ready"
+        }
+      ]
+    ],
+    "contractInputs": [
+      [
+        {
+          "kind": "engineering-contract",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence",
+    "node_required"
+  ],
+  "gates": [
+    "exact_release_authority",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "delivery_disposition",
+      "on": "ready",
+      "destination": "complete",
+      "line": 42,
+      "source": "| Gate closed with authorized delivery or approved handoff | [Complete](../README.md#complete) record optional follow-ups separately |",
+      "handoff": "close_assignment",
+      "outputs": [
+        "release-evidence"
+      ]
+    },
+    {
+      "code": "independent_defect",
+      "on": "result",
+      "destination": "implement-behavior",
+      "line": 43,
+      "source": "| Defect confined to an independently owned behavior unit | [Implement behavior](implement-behavior.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "production_defect",
+      "on": "result",
+      "destination": "integrate-experience",
+      "line": 44,
+      "source": "| Defect in assembly or a production UI unit | [Integrate experience](integrate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "architecture_invalid",
+      "on": "result",
+      "destination": "engineering-contracts",
+      "line": 45,
+      "source": "| Contract or architecture no longer holds | [Engineering contracts](engineering-contracts.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "value_challenged",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 46,
+      "source": "| Evidence challenges product problem or value | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "behavior_challenged",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 47,
+      "source": "| Evidence challenges approved UX while product intent holds | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "principles_open",
+      "on": "result",
+      "destination": "visual-direction",
+      "line": 48,
+      "source": "| Visual principles need a decision | [Visual direction](visual-direction.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "visual_candidate_ready",
+      "on": "result",
+      "destination": "review-experience",
+      "line": 49,
+      "source": "| Visual treatment needs a decision and a candidate is ready | [Review experience](review-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "visual_candidate_needed",
+      "on": "result",
+      "destination": "construct-experience",
+      "line": 50,
+      "source": "| Visual treatment needs a candidate under approved assembly scope | [Construct experience](construct-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "mechanical_design_discrepancy",
+      "on": "result",
+      "destination": "prepare-design",
+      "line": 51,
+      "source": "| Exact approved selection or design covers mechanical discrepancy or annotation | [Prepare design](prepare-design.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "intent_unclear",
+      "on": "result",
+      "destination": "reconcile-design-code",
+      "line": 52,
+      "source": "| Governing design or runtime intent or correction unclear | [Reconcile design and code](reconcile-design-code.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "stable_asset_defect",
+      "on": "result",
+      "destination": "stabilize-system",
+      "line": 53,
+      "source": "| Stable system asset defect in approved repair scope | [Stabilize system](stabilize-system.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "foundations_defect",
+      "on": "result",
+      "destination": "foundations",
+      "line": 54,
+      "source": "| Defect in provisional foundations | [Foundations](foundations.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "components_defect",
+      "on": "result",
+      "destination": "components",
+      "line": 55,
+      "source": "| Defect in provisional components with foundations still valid | [Components](components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "product_evidence_pending",
+      "on": "result",
+      "destination": "validate-experience",
+      "line": 56,
+      "source": "| Required product evidence remains and its inputs are ready | [Validate experience](validate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "mapping_pending",
+      "on": "result",
+      "destination": "connect-components",
+      "line": 57,
+      "source": "| Required mapping remains and exact pair is eligible | [Connect components](connect-components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "gate_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 58,
+      "source": "| Required check, method, approval or launch authority unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    },
+    {
+      "code": "delivery_unauthorized",
+      "on": "result",
+      "destination": "blocked",
+      "line": 59,
+      "source": "| Delivery unauthorized and no approved handoff to the release owner | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

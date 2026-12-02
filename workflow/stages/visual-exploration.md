@@ -6,7 +6,9 @@ Resolve a genuinely open visual question through a bounded exploration.
 
 ## Inputs
 
-- **Required** Approved `visual-question` from foundations, components, or experience review, with exact frames or calibration surfaces, originating gate, fixed UX or behavior, and decision criteria.
+- **Required** Approved `visual-question` with originating gate, fixed product or UX constraints, comparison criteria and medium.
+- **Early direction** A representative surface or reference brief from [Visual direction](visual-direction.md). Existing frames, foundations and components are optional.
+- **Later calibration or experience** Exact frames or calibration surfaces from Foundations, Components, or Experience review.
 - **Optional** Relevant component library, approved visual principles, and comparable examples.
 
 ## Preconditions and policies
@@ -15,18 +17,18 @@ The originating human gate confirms that the question is visual, open-ended, and
 
 ## Procedure
 
-1. Use an available visual exploration capability, such as the applicable [specialist integration](../integrations/figma.md#visual-exploration), only when it adds value. Scope the brief to the selected surfaces, fixed behavior and component semantics, editable visual details, and the comparison criteria. Use a separate context only if earlier exploration would bias the result.
-2. Produce a small set of distinct directions. For calibration, constrain work to the relevant type, density, hierarchy, imagery relationship, or component treatment. For an experience, explore the approved composition while preserving the UX.
-3. Compare options and let the human select a treatment, retain the existing design, or reconsider the question. Record the selected direction and rationale. Keep raw output exploratory.
+1. Use the least expensive adequate medium in the approved brief. For early direction, use references, static studies or an executable comparison when needed. If authoring in Figma, invoke `figma-use` and, for visible changes, `figma-generate-design` under the [Figma operation rules](../integrations/methods.md#figma-methods).
+2. Produce a small set of distinct directions within the fixed constraints. Compare representative surfaces with the owner while feedback can still affect the direction. Later calibration remains scoped to the relevant foundation, component or composition.
+3. Recommend a direction and record the owner’s choice, retention or inconclusive disposition. Keep the study exploratory. In early direction mode, return it to Visual direction as evidence for its approval gate.
 
 ## Outputs
 
-- `visual-study` — Alternatives, selection or disposition, and rationale for normalization at the originating system gate or experience stage.
+- `visual-study` — Exact alternatives, owner disposition and evidence for the originating decision gate.
 - `design-selection` — For experience exploration only, the human-approved direction and exact reference to normalize.
 
 ## Acceptance and approval
 
-The human approves the selected treatment or explicitly retains the existing one. Check that the approved product behavior still holds and record any issues that require a separate decision.
+Obtain the owner's selection, decision to retain, or confirmation that the study is inconclusive. Check that approved behavior still holds.
 
 ## Stop and parallel work
 
@@ -36,10 +38,14 @@ End exploration once the decision can be made or the question proves unproductiv
 
 | Outcome | Destination |
 | --- | --- |
-| Calibration requires foundation changes | [Foundations](foundations.md) for normalization and review |
-| Calibration supports a component treatment with current foundations | [Components](components.md) when its inputs meet that stage’s requirements. Use [Foundations](foundations.md) if coverage is missing |
-| Calibration confirms current basis or yields no useful option | Return with the evidence to the originating [Foundations](foundations.md) or [Components](components.md) gate |
-| Experience direction selected or existing design retained | [Prepare design](prepare-design.md) |
-| Experience exploration inconclusive | [Review experience](review-experience.md) to reassess the brief or proceed with an acceptable existing candidate |
-| Evidence changes a visual principle, UX decision, or product assumption | [Visual direction](visual-direction.md), [UX definition](ux-definition.md), or [Product framing](product-framing.md), according to scope |
-| Required exploration capability unavailable or equivalent evidence insufficient | Return to the originating [Foundations](foundations.md), [Components](components.md), or [Review experience](review-experience.md) gate to decide whether a bounded alternative is credible, or [Blocked](../README.md#blocked) |
+| Early direction study ready or inconclusive, with owner disposition | [Visual direction](visual-direction.md) use the exact study to settle or reframe the question |
+| Calibration shows foundation changes are required | [Foundations](foundations.md) |
+| Calibration supports component treatment and current foundations cover it | [Components](components.md) |
+| Foundation-origin calibration leaves current basis in place or yields no useful option | [Foundations](foundations.md) |
+| Component-origin calibration yields no useful option or retains current treatment with foundation coverage intact | [Components](components.md) |
+| Experience option selected or current design retained with exact approved selection | [Prepare design](prepare-design.md) |
+| Experience exploration inconclusive and a current candidate remains | [Review experience](review-experience.md) |
+| Evidence challenges a visual principle | [Visual direction](visual-direction.md) |
+| Evidence challenges behavior | [UX definition](ux-definition.md) |
+| Evidence challenges product assumptions | [Product framing](product-framing.md) |
+| Approved exploration requires unavailable access, capability or evidence | [Blocked](../README.md#blocked) record the originating gate for any revised brief |

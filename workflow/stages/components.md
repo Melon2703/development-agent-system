@@ -15,7 +15,7 @@ Know the states and visual responsibilities each component needs to cover. Apply
 
 ## Procedure
 
-1. Use the project’s library tooling or the applicable [library integration](../integrations/figma.md#canvas-and-libraries) to find reusable instances, legitimate extensions and justified additions.
+1. Find reusable instances, legitimate extensions and justified additions. For Figma authoring, use `figma-use`, `figma-generate-design` for visible changes, and `figma-generate-library` for standalone components or library work under the [Figma operation rules](../integrations/methods.md#figma-methods).
 2. Build the required variants and interactive states using semantic variables, Auto Layout, meaningful names, and responsive behavior where needed.
 3. Capture exact components and representative usage for experience review or any separate decision required here.
 4. Review boundaries, duplicated patterns, states, scope of variants, visual hierarchy, and likely reuse. Classify remaining issues and record decisions.
@@ -37,9 +37,10 @@ Pause dependent assembly for incomplete coverage or an unresolved decision it co
 
 | Outcome | Destination |
 | --- | --- |
-| Required component coverage ready for this use with applicable decisions settled | [Construct experience](construct-experience.md) for design assembly |
-| Mechanical defects, broad variants, or duplicate patterns | [Components](components.md), narrow and repeat review |
-| Open-ended treatment question | [Visual exploration](visual-exploration.md) for calibration |
-| Foundations need revision | [Foundations](foundations.md) |
-| Product or interaction requirement unresolved | [Product framing](product-framing.md) or [UX definition](ux-definition.md) |
-| Required input, access, or approval unavailable | [Blocked](../README.md#blocked) |
+| Required component coverage checked with applicable decisions accepted | [Construct experience](construct-experience.md) |
+| Mechanical defects or excess variants within accepted semantics | [Components](components.md) |
+| Owner approves an open component treatment question requiring comparison | [Visual exploration](visual-exploration.md) |
+| Foundation coverage fails for the accepted use | [Foundations](foundations.md) |
+| Evidence challenges product value or target | [Product framing](product-framing.md) |
+| Evidence challenges interaction or behavior | [UX definition](ux-definition.md) |
+| Required input, access or approval unavailable | [Blocked](../README.md#blocked) |

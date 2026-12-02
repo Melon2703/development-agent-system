@@ -1,0 +1,382 @@
+{
+  "stage": "work-scope",
+  "version": 2,
+  "sourceSha256": "04174d7f02816d13a1a3aaee922f51d5ab7ccb23f0b6efaa4e741ad2fcc04649",
+  "profiles": {
+    "routine": [
+      [
+        {
+          "kind": "intent-basis",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "greenfield": [
+      [
+        {
+          "kind": "product-brief",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "ux-spec",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "visual-brief",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "engineering-plan",
+          "readiness": "ready"
+        }
+      ]
+    ],
+    "ordered": [
+      [
+        {
+          "kind": "product-brief",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "ux-spec",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "visual-brief",
+          "readiness": "draft"
+        }
+      ],
+      [
+        {
+          "kind": "engineering-plan",
+          "readiness": "draft"
+        }
+      ]
+    ],
+    "existing_ui": [
+      [
+        {
+          "kind": "product-brief",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "ux-spec",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "visual-brief",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "code_only": [
+      [
+        {
+          "kind": "intent-basis",
+          "readiness": "approved"
+        },
+        {
+          "kind": "accepted-finding",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "methods": [
+    {
+      "id": "grilling",
+      "path": "../../../.agents/skills/grilling/SKILL.md",
+      "trigger": "materialDecision"
+    }
+  ],
+  "outputs": [
+    "work-scope"
+  ],
+  "facts": [
+    "materialDecision",
+    "contractInputs",
+    "validationRequired",
+    "productionCoverage",
+    "independentUnit",
+    "figma"
+  ],
+  "conditionalInputs": {},
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "routine_scope",
+      "on": "accept",
+      "destination": "integrate-experience",
+      "line": 46,
+      "source": "| Routine bounded scope approved with required decisions settled | [Integrate experience](integrate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ]
+    },
+    {
+      "code": "behavior_reopened",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 47,
+      "source": "| New evidence reopens the behavior basis or hypotheses within an approved product brief | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "comparison_needed",
+      "on": "accept",
+      "destination": "compare-ux",
+      "line": 48,
+      "source": "| Scoped UX hypotheses lack a selection and comparison is missing or stale | [Compare UX](compare-ux.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ]
+    },
+    {
+      "code": "comparison_ready",
+      "on": "accept",
+      "destination": "select-ux",
+      "line": 49,
+      "source": "| Scoped UX hypotheses lack a selection and current comparison is ready | [Select UX](select-ux.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "runtime_build_needed",
+      "on": "accept",
+      "destination": "construct-experience",
+      "line": 50,
+      "source": "| Runtime-first UX selected and neither a reviewable runtime nor usable approval exists | [Construct experience](construct-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ]
+    },
+    {
+      "code": "runtime_review_needed",
+      "on": "accept",
+      "destination": "review-experience",
+      "line": 51,
+      "source": "| Runtime-first candidate ready for an approval still needed | [Review experience](review-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "behavior_reassessment",
+      "on": "accept",
+      "destination": "review-experience",
+      "line": 52,
+      "source": "| Reusable behavior approval needs reassessment for a changed deliverable | [Review experience](review-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "foundations_needed",
+      "on": "accept",
+      "destination": "foundations",
+      "line": 53,
+      "source": "| Design-first selection approved and assembly needs foundation coverage | [Foundations](foundations.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ]
+    },
+    {
+      "code": "components_needed",
+      "on": "accept",
+      "destination": "components",
+      "line": 54,
+      "source": "| Design-first assembly has checked foundations and needs component coverage | [Components](components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ]
+    },
+    {
+      "code": "assembly_needed",
+      "on": "accept",
+      "destination": "construct-experience",
+      "line": 55,
+      "source": "| Design-first assembly needed and both coverage sets checked | [Construct experience](construct-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ]
+    },
+    {
+      "code": "validation_ready",
+      "on": "accept",
+      "destination": "validate-experience",
+      "line": 56,
+      "source": "| Reused approved design or runtime and ready inputs for pending evidence | [Validate experience](validate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ]
+    },
+    {
+      "code": "stabilization_ready",
+      "on": "accept",
+      "destination": "stabilize-system",
+      "line": 57,
+      "source": "| Reused reference and accepted evidence support a pending shared-system release | [Stabilize system](stabilize-system.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ]
+    },
+    {
+      "code": "integration_ready",
+      "on": "accept",
+      "destination": "integrate-experience",
+      "line": 58,
+      "source": "| Reused reference and applicable validation, system and contract start inputs ready | [Integrate experience](integrate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ]
+    },
+    {
+      "code": "independent_unit_ready",
+      "on": "accept",
+      "destination": "implement-behavior",
+      "line": 59,
+      "source": "| Independent behavior unit has approved scope and ready contract with decisions accepted | [Implement behavior](implement-behavior.md) |",
+      "handoff": "independent_assignment",
+      "outputs": [
+        "work-scope"
+      ]
+    },
+    {
+      "code": "contract_decision_missing",
+      "on": "result",
+      "destination": "engineering-contracts",
+      "line": 60,
+      "source": "| Required technical boundary or contract decision missing | [Engineering contracts](engineering-contracts.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "code_only_integration",
+      "on": "accept",
+      "destination": "integrate-experience",
+      "line": 61,
+      "source": "| Code-only scope approved, required contract decisions settled and no separate build needed | [Integrate experience](integrate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ]
+    },
+    {
+      "code": "revision_requested",
+      "on": "revise",
+      "destination": "work-scope",
+      "line": 62,
+      "source": "| Owner requests a scope revision | [Work scope](work-scope.md) |",
+      "handoff": "owner_feedback",
+      "outputs": []
+    },
+    {
+      "code": "value_challenged",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 63,
+      "source": "| Scope challenges product value or target | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "behavior_choice",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 64,
+      "source": "| Scope exposes a material behavior choice | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "visual_principle_open",
+      "on": "result",
+      "destination": "visual-direction",
+      "line": 65,
+      "source": "| Scope exposes an open visual principle | [Visual direction](visual-direction.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "mapping_only",
+      "on": "accept",
+      "destination": "connect-components",
+      "line": 66,
+      "source": "| Approved mapping-only scope and eligible stable pair | [Connect components](connect-components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ]
+    },
+    {
+      "code": "reconciliation",
+      "on": "accept",
+      "destination": "reconcile-design-code",
+      "line": 67,
+      "source": "| Approved reconciliation scope and unresolved design or runtime intent | [Reconcile design and code](reconcile-design-code.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ]
+    },
+    {
+      "code": "shared_maintenance",
+      "on": "accept",
+      "destination": "stabilize-system",
+      "line": 68,
+      "source": "| Approved shared-system maintenance scope and ready system inputs | [Stabilize system](stabilize-system.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "work-scope"
+      ]
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 69,
+      "source": "| Required approval or input unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

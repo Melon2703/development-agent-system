@@ -1,6 +1,6 @@
 {
   "name": "development-agent-system",
-  "version": "2.3.0",
+  "version": "3.0.0",
   "private": true,
   "description": "Portable product workflow and managed agent skills",
   "repository": "git+https://github.com/Melon2703/development-agent-system.git",
@@ -8,8 +8,8 @@
   "bin": {
     "development-agent-system": "bin/cli.mjs"
   },
-  "files": ["bin/", "lib/", "npm-shrinkwrap.json", "workflow/**/*.md", "workflow/integrations/*.json", "workflow/integrations/licenses/*.txt"],
+  "files": ["bin/", "lib/", "pilot/lib/*.mjs", "pilot/stages/*/contract.json", "pilot/stages/*/instructions.md", "scripts/audit-sessions.mjs", "scripts/audit-detail.mjs", "npm-shrinkwrap.json", "workflow/**/*.md", "workflow/setup/codex-hooks.template.json", "workflow/integrations/*.json", "workflow/integrations/licenses/*.txt"],
   "engines": { "node": ">=22.20.0" },
-  "dependencies": { "skills": "1.9.0" },
+  "dependencies": { "@modelcontextprotocol/sdk": "1.29.0", "ajv": "8.17.1", "skills": "1.9.0" },
   "scripts": { "test": "node --test", "audit:sessions": "node scripts/audit-sessions.mjs", "skills:seed": "node scripts/skills-seed.mjs" }
 }

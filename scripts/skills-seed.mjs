@@ -4,8 +4,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assert, hash, info, LOCK, transaction } from '../lib/core.mjs';
 import { prepareSkills } from '../lib/skills.mjs';
+import { verifyStructure } from '../lib/workflow.mjs';
 
 const integration = fileURLToPath(new URL('../workflow/integrations/', import.meta.url));
+const workflow = path.dirname(path.resolve(integration));
 const seed = path.join(integration, 'selected-skills-lock.json');
 
 async function main([action, folder, reviewedHash, ...extra]) {
@@ -19,6 +21,8 @@ async function main([action, folder, reviewedHash, ...extra]) {
     assert(fs.readdirSync(candidate).length === 0, 'Candidate directory must be empty.');
     await transaction(candidate, async (staging, publish) => {
       const { changes, verify } = await prepareSkills(candidate, staging, integration, 'candidate');
+      const [, candidateSeed] = changes.find(([target]) => target === LOCK);
+      verifyStructure(workflow, candidateSeed);
       publish(changes, verify);
     });
     console.log(`Candidate lock SHA-256: ${hash(fs.readFileSync(path.join(candidate, LOCK)))}`);
@@ -32,7 +36,9 @@ async function main([action, folder, reviewedHash, ...extra]) {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'das-seed-'));
   try {
     fs.cpSync(integration, path.join(scratch, 'integration'), { recursive: true });
-    fs.writeFileSync(path.join(scratch, 'integration/selected-skills-lock.json'), bytes);
+    const reviewedSeed = path.join(scratch, 'integration/selected-skills-lock.json');
+    fs.writeFileSync(reviewedSeed, bytes);
+    verifyStructure(workflow, reviewedSeed);
     // A fresh frozen restore checks the exact reviewed upstream content and its companions.
     await prepareSkills(scratch, scratch, path.join(scratch, 'integration'), 'seed');
     const temp = `${seed}.pending`;

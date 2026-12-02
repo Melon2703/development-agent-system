@@ -1,0 +1,247 @@
+{
+  "stage": "review-experience",
+  "version": 2,
+  "sourceSha256": "903160dd7e43df23a0142279633a8fac652e94fb763d51c994649627c637caf9",
+  "profiles": {
+    "runtime": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "runtime-evidence",
+          "readiness": "ready"
+        },
+        {
+          "kind": "runtime-approval",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "design": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "experience-candidate",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "methods": [
+    {
+      "id": "grilling",
+      "path": "../../../.agents/skills/grilling/SKILL.md",
+      "trigger": "materialDecision"
+    }
+  ],
+  "outputs": [
+    "runtime-approval",
+    "design-selection",
+    "visual-question"
+  ],
+  "facts": [
+    "materialDecision",
+    "figma"
+  ],
+  "conditionalInputs": {},
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "foundations_needed",
+      "on": "accept",
+      "destination": "foundations",
+      "line": 42,
+      "source": "| Behavior approved and a design deliverable still needs foundation coverage | [Foundations](foundations.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "runtime-approval"
+      ]
+    },
+    {
+      "code": "components_needed",
+      "on": "accept",
+      "destination": "components",
+      "line": 43,
+      "source": "| Behavior approved and pending design still needs component coverage with foundations ready | [Components](components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "runtime-approval"
+      ]
+    },
+    {
+      "code": "assembly_pending",
+      "on": "accept",
+      "destination": "construct-experience",
+      "line": 44,
+      "source": "| Behavior approved and both design coverage sets ready, with assembly pending | [Construct experience](construct-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "runtime-approval"
+      ]
+    },
+    {
+      "code": "runtime_validation_ready",
+      "on": "accept",
+      "destination": "validate-experience",
+      "line": 45,
+      "source": "| Canonical runtime reference approved and required evidence can be collected from ready inputs | [Validate experience](validate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "runtime-approval"
+      ]
+    },
+    {
+      "code": "runtime_production_ready",
+      "on": "accept",
+      "destination": "integrate-experience",
+      "line": 46,
+      "source": "| Canonical runtime reference approved and the production unit has its required start inputs | [Integrate experience](integrate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "runtime-approval"
+      ]
+    },
+    {
+      "code": "design_selected",
+      "on": "accept",
+      "destination": "prepare-design",
+      "line": 47,
+      "source": "| Assembled design selection approved | [Prepare design](prepare-design.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "design-selection"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "exploration_approved",
+      "on": "accept",
+      "destination": "visual-exploration",
+      "line": 48,
+      "source": "| Owner approves an exploration brief for a material visual question while UX holds | [Visual exploration](visual-exploration.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "visual-question"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "local_defect",
+      "on": "result",
+      "destination": "construct-experience",
+      "line": 49,
+      "source": "| Local prototype or assembly defect within approved intent | [Construct experience](construct-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "foundations_defect",
+      "on": "result",
+      "destination": "foundations",
+      "line": 50,
+      "source": "| Provisional foundation defect | [Foundations](foundations.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "components_defect",
+      "on": "result",
+      "destination": "components",
+      "line": 51,
+      "source": "| Provisional component defect with current foundations | [Components](components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "stable_asset_defect",
+      "on": "result",
+      "destination": "stabilize-system",
+      "line": 52,
+      "source": "| Established system asset defect in approved repair scope | [Stabilize system](stabilize-system.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "intent_challenged",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 53,
+      "source": "| Evidence challenges product intent | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "behavior_challenged",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 54,
+      "source": "| Evidence challenges approved behavior | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "principles_challenged",
+      "on": "result",
+      "destination": "visual-direction",
+      "line": 55,
+      "source": "| Evidence challenges visual principles | [Visual direction](visual-direction.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "runtime_reference_insufficient",
+      "on": "result",
+      "destination": "work-scope",
+      "line": 56,
+      "source": "| Runtime-only deliverable inadequate and scope must change | [Work scope](work-scope.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 57,
+      "source": "| Required evidence, asset or decision cannot be obtained | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

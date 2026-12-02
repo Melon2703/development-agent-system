@@ -1,20 +1,24 @@
 # Context and task briefs
 
-1. Start with the current stage, its linked policies, and the assigned slice of the work record. Use the relevant product, design, or engineering index if exact inputs have yet to be located.
-2. Read exact document sections, repo paths, contracts, and design references. Read required skills in full through the supported mechanism. Load the supporting references the skill requires and scope optional material to the current operation. Keep large reads separate. If a required read is truncated, retrieve the missing content in supported pages or bounded sections before the dependent work. Reuse unchanged material where the client and method allow it.
-3. Resume from the [work record](artifact-state.md#resume-across-sessions-and-environments). Prefer native continuation while the current context and tools remain suitable. After a pause, use the checkpoint to compare continuation with a fresh session if context is large, a cache may be cold, or recovery can be isolated. Consider the cost of rebuilding context and rechecking access and evidence. Elapsed time or context fill alone does not determine the choice.
-4. Author and maintain records and specifications for the user. Keep current intended behavior in its canonical source and use Git or linked decisions for history. Record the applicable [decision authority](artifact-state.md#decision-authority) alongside evidence and readiness. Use [artifact outlines](../templates/artifacts.md) if useful.
+Retrieve only the product sections, code paths or design nodes needed by the active step. Use the relevant product, design or engineering index when a locator is missing, and bounded ranges for large reads. Maintain records and specifications for the user in their [canonical homes](artifact-state.md#canonical-homes).
+
+## Supervised tasks
+
+1. Start each standalone task in a fresh independent execution session with no inherited conversation. A general request to build a product authorizes only its applicable entry task. Greenfield discovery and UX definition are separate assignments. For greenfield or major work, treat each later material stage transition or independently owned unit as a new task unless the owner expressly groups named sequential steps into one bounded assignment. Independent review has its own fresh context. An authorized routine change can cover intake through verification in one session. Record objective, scope, stop condition, resources and action permissions in the work record. At a boundary, present readiness and any product approval separately from the request to launch the next task.
+2. Continue in the same task and session for covered stage transitions, owner clarification, test and fix cycles, and bounded recovery. Pause steps that depend on missing decisions, inputs or capabilities. If the session must be replaced, checkpoint and obtain authority for the replacement. A fork copies conversation history and requires a specific owner-authorized reason. Freshness is independent of worktree, tool and resource isolation.
+3. On completion, decline or a blocker that halts the assignment, [checkpoint the work record](artifact-state.md#resume-across-sessions-and-environments) and stop. Report the disposition and link the exact record entries the successor needs. If a new task is ready, provide a launch prompt with the project, work record, exact inputs, scope, stop condition and grant needed. When independent native launch is unavailable or unverified, give the prompt to the owner.
+4. At the stop, end owned automatic continuation through supported controls and check the state of active turns and delegated work where visible. Report any unverified state. Use [the human-input procedure](artifact-state.md#decision-authority) for explicit owner authorization before launching another task, reviewer, subagent or parallel batch, even when required by a method. Future delegated authority uses the same readiness and method gates.
 
 ## Adaptive execution
 
 At a meaningful change in task, stage, risk, or access, choose the lowest-total-cost strategy that reliably meets required quality. Consider complexity, verification requirements, context size, available tools, and permissions. Discover capabilities through the current client's tool and skill listings or a scoped access check when supported. Refer to [client setup](../setup/clients.md) only for environment-specific details.
 
-- **Continue directly.** Keep the current agent, model, reasoning level, and session while they can meet the required quality. One agent may fill several roles. A ready stage proceeds within existing authority.
-- **Delegate selectively.** Use the smallest useful number of native subagents when supported and allowed. Delegate an isolated task to a lower-cost model only when its result is reliable and easy to verify, or to a stronger model or higher reasoning level when the task warrants it. Other reasons include independent review, independent work that benefits from concurrency, and research whose larger context would burden the main session. Compare total cost including duplicate context, coordination, verification, integration, and rework. Parallel work can trade more tokens for less elapsed time.
-- **Escalate for consequential gaps.** If a stronger delegated task cannot resolve the gap, change active settings only through an explicitly supported and authorized control. Otherwise persist progress and request a model, reasoning, or environment change only when it would materially improve the outcome. Without subagents, run suitable work sequentially or hand off the scoped task. Follow the [review gate](verification.md#review-depth) when independent judgment is required.
-- **Ask for human input** when a consequential decision, required approval, material ambiguity, or genuine blocker needs the human. Apply the existing [stop conditions](#stop-and-continue).
+- **Continue directly.** Keep the current agent, model, reasoning level, and session while they meet required quality within the authorized task. One agent may fill several roles.
+- **Propose delegation selectively.** Specify the smallest useful grant for independent review, work that benefits from concurrency, or specialized investigation. Compare context, coordination, verification, integration and rework costs before requesting launch authority.
+- **Escalate for consequential gaps.** Checkpoint the blocker and request a supported, authorized capability change when it would resolve the gap. Use serial execution or owner-launched sessions where the bound method permits them. Follow the [review gate](verification.md#review-depth) when independent judgment is required.
+- **Ask for human input** through [decision authority](artifact-state.md#decision-authority) when an owner response is required.
 
-For a delegated task, give the objective, scope, exact input revisions, constraints, expected result, completion checks, and ownership with explicit write targets or read-only scope. Ask for concise findings, evidence links, and blockers. The coordinating agent validates and integrates the result. Use [parallel work](parallel-work.md) when assignments overlap in time. A short assignment in the existing work record is sufficient when it needs to persist.
+Before seeking any delegation or reviewer launch, give the objective, exact inputs, expected result and checks, dependency or independence, and write, access and resource boundaries. Obtain explicit authorization for that assignment. The coordinator checks and integrates its findings. Use [parallel work](parallel-work.md) for concurrent tasks.
 
 ## Deterministic execution and context health
 
@@ -26,7 +30,7 @@ For visual checks, prefer supported image results, references, or local paths. C
 
 Use available native context signals with evidence of actual degradation, such as forgotten constraints, repetitive tool calls, or excessively large results. If an attempt fails, retry only with a changed hypothesis, input, or environment, or after a transient cause has cleared. Narrow the search, run a small test, or surface the blocker.
 
-When context degrades materially, checkpoint the objective, decisions, constraints, open issues, evidence, and next action in the existing work record. Use supported native compaction if helpful. Start a fresh session or hand off only when needed, then verify the recorded state and continue. [Client setup](../setup/clients.md) lists native controls.
+When context degrades materially, checkpoint the objective, decisions, constraints, open issues, evidence, and next action in the existing work record. Use supported native compaction within the same task if helpful. Apply the [supervised task boundary](#supervised-tasks) if a replacement session is needed. [Client setup](../setup/clients.md) lists native controls.
 
 At meaningful checkpoints, compare verified progress with available resource measurements across the task, including paused recovery and related sessions or delegated work where attributable. Check what a native budget covers and when it takes effect. Keep cached and uncached input, output (including its reasoning subset when available), native budget charges, billed credits, active time, and elapsed time distinct. Mark gaps and escalate material cost or delivery risk through the existing stop conditions.
 
@@ -34,7 +38,7 @@ At meaningful checkpoints, compare verified progress with available resource mea
 
 Search for existing patterns, solve local implementation details, correct defects within approved intent, and rerun affected checks within the assigned scope.
 
-Pause affected work for owner review when a missing or contradicted product, UX, visual, or architectural decision materially changes the result, a shared contract or published system needs material change, or a destructive migration needs authorization.
+For a missing or challenged material decision, apply [decision authority](artifact-state.md#decision-authority).
 
 | Observation | Action |
 | --- | --- |
@@ -50,4 +54,4 @@ Checkpoint before material recovery and record the result in the [existing work 
 
 ## Durable learning
 
-After significant work or maintenance, capture new reusable learning in the smallest durable form that will prevent a recurrence. Use a regression check, contract, glossary entry, ADR or existing reference. Refine execution decisions when actual work reveals recurring costs in tokens or credits, elapsed time, rework, result quality, or coordination. Use observations already available from the client or work. Capture only lessons that change future decisions.
+Keep verified decisions and scoped corrections in their [canonical homes](artifact-state.md#canonical-homes). When the assigned fix needs recurrence protection, use a targeted regression check and link it to the affected behavior and evidence.

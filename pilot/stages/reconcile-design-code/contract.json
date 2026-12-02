@@ -1,0 +1,183 @@
+{
+  "stage": "reconcile-design-code",
+  "version": 2,
+  "sourceSha256": "f8ed8c55dc5cbea182bc3ac6cf01f193b6f70af8dbb5e8ed83ecf12758d729e2",
+  "profiles": {
+    "drift": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "drift-evidence",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "methods": [],
+  "outputs": [
+    "drift-decision"
+  ],
+  "facts": [
+    "materialDecision",
+    "figma"
+  ],
+  "conditionalInputs": {},
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "value_challenged",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 39,
+      "source": "| Evidence challenges the product problem or value | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "behavior_challenged",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 40,
+      "source": "| Evidence challenges approved behavior | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "principles_challenged",
+      "on": "result",
+      "destination": "visual-direction",
+      "line": 41,
+      "source": "| Evidence challenges visual principles | [Visual direction](visual-direction.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "visual_candidate_ready",
+      "on": "result",
+      "destination": "review-experience",
+      "line": 42,
+      "source": "| Visual treatment needs a decision and a current candidate is ready | [Review experience](review-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "visual_candidate_needed",
+      "on": "result",
+      "destination": "construct-experience",
+      "line": 43,
+      "source": "| Visual treatment needs a candidate under approved UX and assembly scope | [Construct experience](construct-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "mechanical_design_correction",
+      "on": "ready",
+      "destination": "prepare-design",
+      "line": 44,
+      "source": "| Exact selection or approved design covers a mechanical correction | [Prepare design](prepare-design.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "drift-decision"
+      ]
+    },
+    {
+      "code": "stable_asset_defect",
+      "on": "result",
+      "destination": "stabilize-system",
+      "line": 45,
+      "source": "| Known defect in an established system asset | [Stabilize system](stabilize-system.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "foundations_defect",
+      "on": "result",
+      "destination": "foundations",
+      "line": 46,
+      "source": "| Known defect in provisional foundations | [Foundations](foundations.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "components_defect",
+      "on": "result",
+      "destination": "components",
+      "line": 47,
+      "source": "| Known defect in provisional components with current foundations | [Components](components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "independent_build_defect",
+      "on": "result",
+      "destination": "implement-behavior",
+      "line": 48,
+      "source": "| Known implementation defect in a separate contract-bound unit | [Implement behavior](implement-behavior.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "production_defect",
+      "on": "result",
+      "destination": "integrate-experience",
+      "line": 49,
+      "source": "| Known production UI or assembly defect in approved scope | [Integrate experience](integrate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "mapping_defect",
+      "on": "result",
+      "destination": "connect-components",
+      "line": 50,
+      "source": "| Mapping alone needs correction and exact pair is verified | [Connect components](connect-components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "aligned_release_pending",
+      "on": "ready",
+      "destination": "verify-release",
+      "line": 51,
+      "source": "| Aligned candidate ready and release gate pending | [Verify release](verify-release.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "drift-decision"
+      ]
+    },
+    {
+      "code": "maintenance_complete",
+      "on": "ready",
+      "destination": "complete",
+      "line": 52,
+      "source": "| Aligned and scoped maintenance checks finished | [Complete](../README.md#complete) |",
+      "handoff": "close_assignment",
+      "outputs": [
+        "drift-decision"
+      ]
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 53,
+      "source": "| Required decision, evidence or source access unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

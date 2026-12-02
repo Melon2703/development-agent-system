@@ -7,8 +7,8 @@ Verify the actual release candidate against approved product, design, engineerin
 ## Inputs
 
 - **Required** Approved `work-scope`, the exact ready `production-build` or standalone code-only `behavior-build`, and its applicable approved `selected-ux`, `approved-design` or `runtime-approval` references, plus applicable ready `engineering-contract` revisions with their required decisions accepted.
-- **Required for a greenfield golden slice** Approved `validation-record` bound to the applicable experience evidence.
-- **Required as scoped** Real dependencies, approved `validation-record` for other work needing validation, ready `mapping-record` for components delivery explicitly depends on, and relevant rollout or migration checks. A first verification pass can proceed while outstanding gate requirements are completed.
+- **Required for each check** The real dependencies and exact state needed for that check. Record checks whose dependencies are unavailable as open.
+- **Required to close the gate** Real dependency evidence and all scoped checks, including relevant rollout or migration checks. Require approved `validation-record` for a greenfield golden slice and other work requiring validation, and ready `mapping-record` satisfying each release-required mapping. A first pass can collect checks whose inputs are ready while those gate dependencies are pending.
 - **Optional** Incremental check evidence, earlier findings, existing release checklist, and customer validation caveats.
 
 ## Preconditions and policies
@@ -17,11 +17,11 @@ Agree on the candidate revision, environment, approvals and [review depth](../po
 
 ## Procedure
 
-1. Apply the [review and runtime methods](../integrations/methods.md#review-and-runtime) when warranted. Run relevant executable quality checks and exercise the real application or entry point where applicable.
+1. Recheck the planned routes on the exact candidate. For [required two-axis review](../integrations/methods.md#code-review), read and execute [code-review](../../.agents/skills/code-review/SKILL.md) before preflight and authorized reviewer launch. When [DevTools is required](../integrations/methods.md#browser-testing), read and execute [browser-testing-with-devtools](../../.agents/skills/browser-testing-with-devtools/SKILL.md) before browser checks. Verify the real entry point and retain exact candidate evidence.
 2. Where applicable, review responsive, accessibility and interaction behavior, visual fidelity, required states, and runtime errors. Compare exact design or runtime references and [recheck mutable bindings](../policies/artifact-state.md#revision-binding).
-3. Classify failures. Fix local defects and re-run affected checks. Route material decision failures to the responsible stage with the evidence.
+3. Classify failures by the routing table. Fix local defects in this session only within explicit repair scope. Re-pin a changed candidate and repeat affected checks and required review before approval.
 4. Record review ownership and results, unresolved risks, skipped checks, and dispositions. Ask the human to accept readiness or use an explicitly delegated gate for a bounded routine release.
-5. Deliver only within existing authorization. Record delivery or hand off the approved candidate to the release owner.
+5. Deliver within existing authorization or hand off the approved candidate to the authorized release owner. Record optional [mapping](connect-components.md) and [upkeep](maintenance.md) as separate follow-ups.
 
 ## Outputs
 
@@ -39,11 +39,21 @@ Hold delivery while a required check, required independent review, approval, or 
 
 | Outcome | Destination |
 | --- | --- |
-| Approved and ready for authorized delivery or handoff | [Complete](../README.md#complete). Use [Connect components](connect-components.md) for remaining in-scope mappings and [Maintenance and evidence](maintenance.md) for new upkeep |
-| Implementation or contract defect | [Implement behavior](implement-behavior.md), [Integrate experience](integrate-experience.md), or [Engineering contracts](engineering-contracts.md), according to source, then repeat affected checks |
-| Evidence invalidates product value or UX | [Product framing](product-framing.md) or [UX definition](ux-definition.md) |
-| Visual direction or expression needs a decision | [Visual direction](visual-direction.md) for principles, [Review experience](review-experience.md) for treatment with an existing candidate, or [Construct experience](construct-experience.md) to assemble a candidate |
-| Mechanical design discrepancy or an established interaction needs annotation | [Prepare design](prepare-design.md) when the approved selection or an exact approved design covers the correction. Use [Reconcile design and code](reconcile-design-code.md) when the governing intent or correction is unclear |
-| Shared design-system defect | [Stabilize system](stabilize-system.md) for stable assets, or [Foundations](foundations.md) or [Components](components.md) for provisional assets |
-| Required product evidence or mapping remains | [Validate experience](validate-experience.md) or [Connect components](connect-components.md), then [Verify release](verify-release.md) for the gate |
-| Blocked check, decision, or delivery authority | [Blocked](../README.md#blocked) for a required check or decision, or [Complete](../README.md#complete) after an approved handoff to the authorized release owner |
+| Gate closed with authorized delivery or approved handoff | [Complete](../README.md#complete) record optional follow-ups separately |
+| Defect confined to an independently owned behavior unit | [Implement behavior](implement-behavior.md) |
+| Defect in assembly or a production UI unit | [Integrate experience](integrate-experience.md) |
+| Contract or architecture no longer holds | [Engineering contracts](engineering-contracts.md) |
+| Evidence challenges product problem or value | [Product framing](product-framing.md) |
+| Evidence challenges approved UX while product intent holds | [UX definition](ux-definition.md) |
+| Visual principles need a decision | [Visual direction](visual-direction.md) |
+| Visual treatment needs a decision and a candidate is ready | [Review experience](review-experience.md) |
+| Visual treatment needs a candidate under approved assembly scope | [Construct experience](construct-experience.md) |
+| Exact approved selection or design covers mechanical discrepancy or annotation | [Prepare design](prepare-design.md) |
+| Governing design or runtime intent or correction unclear | [Reconcile design and code](reconcile-design-code.md) |
+| Stable system asset defect in approved repair scope | [Stabilize system](stabilize-system.md) |
+| Defect in provisional foundations | [Foundations](foundations.md) |
+| Defect in provisional components with foundations still valid | [Components](components.md) |
+| Required product evidence remains and its inputs are ready | [Validate experience](validate-experience.md) |
+| Required mapping remains and exact pair is eligible | [Connect components](connect-components.md) |
+| Required check, method, approval or launch authority unavailable | [Blocked](../README.md#blocked) |
+| Delivery unauthorized and no approved handoff to the release owner | [Blocked](../README.md#blocked) |

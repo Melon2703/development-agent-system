@@ -6,6 +6,8 @@ For an existing portable package, validate and replay it using [Audit evidence](
 
 ## 1. Resolve the execution
 
+Start at the canonical product and task record. Match the worktree, candidate, client, session or turn IDs, and start and end or reporting cutoff to the recorded launch and outcome. Use the record's links for decision, review and recovery locators. Corroborate each match with the native workspace and task events where available. Record discrepancies and unknown coverage before attributing metrics.
+
 - **Latest product execution.** Resolve the product from the authorized local checkout and records. Start discovery with a recent bounded window, such as the last 30 days. Identify the most recent relevant task from its work record and user/turn anchors. A recent audit, recovery, tooling test, approval review or support turn can occur after delivery. Expand the window only when it helps resolve the requested task.
 - **Exact session.** Resolve the rollout by ID in native live and archived locations. Resolve the product by its recorded workspace and product records. If the workspace has moved, inspect only `session_meta` fields for the ID, recorded cwd and Git identity and corroborate with the product checkout and records. The original filename is a locator and the metadata must agree. Supply the exact known log path if the file was renamed.
 - **Product and dates.** Resolve the canonical checkout first. Translate the requested dates and timezone to an inclusive UTC start and exclusive end. List candidates and identify the task windows that overlap. Include earlier baseline snapshots and cross-boundary turn evidence where necessary. Label tasks whose cost is only partly in the requested period.
@@ -27,6 +29,16 @@ npm run audit:sessions -- --repo /path/to/product --session SESSION_ID --detail 
 Positional inputs replace native discovery and accept explicit local files or scoped directories. For legacy aggregate mode, supply both boundaries and explicit inputs. Prefer an existing native report when it answers the same scoped question. For other clients use available authorized sources and record their definitions, coverage and gaps. Collection stays off.
 
 ## 2. Establish boundaries and measure
+
+For a native pilot task, run `pilot audit` with `{"task":"<task-id>"}` on
+stdin from its configured product root. The report provides checkpoint
+receipt IDs, the bound turns, context delivery measurements, child observations,
+and the subtotal from corroborated local rollout sources for those turns.
+Use the recorded IDs and UTC window to reconcile archived or relocated
+sources with the existing analyzer. Keep coverage partial where the task
+boundary or child lineage remains uncertain. A private, reviewed extract can
+be supplied as a `derived/` attachment to the existing evidence exporter
+when an export is authorized. [Native pilot setup](../pilot/README.md#stage-06-session-continuity-and-audit).
 
 ### Reconcile related sessions before claiming full-task usage
 

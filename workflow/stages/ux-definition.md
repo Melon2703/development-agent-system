@@ -15,10 +15,10 @@ Load the relevant flows and constraints. Apply [context and task briefs](../poli
 
 ## Procedure
 
-1. Read the existing flow and evidence. Use [product decision methods](../integrations/methods.md#product-decisions) when unresolved decisions or domain language warrant it. Define entry and exit conditions, primary and alternate paths, information and actions at each step, navigation, state transitions, validation, and permissions.
+1. Before resolving or reopening material behavior choices, read and execute [grilling](../../.agents/skills/grilling/SKILL.md) under the [shared decision triggers](../integrations/methods.md#product-decisions). During decision work, read and apply [domain-modeling](../../.agents/skills/domain-modeling/SKILL.md) for [material changes to the domain model](../integrations/methods.md#product-decisions). Use current flows and evidence to specify entry, exit, paths, actions, state transitions, validation and permissions.
 2. Specify relevant loading, empty, disabled, error, cancellation, recovery and success states. Record responsive, keyboard, and accessibility requirements.
-3. Evaluate serious competing behaviors in text until a low-cost experiment would yield better evidence. Capture the trade-offs and the comparison or prototype needed in scope.
-4. Select a clear winner with the human. If needed, carry forward only the strongest hypotheses and isolate the invariant behavior.
+3. Reason through materially different journeys with the owner and recommend a direction within the required interview when it applies. Carry the strongest hypotheses and agreed criteria into scope when selection needs observable layout or interaction evidence.
+4. Record the owner’s decision on settled behavior. Keep any unresolved comparison separate from the invariant behavior that dependent work can use.
 5. Maintain the canonical flow as decisions are accepted. When revising a decision, record the affected facets and preserve earlier evidence.
 
 ## Outputs
@@ -38,8 +38,10 @@ Pause construction when a missing decision affects the assigned work. Unrelated 
 
 | Outcome | Destination |
 | --- | --- |
-| Greenfield UX basis approved, with or without hypotheses | [Visual direction](visual-direction.md) and [Engineering contracts](engineering-contracts.md) for their ready portions |
-| Existing-product UX basis approved | [Feature intake](feature-intake.md) to use the revised behavior |
-| Product problem or value changed | [Product framing](product-framing.md) |
-| Feasibility needs a bounded investigation | [Engineering contracts](engineering-contracts.md) for an assessment of the constraint, then [UX definition](ux-definition.md) |
-| No acceptable direction or required decision unavailable | [Blocked](../README.md#blocked), or [Complete](../README.md#complete) if declined |
+| Greenfield UX basis approved and visual principles needed | [Visual direction](visual-direction.md) |
+| Greenfield UX basis approved and initial technical plan needed | [Engineering contracts](engineering-contracts.md) hold contracts tied to unselected hypotheses |
+| Existing-product UX basis approved | [Feature intake](feature-intake.md) |
+| Evidence challenges product value or target | [Product framing](product-framing.md) |
+| Specific feasibility question prevents a UX choice | [Engineering contracts](engineering-contracts.md) assessment mode with the relevant draft or hypothesis |
+| No acceptable direction or required decision unavailable | [Blocked](../README.md#blocked) |
+| Owner declines further work | [Complete](../README.md#complete) declined |

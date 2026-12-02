@@ -1,0 +1,157 @@
+{
+  "stage": "implement-behavior",
+  "version": 2,
+  "sourceSha256": "a2c2b823535439840bef6e5db6f558d314b9bff5b19a4d52f7f881c5a458657f",
+  "profiles": {
+    "unit": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "engineering-contract",
+          "readiness": "ready"
+        }
+      ],
+      [
+        {
+          "kind": "behavior-basis",
+          "readiness": "approved"
+        },
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        },
+        {
+          "kind": "ux-spec",
+          "readiness": "approved"
+        }
+      ]
+    ]
+  },
+  "methods": [
+    {
+      "id": "diagnosing-bugs",
+      "path": "../../../.agents/skills/diagnosing-bugs/SKILL.md",
+      "trigger": "unresolvedFailure"
+    },
+    {
+      "id": "browser-testing-with-devtools",
+      "path": "../../../.agents/skills/browser-testing-with-devtools/SKILL.md",
+      "trigger": "devtools"
+    },
+    {
+      "id": "tdd",
+      "path": "../../../.agents/skills/tdd/SKILL.md",
+      "trigger": "tdd"
+    },
+    {
+      "id": "codebase-design",
+      "path": "../../../.agents/skills/codebase-design/SKILL.md",
+      "trigger": "openTddSeam"
+    }
+  ],
+  "outputs": [
+    "behavior-build"
+  ],
+  "facts": [
+    "unresolvedFailure",
+    "devtools",
+    "tdd",
+    "openTddSeam"
+  ],
+  "conditionalInputs": {},
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence",
+    "node_when_applicable"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "join_required",
+      "on": "ready",
+      "destination": "integrate-experience",
+      "line": 40,
+      "source": "| Ready unit must join UI or a multi-unit candidate | [Integrate experience](integrate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "behavior-build"
+      ]
+    },
+    {
+      "code": "validation_pending",
+      "on": "ready",
+      "destination": "validate-experience",
+      "line": 41,
+      "source": "| Standalone code-only build ready for pending required product evidence | [Validate experience](validate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "behavior-build"
+      ]
+    },
+    {
+      "code": "release_ready",
+      "on": "ready",
+      "destination": "verify-release",
+      "line": 42,
+      "source": "| Standalone code-only build ready and no product evidence must precede verification | [Verify release](verify-release.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "behavior-build"
+      ]
+    },
+    {
+      "code": "local_defect",
+      "on": "result",
+      "destination": "implement-behavior",
+      "line": 43,
+      "source": "| Local implementation or test defect within contract | [Implement behavior](implement-behavior.md) |",
+      "handoff": "same_stage_feedback",
+      "outputs": []
+    },
+    {
+      "code": "boundary_decision",
+      "on": "result",
+      "destination": "engineering-contracts",
+      "line": 44,
+      "source": "| Contract, architecture or public seam needs a design decision | [Engineering contracts](engineering-contracts.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "behavior_decision",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 45,
+      "source": "| Business rule or interaction needs a decision within accepted product intent | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "value_challenged",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 46,
+      "source": "| Unit evidence challenges product value or target | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 47,
+      "source": "| Required dependency, access or owner decision unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

@@ -34,6 +34,12 @@ npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-sy
 
 `#main` requests the current official snapshot. A release tag or commit requests a specific snapshot. A full update is the path to a newly released skill profile. Everyday updates use reviewed pins and never resolve upstream default-branch tips. Add `--workflow` to `init` or `adopt` to skip managed skills. Commit the installed workflow, instructions, receipts, and managed skills with the product. The CLI adds a rule for `/.workflow-transaction/` to the product’s `.gitignore`. Git applies the rule to untracked files.
 
+The 3.0.0 CLI accepts in-place workflow updates from 2.2.2 and 2.3.0 after verifying the installed workflow and managed routing block against their receipt. Existing workflow-only products stay in that mode. Products with managed skills can use `update --workflow` when their installed skills satisfy the incoming reviewed profile. See [existing work records](workflow/setup/product.md#existing-work-records) for earlier route labels.
+
+### Execution harness
+
+The package includes the `development-agent-system pilot` CLI and reviewed contracts for all 22 stages. Workflow installation preserves the current product records. See [execution harness setup](workflow/setup/clients.md#execution-harness) for the separate, owner-directed setup and the scope of offline verification. Install a reviewed private runtime through the [locked package installer](workflow/setup/clients.md#install-a-reviewed-private-runtime) before generating or trusting its Codex hooks.
+
 ### Short and reproducible Git commands
 
 npm supports the shorter GitHub spec `Melon2703/development-agent-system`. Verify it with a fresh npm cache and the intended private Git credentials before using it in a product. Keep the explicit HTTPS command above as the fallback. `--prefer-online` requests a freshness check for a moving branch.

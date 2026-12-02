@@ -1,0 +1,253 @@
+{
+  "stage": "stabilize-system",
+  "version": 2,
+  "sourceSha256": "7ec7f74369b2fea1c9411a40549948651660a3c521568d1dad1bd4b6d4ffe157",
+  "profiles": {
+    "initial": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "approved-design",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "validation-record",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "foundation-set",
+          "readiness": "ready"
+        }
+      ],
+      [
+        {
+          "kind": "component-set",
+          "readiness": "ready"
+        }
+      ]
+    ],
+    "promotion": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "approved-design",
+          "readiness": "approved"
+        },
+        {
+          "kind": "runtime-approval",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "foundation-set",
+          "readiness": "ready"
+        },
+        {
+          "kind": "component-set",
+          "readiness": "ready"
+        }
+      ]
+    ],
+    "repair": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "stable-assets",
+          "readiness": "ready"
+        }
+      ],
+      [
+        {
+          "kind": "repair-decision",
+          "readiness": "approved"
+        },
+        {
+          "kind": "accepted-finding",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "methods": [
+    {
+      "id": "code-review",
+      "path": "../../../.agents/skills/code-review/SKILL.md",
+      "trigger": "twoAxisReview"
+    }
+  ],
+  "outputs": [
+    "system-release",
+    "foundation-set",
+    "component-set"
+  ],
+  "facts": [
+    "twoAxisReview",
+    "figma",
+    "independentReview",
+    "publication"
+  ],
+  "conditionalInputs": {
+    "publication": [
+      [
+        {
+          "kind": "publication-evidence",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "production_ready",
+      "on": "accept",
+      "destination": "integrate-experience",
+      "line": 42,
+      "source": "| Stable coverage approved and production unit inputs ready | [Integrate experience](integrate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "system-release"
+      ]
+    },
+    {
+      "code": "intent_unclear",
+      "on": "result",
+      "destination": "reconcile-design-code",
+      "line": 43,
+      "source": "| Authoritative design or runtime intent unclear | [Reconcile design and code](reconcile-design-code.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "mechanical_design_correction",
+      "on": "result",
+      "destination": "prepare-design",
+      "line": 44,
+      "source": "| Intent settled and exact selection or approved design covers a mechanical correction | [Prepare design](prepare-design.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "runtime_correction",
+      "on": "result",
+      "destination": "integrate-experience",
+      "line": 45,
+      "source": "| Intent settled and approved production inputs cover a runtime correction | [Integrate experience](integrate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "mapping_eligible",
+      "on": "accept",
+      "destination": "connect-components",
+      "line": 46,
+      "source": "| Mapping in scope with verified stable published design and real code pair | [Connect components](connect-components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "system-release"
+      ]
+    },
+    {
+      "code": "revise_foundations",
+      "on": "result",
+      "destination": "foundations",
+      "line": 47,
+      "source": "| Provisional foundation model needs revision, including changes to tested conditions | [Foundations](foundations.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "revise_components",
+      "on": "result",
+      "destination": "components",
+      "line": 48,
+      "source": "| Provisional component model needs revision and foundations still fit | [Components](components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "repair_decision_needed",
+      "on": "result",
+      "destination": "stabilize-system",
+      "line": 49,
+      "source": "| Stable repair needs an owner decision within revised repair scope | [Stabilize system](stabilize-system.md) |",
+      "handoff": "same_stage_feedback",
+      "outputs": []
+    },
+    {
+      "code": "principles_challenged",
+      "on": "result",
+      "destination": "visual-direction",
+      "line": 50,
+      "source": "| Product-wide visual principle needs revision | [Visual direction](visual-direction.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "value_challenged",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 51,
+      "source": "| Changes challenge product problem or value | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "behavior_challenged",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 52,
+      "source": "| Changes challenge approved UX | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "system_only_complete",
+      "on": "accept",
+      "destination": "complete",
+      "line": 53,
+      "source": "| Scoped system-only work approved and checked | [Complete](../README.md#complete) |",
+      "handoff": "close_assignment",
+      "outputs": [
+        "system-release"
+      ]
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 54,
+      "source": "| Required approval, evidence or publication access unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

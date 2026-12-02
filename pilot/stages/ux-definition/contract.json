@@ -1,0 +1,88 @@
+{
+  "stage": "ux-definition",
+  "version": 1,
+  "input": {
+    "kind": "product-brief",
+    "readiness": "approved"
+  },
+  "methods": [
+    {
+      "id": "grilling",
+      "path": "../../../.agents/skills/grilling/SKILL.md",
+      "trigger": "material_decision"
+    },
+    {
+      "id": "domain-modeling",
+      "path": "../../../.agents/skills/domain-modeling/SKILL.md",
+      "trigger": "material_domain_change"
+    }
+  ],
+  "outputs": [
+    "ux-spec",
+    "selected-ux"
+  ],
+  "check": "exact_artifacts_and_method_evidence",
+  "gates": [
+    "exact_artifact_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 2,
+  "routes": [
+    {
+      "code": "visual_principles",
+      "on": "accept",
+      "destination": "visual-direction",
+      "line": 41,
+      "source": "| Greenfield UX basis approved and visual principles needed | [Visual direction](visual-direction.md) |",
+      "handoff": "approved_ux_basis"
+    },
+    {
+      "code": "technical_plan",
+      "on": "accept",
+      "destination": "engineering-contracts",
+      "line": 42,
+      "source": "| Greenfield UX basis approved and initial technical plan needed | [Engineering contracts](engineering-contracts.md) hold contracts tied to unselected hypotheses |",
+      "handoff": "invariant_ux_only"
+    },
+    {
+      "code": "existing_product",
+      "on": "accept",
+      "destination": "feature-intake",
+      "line": 43,
+      "source": "| Existing-product UX basis approved | [Feature intake](feature-intake.md) |",
+      "handoff": "separate_assignment"
+    },
+    {
+      "code": "value_challenged",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 44,
+      "source": "| Evidence challenges product value or target | [Product framing](product-framing.md) |",
+      "handoff": "reassess_product_value"
+    },
+    {
+      "code": "feasibility_question",
+      "on": "result",
+      "destination": "engineering-contracts",
+      "line": 45,
+      "source": "| Specific feasibility question prevents a UX choice | [Engineering contracts](engineering-contracts.md) assessment mode with the relevant draft or hypothesis |",
+      "handoff": "draft_feasibility_assessment"
+    },
+    {
+      "code": "decision_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 46,
+      "source": "| No acceptable direction or required decision unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker"
+    },
+    {
+      "code": "declined",
+      "on": "decline",
+      "destination": "complete",
+      "line": 47,
+      "source": "| Owner declines further work | [Complete](../README.md#complete) declined |",
+      "handoff": "decline"
+    }
+  ]
+}

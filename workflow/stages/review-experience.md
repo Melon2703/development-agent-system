@@ -18,7 +18,7 @@ Choose the review mode and compare against the approved decisions. Apply [contex
 
 1. Evaluate fit with the user problem, primary path, recoverability, accessibility, and responsive requirements. Test the interaction in the runtime when its behavior is the question.
 2. For a design candidate or a runtime-only visual reference, assess clarity, visual hierarchy, character, density, content rhythm, and reuse. Review the effect of provisional foundations and components in context. Identify patterns worth revisiting after validation.
-3. Classify findings by product, UX, visual direction, open visual treatment, or mechanical/system issue. Record approval, targeted corrections, or the decision that needs reconsideration.
+3. Before reopening a consequential decision owned here, read and execute [grilling](../../.agents/skills/grilling/SKILL.md) under the [shared decision triggers](../integrations/methods.md#product-decisions). Discuss material findings and viable corrections against the reviewed states during the applicable owner decision procedure. Record the owner's disposition on the exact candidate. Route unresolved intent to its decision stage and mechanical corrections within accepted intent.
 4. For a runtime-only deliverable, verify that the exact durable runtime revision can be reproduced and represents all scope-required journeys, visual and interaction states, and responsive behavior. Check that no separate design deliverable, handoff or shared-system consumer is required. For existing products, confirm fit with approved patterns and the absence of a required design update.
 
 ## Outputs
@@ -39,12 +39,19 @@ Stop dependent design preparation or integration pending the relevant decision. 
 
 | Outcome | Destination |
 | --- | --- |
-| Runtime approved, design deliverable required, planned foundation or component use needs an initial check or coverage | [Foundations](foundations.md) or [Components](components.md) according to the missing input |
-| Runtime approved, design deliverable required, checked coverage and required decisions in place | [Construct experience](construct-experience.md) for design assembly |
-| Runtime-only reference approved | [Validate experience](validate-experience.md) for the greenfield golden slice or other scoped validation. [Integrate experience](integrate-experience.md) may begin independently where approved inputs and dependencies allow |
-| Assembled design direction approved | [Prepare design](prepare-design.md) to record the checked handoff revision, then [Validate experience](validate-experience.md) when required |
-| UX correct and open visual treatment needs exploration | [Visual exploration](visual-exploration.md) |
-| Local prototype or assembly issue | [Construct experience](construct-experience.md) |
-| Shared design issue | [Foundations](foundations.md) or [Components](components.md) for provisional work, [Stabilize system](stabilize-system.md) for a repair to a stable asset |
-| Material product, UX, or visual principle issue | [Product framing](product-framing.md), [UX definition](ux-definition.md), or [Visual direction](visual-direction.md), according to the decision |
-| Runtime-only deliverable proves insufficient or required evidence cannot be produced at current scope | [Work scope](work-scope.md) to revise the deliverable, or [Blocked](../README.md#blocked) |
+| Behavior approved and a design deliverable still needs foundation coverage | [Foundations](foundations.md) |
+| Behavior approved and pending design still needs component coverage with foundations ready | [Components](components.md) |
+| Behavior approved and both design coverage sets ready, with assembly pending | [Construct experience](construct-experience.md) |
+| Canonical runtime reference approved and required evidence can be collected from ready inputs | [Validate experience](validate-experience.md) |
+| Canonical runtime reference approved and the production unit has its required start inputs | [Integrate experience](integrate-experience.md) |
+| Assembled design selection approved | [Prepare design](prepare-design.md) |
+| Owner approves an exploration brief for a material visual question while UX holds | [Visual exploration](visual-exploration.md) |
+| Local prototype or assembly defect within approved intent | [Construct experience](construct-experience.md) |
+| Provisional foundation defect | [Foundations](foundations.md) |
+| Provisional component defect with current foundations | [Components](components.md) |
+| Established system asset defect in approved repair scope | [Stabilize system](stabilize-system.md) |
+| Evidence challenges product intent | [Product framing](product-framing.md) |
+| Evidence challenges approved behavior | [UX definition](ux-definition.md) |
+| Evidence challenges visual principles | [Visual direction](visual-direction.md) |
+| Runtime-only deliverable inadequate and scope must change | [Work scope](work-scope.md) |
+| Required evidence, asset or decision cannot be obtained | [Blocked](../README.md#blocked) |

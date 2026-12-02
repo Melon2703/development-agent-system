@@ -1,0 +1,192 @@
+{
+  "stage": "visual-exploration",
+  "version": 2,
+  "sourceSha256": "8cb59a626d2cfa71aa454e4725dd2b1e874e5f3b807d3e5985a5271eb5a5e8c1",
+  "profiles": {
+    "early": [
+      [
+        {
+          "kind": "visual-question",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "representative-surface",
+          "readiness": "ready"
+        }
+      ]
+    ],
+    "calibration": [
+      [
+        {
+          "kind": "visual-question",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "calibration-surface",
+          "readiness": "ready"
+        }
+      ]
+    ],
+    "experience": [
+      [
+        {
+          "kind": "visual-question",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "experience-candidate",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "methods": [],
+  "outputs": [
+    "visual-study",
+    "design-selection"
+  ],
+  "facts": [
+    "figma"
+  ],
+  "conditionalInputs": {},
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "early_disposition",
+      "on": "accept",
+      "destination": "visual-direction",
+      "line": 41,
+      "source": "| Early direction study ready or inconclusive, with owner disposition | [Visual direction](visual-direction.md) use the exact study to settle or reframe the question |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "visual-study"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "revise_foundations",
+      "on": "accept",
+      "destination": "foundations",
+      "line": 42,
+      "source": "| Calibration shows foundation changes are required | [Foundations](foundations.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "visual-study"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "component_treatment",
+      "on": "accept",
+      "destination": "components",
+      "line": 43,
+      "source": "| Calibration supports component treatment and current foundations cover it | [Components](components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "visual-study"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "retain_foundations",
+      "on": "accept",
+      "destination": "foundations",
+      "line": 44,
+      "source": "| Foundation-origin calibration leaves current basis in place or yields no useful option | [Foundations](foundations.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "visual-study"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "retain_components",
+      "on": "accept",
+      "destination": "components",
+      "line": 45,
+      "source": "| Component-origin calibration yields no useful option or retains current treatment with foundation coverage intact | [Components](components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "visual-study"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "design_selected",
+      "on": "accept",
+      "destination": "prepare-design",
+      "line": 46,
+      "source": "| Experience option selected or current design retained with exact approved selection | [Prepare design](prepare-design.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "design-selection"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "inconclusive_candidate_remains",
+      "on": "accept",
+      "destination": "review-experience",
+      "line": 47,
+      "source": "| Experience exploration inconclusive and a current candidate remains | [Review experience](review-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "visual-study"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "principles_challenged",
+      "on": "result",
+      "destination": "visual-direction",
+      "line": 48,
+      "source": "| Evidence challenges a visual principle | [Visual direction](visual-direction.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "behavior_challenged",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 49,
+      "source": "| Evidence challenges behavior | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "value_challenged",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 50,
+      "source": "| Evidence challenges product assumptions | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 51,
+      "source": "| Approved exploration requires unavailable access, capability or evidence | [Blocked](../README.md#blocked) record the originating gate for any revised brief |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

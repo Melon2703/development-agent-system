@@ -15,9 +15,9 @@ Identify the human decision owner and the affected user or product area. Apply [
 
 ## Procedure
 
-1. Read available evidence. For consequential open questions, use [product decision methods](../integrations/methods.md#product-decisions). Identify the user segment, problem and circumstances, desired user outcome, business objective, and known constraints.
-2. Separate observations from assumptions. Identify the assumptions most likely to reverse the decision and what would count as success or disconfirming evidence. Run a small authorized discovery experiment here when it can resolve the uncertainty. Carry any experiment that needs a later scope or approval forward as an explicit question.
-3. Propose a direction with its trade-offs. Draft the compact product brief in the canonical docs and record approval after the human decides.
+1. For greenfield discovery, including a supplied brief, read and execute [grilling](../../.agents/skills/grilling/SKILL.md) with the actual owner. Apply it also under the [shared decision triggers](../integrations/methods.md#product-decisions).
+2. Research the segment, problem, desired outcome, business objective and constraints. Separate findings from assumptions and identify success and disconfirming evidence. Use a small authorized experiment when it can resolve uncertainty. Carry experiments needing later scope or authority forward as questions.
+3. During decision work, read and apply [domain-modeling](../../.agents/skills/domain-modeling/SKILL.md) for [material domain changes](../integrations/methods.md#product-decisions). Outside the interview route, use the [focused owner decision procedure](../policies/artifact-state.md#decision-authority) for unresolved choices. Record confirmed decisions and their rationale, then write the canonical brief for artifact acceptance.
 
 ## Outputs
 
@@ -35,7 +35,9 @@ Stop before UX construction until the problem is approved. Evidence collection c
 
 | Outcome | Destination |
 | --- | --- |
-| Problem approved for UX work | [UX definition](ux-definition.md) |
-| Existing product and a bounded, already understood change | [Feature intake](feature-intake.md) with the approved brief |
-| Critical evidence unavailable | [Blocked](../README.md#blocked) on evidence, then [Product framing](product-framing.md) |
-| Scope or value needs rethinking | [Product framing](product-framing.md) for revision, or [Complete](../README.md#complete) if the human declines the work |
+| Owner accepts the current product brief for UX work | [UX definition](ux-definition.md) with the approved brief |
+| Owner accepts the brief for a bounded existing-product change | [Feature intake](feature-intake.md) |
+| Critical evidence unavailable | [Blocked](../README.md#blocked) record the evidence needed |
+| Previously missing evidence becomes available | [Product framing](product-framing.md) after rechecking task authority |
+| Owner requests revision of scope or value | [Product framing](product-framing.md) |
+| Owner declines further work | [Complete](../README.md#complete) declined |

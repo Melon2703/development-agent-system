@@ -18,7 +18,7 @@ Select one mode for the current task. In runtime-first mode, verify that any ess
 ## Procedure
 
 1. **Functional prototype** Build the smallest executable path that demonstrates the approved interaction and material states. Use existing comparison code if it still answers the question. Exercise the interaction in the browser or target runtime. Record fixtures, simplifications, and what the prototype establishes. When runtime is the sole experience deliverable, make the required visual and interaction states reviewable and provide a reproducible runtime revision, data or fixture requirements, and launch and review steps. Otherwise add visual detail only where it affects the question.
-2. **Design assembly** Assemble the required states in the project’s design source with reusable system assets. Use the applicable [canvas integration](../integrations/figma.md#canvas-and-libraries) where supported. Use runtime evidence for states and behavior that need it. Capture or reconstruct relevant approved runtime surfaces in the design source when useful, and normalize enough for coherent review.
+2. **Design assembly** Assemble the required states in the project’s design source with reusable system assets. For Figma authorship and any applicable runtime-to-design capture, invoke the client-managed `figma-use` and, for visible changes, `figma-generate-design` under the [Figma operation rules](../integrations/methods.md#figma-methods). Use runtime evidence for states and behavior that need it. Capture or reconstruct relevant approved runtime surfaces in the design source when useful, and normalize enough for coherent review.
 3. Record missing coverage and discrepancies. Provide exact references and a short review path showing key states, responsive implications, and open issues.
 
 ## Outputs
@@ -38,8 +38,11 @@ Stop if construction requires a product, interaction, or shared-system decision.
 
 | Outcome | Destination |
 | --- | --- |
-| Prototype or design ready to review, including open visual questions | [Review experience](review-experience.md) |
-| Prototype defect, incomplete state, or mechanical assembly correction | [Construct experience](construct-experience.md), then repeat affected checks |
-| Runtime disproves interaction or product assumptions | [UX definition](ux-definition.md) for behavior, [Product framing](product-framing.md) for value |
-| Foundation or component coverage fails during design assembly | [Foundations](foundations.md) or [Components](components.md), then reassemble |
-| Needed tool, fixture, or contract unavailable | [Engineering contracts](engineering-contracts.md) for a boundary decision, or [Blocked](../README.md#blocked) for missing access or capability |
+| Exact prototype or assembled design ready for review | [Review experience](review-experience.md) |
+| Prototype defect or incomplete assembly stays within accepted intent | [Construct experience](construct-experience.md) |
+| Runtime evidence challenges interaction assumptions | [UX definition](ux-definition.md) |
+| Runtime evidence challenges the product problem or value | [Product framing](product-framing.md) |
+| Foundation coverage fails during assembly | [Foundations](foundations.md) |
+| Component coverage fails while foundations still fit | [Components](components.md) |
+| Essential fixture or contract needs a boundary decision | [Engineering contracts](engineering-contracts.md) |
+| Required access, supported tool or evidence unavailable | [Blocked](../README.md#blocked) |

@@ -1,0 +1,197 @@
+{
+  "stage": "construct-experience",
+  "version": 2,
+  "sourceSha256": "343bbe9f8d52642ff93d3ddd08c832200e7b2ebdfe7969f54f822f769f84e102",
+  "profiles": {
+    "runtime": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "design": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "visual-brief",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "foundation-set",
+          "readiness": "ready"
+        }
+      ],
+      [
+        {
+          "kind": "component-set",
+          "readiness": "ready"
+        }
+      ]
+    ],
+    "runtime_then_design": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "visual-brief",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "foundation-set",
+          "readiness": "ready"
+        }
+      ],
+      [
+        {
+          "kind": "component-set",
+          "readiness": "ready"
+        }
+      ],
+      [
+        {
+          "kind": "runtime-approval",
+          "readiness": "approved"
+        }
+      ]
+    ]
+  },
+  "methods": [],
+  "outputs": [
+    "runtime-evidence",
+    "experience-candidate"
+  ],
+  "facts": [
+    "figma",
+    "essentialBoundary"
+  ],
+  "conditionalInputs": {
+    "essentialBoundary": [
+      [
+        {
+          "kind": "interface-boundary",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "exact_candidate",
+      "on": "ready",
+      "destination": "review-experience",
+      "line": 41,
+      "source": "| Exact prototype or assembled design ready for review | [Review experience](review-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "runtime-evidence",
+        "experience-candidate"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "local_defect",
+      "on": "result",
+      "destination": "construct-experience",
+      "line": 42,
+      "source": "| Prototype defect or incomplete assembly stays within accepted intent | [Construct experience](construct-experience.md) |",
+      "handoff": "same_stage_feedback",
+      "outputs": []
+    },
+    {
+      "code": "behavior_challenged",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 43,
+      "source": "| Runtime evidence challenges interaction assumptions | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "value_challenged",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 44,
+      "source": "| Runtime evidence challenges the product problem or value | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "foundations_fail",
+      "on": "result",
+      "destination": "foundations",
+      "line": 45,
+      "source": "| Foundation coverage fails during assembly | [Foundations](foundations.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "components_fail",
+      "on": "result",
+      "destination": "components",
+      "line": 46,
+      "source": "| Component coverage fails while foundations still fit | [Components](components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "boundary_decision",
+      "on": "result",
+      "destination": "engineering-contracts",
+      "line": 47,
+      "source": "| Essential fixture or contract needs a boundary decision | [Engineering contracts](engineering-contracts.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 48,
+      "source": "| Required access, supported tool or evidence unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

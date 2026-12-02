@@ -16,7 +16,7 @@ Identify both revisions and the owners who can decide which changes to retain. A
 ## Procedure
 
 1. Compare written intent, exact design references, and the running implementation. Identify missing states, token or component differences, and mapping drift. Separate an implementation defect from evidence that the intended behavior or design needs revision.
-2. If design guides the correction, hand off approved nodes, states, and connected components to the code owner. If runtime informs design, capture or recreate the relevant state as evidence. Normalize durable results through the design owner in the project’s canonical design source using its tools or the applicable [canvas integration](../integrations/figma.md#canvas-and-libraries).
+2. If design guides the correction, hand off approved nodes, states, and connected components to the code owner. If runtime informs design, capture or recreate the relevant state as evidence. Route durable corrections through the responsible producer. For scoped Figma capture or edits, use `figma-use` before any `use_figma` call and `figma-generate-design` for visible changes under the [Figma operation rules](../integrations/methods.md#figma-methods).
 3. Update current canonical intent after approval. Record source updates, affected revisions, and which downstream checks and mappings to repeat. If the change exceeds approved scope, record the proposed direction and route it for approval.
 4. After corrections, confirm agreement at the affected revisions or hand off the exact remaining discrepancy to its owner.
 
@@ -36,11 +36,18 @@ Pause affected changes when evidence supports materially different outcomes. Des
 
 | Outcome | Destination |
 | --- | --- |
-| Product value, UX, or visual direction needs reconsideration | [Product framing](product-framing.md), [UX definition](ux-definition.md), or [Visual direction](visual-direction.md) |
-| Runtime points to a new visual treatment or missing design candidate | [Review experience](review-experience.md) with the candidate, or [Construct experience](construct-experience.md) when one must first be assembled |
-| Existing visual decision needs a mechanical design correction | [Prepare design](prepare-design.md) with the approved selection. Reuse an exact approved design as the selection basis when it covers the correction, or use [Review experience](review-experience.md) for a new material decision |
-| Known shared asset or implementation defect | [Stabilize system](stabilize-system.md) for established system assets, [Foundations](foundations.md) or [Components](components.md) while provisional, [Implement behavior](implement-behavior.md) for its unit, or [Integrate experience](integrate-experience.md) for production UI |
-| Mapping metadata needs correction | [Connect components](connect-components.md) after the pair is verified |
-| Aligned and a release gate is pending | [Verify release](verify-release.md) at the affected revision |
-| Aligned and scoped maintenance is finished | [Complete](../README.md#complete) |
-| Decision, evidence, or source access unavailable | [Blocked](../README.md#blocked) |
+| Evidence challenges the product problem or value | [Product framing](product-framing.md) |
+| Evidence challenges approved behavior | [UX definition](ux-definition.md) |
+| Evidence challenges visual principles | [Visual direction](visual-direction.md) |
+| Visual treatment needs a decision and a current candidate is ready | [Review experience](review-experience.md) |
+| Visual treatment needs a candidate under approved UX and assembly scope | [Construct experience](construct-experience.md) |
+| Exact selection or approved design covers a mechanical correction | [Prepare design](prepare-design.md) |
+| Known defect in an established system asset | [Stabilize system](stabilize-system.md) |
+| Known defect in provisional foundations | [Foundations](foundations.md) |
+| Known defect in provisional components with current foundations | [Components](components.md) |
+| Known implementation defect in a separate contract-bound unit | [Implement behavior](implement-behavior.md) |
+| Known production UI or assembly defect in approved scope | [Integrate experience](integrate-experience.md) |
+| Mapping alone needs correction and exact pair is verified | [Connect components](connect-components.md) |
+| Aligned candidate ready and release gate pending | [Verify release](verify-release.md) |
+| Aligned and scoped maintenance checks finished | [Complete](../README.md#complete) |
+| Required decision, evidence or source access unavailable | [Blocked](../README.md#blocked) |

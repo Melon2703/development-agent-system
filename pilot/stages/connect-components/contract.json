@@ -1,0 +1,139 @@
+{
+  "stage": "connect-components",
+  "version": 2,
+  "sourceSha256": "219480e8a4b31974c3a32a77305fac1ee673c4d2b754d1241015441a5251d066",
+  "profiles": {
+    "mapping": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "published-design-component",
+          "readiness": "ready"
+        }
+      ],
+      [
+        {
+          "kind": "code-counterpart",
+          "readiness": "ready"
+        }
+      ],
+      [
+        {
+          "kind": "counterpart-verification",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "methods": [],
+  "outputs": [
+    "mapping-record"
+  ],
+  "facts": [
+    "codeConnect"
+  ],
+  "conditionalInputs": {},
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "release_mapping_ready",
+      "on": "ready",
+      "destination": "verify-release",
+      "line": 40,
+      "source": "| Verified mapping available at the required published design and code revisions, with a release gate waiting | [Verify release](verify-release.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "mapping-record"
+      ]
+    },
+    {
+      "code": "mapping_only_complete",
+      "on": "ready",
+      "destination": "complete",
+      "line": 41,
+      "source": "| Verified mapping and any required publication finish the mapping-only assignment | [Complete](../README.md#complete) |",
+      "handoff": "close_assignment",
+      "outputs": [
+        "mapping-record"
+      ]
+    },
+    {
+      "code": "intent_unclear",
+      "on": "result",
+      "destination": "reconcile-design-code",
+      "line": 42,
+      "source": "| Authoritative design or code semantics unclear | [Reconcile design and code](reconcile-design-code.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "stable_asset_defect",
+      "on": "result",
+      "destination": "stabilize-system",
+      "line": 43,
+      "source": "| Known defect in a stable shared design asset | [Stabilize system](stabilize-system.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "production_defect",
+      "on": "result",
+      "destination": "integrate-experience",
+      "line": 44,
+      "source": "| Known defect in the production counterpart within accepted intent | [Integrate experience](integrate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "contract_defect",
+      "on": "result",
+      "destination": "engineering-contracts",
+      "line": 45,
+      "source": "| Contract defect requires a shared interface decision | [Engineering contracts](engineering-contracts.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "optional_mapping_deferred",
+      "on": "ready",
+      "destination": "complete",
+      "line": 46,
+      "source": "| Optional mapping deferred under its documented scope | [Complete](../README.md#complete) record the follow-up owner |",
+      "handoff": "close_assignment",
+      "outputs": [
+        "mapping-record"
+      ]
+    },
+    {
+      "code": "reconsider_required_mapping",
+      "on": "accept",
+      "destination": "work-scope",
+      "line": 47,
+      "source": "| Owner requests reconsidering a release-required mapping | [Work scope](work-scope.md) |",
+      "handoff": "owner_feedback",
+      "outputs": []
+    },
+    {
+      "code": "pair_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 48,
+      "source": "| Required pair unstable, unavailable, or lacking approval | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "stage": "feature-intake",
+  "version": 2,
+  "sourceSha256": "4e7947404ceaa567775dd69ebb95b1bce422361fb5d4a2e74af39cffffa3b579",
+  "profiles": {
+    "intake": [
+      [
+        {
+          "kind": "requested-change",
+          "readiness": "ready"
+        },
+        {
+          "kind": "accepted-finding",
+          "readiness": "ready"
+        },
+        {
+          "kind": "upstream-decision",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "methods": [],
+  "outputs": [
+    "intake-note"
+  ],
+  "facts": [
+    "materialDecision"
+  ],
+  "conditionalInputs": {},
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "cause_unknown",
+      "on": "ready",
+      "destination": "maintenance",
+      "line": 39,
+      "source": "| Reported defect has unresolved cause | [Maintenance and evidence](maintenance.md) diagnosis before repair |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "intake-note"
+      ]
+    },
+    {
+      "code": "routine_intent",
+      "on": "ready",
+      "destination": "work-scope",
+      "line": 40,
+      "source": "| Routine intent and bounds covered, any defect cause known | [Work scope](work-scope.md) routine mode |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "intake-note"
+      ]
+    },
+    {
+      "code": "product_basis_missing",
+      "on": "ready",
+      "destination": "product-framing",
+      "line": 41,
+      "source": "| Product problem, outcome or required brief missing or challenged | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "intake-note"
+      ]
+    },
+    {
+      "code": "behavior_unsettled",
+      "on": "ready",
+      "destination": "ux-definition",
+      "line": 42,
+      "source": "| Approved product brief and behavior undecided or challenged | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "intake-note"
+      ]
+    },
+    {
+      "code": "visual_intent_open",
+      "on": "ready",
+      "destination": "visual-direction",
+      "line": 43,
+      "source": "| Approved product and UX basis with visual intent still open | [Visual direction](visual-direction.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "intake-note"
+      ]
+    },
+    {
+      "code": "scope_inputs_ready",
+      "on": "ready",
+      "destination": "work-scope",
+      "line": 44,
+      "source": "| All scope inputs current, including any bounded hypotheses | [Work scope](work-scope.md) reuse a fitting approval |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "intake-note"
+      ]
+    },
+    {
+      "code": "investigation_only",
+      "on": "ready",
+      "destination": "maintenance",
+      "line": 45,
+      "source": "| Evidence, mapping, or drift investigation only | [Maintenance and evidence](maintenance.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "intake-note"
+      ]
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 46,
+      "source": "| Required scope input or decision owner unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    },
+    {
+      "code": "declined",
+      "on": "decline",
+      "destination": "complete",
+      "line": 47,
+      "source": "| Owner declines further work | [Complete](../README.md#complete) declined |",
+      "handoff": "decline",
+      "outputs": []
+    }
+  ]
+}

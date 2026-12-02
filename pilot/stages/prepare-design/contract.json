@@ -1,0 +1,191 @@
+{
+  "stage": "prepare-design",
+  "version": 2,
+  "sourceSha256": "e18afe1ea2d484f17823d45325e4c88558990189d79b6cb4099941aeb68f765c",
+  "profiles": {
+    "normalize": [
+      [
+        {
+          "kind": "design-selection",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "mechanical": [
+      [
+        {
+          "kind": "approved-design",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ]
+    ]
+  },
+  "methods": [],
+  "outputs": [
+    "approved-design"
+  ],
+  "facts": [
+    "figma",
+    "equivalence",
+    "coverageRequired"
+  ],
+  "conditionalInputs": {
+    "coverageRequired": [
+      [
+        {
+          "kind": "foundation-set",
+          "readiness": "ready"
+        }
+      ],
+      [
+        {
+          "kind": "component-set",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "validation_ready",
+      "on": "ready",
+      "destination": "validate-experience",
+      "line": 38,
+      "source": "| Approved design and pending required validation has ready inputs | [Validate experience](validate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "approved-design"
+      ]
+    },
+    {
+      "code": "stabilization_ready",
+      "on": "ready",
+      "destination": "stabilize-system",
+      "line": 39,
+      "source": "| Approved design and accepted required evidence support pending shared-system work | [Stabilize system](stabilize-system.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "approved-design"
+      ]
+    },
+    {
+      "code": "integration_ready",
+      "on": "ready",
+      "destination": "integrate-experience",
+      "line": 40,
+      "source": "| Approved design and all applicable start inputs for a production unit ready | [Integrate experience](integrate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "approved-design"
+      ]
+    },
+    {
+      "code": "design_only_complete",
+      "on": "ready",
+      "destination": "complete",
+      "line": 41,
+      "source": "| Approved design fulfills the current design-only assignment | [Complete](../README.md#complete) record follow-up separately |",
+      "handoff": "close_assignment",
+      "outputs": [
+        "approved-design"
+      ]
+    },
+    {
+      "code": "normalization_pending",
+      "on": "result",
+      "destination": "prepare-design",
+      "line": 42,
+      "source": "| Only mechanical normalization remains | [Prepare design](prepare-design.md) |",
+      "handoff": "same_stage_feedback",
+      "outputs": []
+    },
+    {
+      "code": "foundations_needed",
+      "on": "result",
+      "destination": "foundations",
+      "line": 43,
+      "source": "| Selected treatment needs provisional foundation coverage | [Foundations](foundations.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "components_needed",
+      "on": "result",
+      "destination": "components",
+      "line": 44,
+      "source": "| Selected treatment needs provisional component coverage and foundations fit | [Components](components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "stable_repair_needed",
+      "on": "result",
+      "destination": "stabilize-system",
+      "line": 45,
+      "source": "| Selected treatment needs an agreed stable-system repair | [Stabilize system](stabilize-system.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "visual_decision_needed",
+      "on": "result",
+      "destination": "review-experience",
+      "line": 46,
+      "source": "| Current reviewable candidate needs a new visual treatment decision | [Review experience](review-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "behavior_decision_needed",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 47,
+      "source": "| Normalization exposes a needed behavior change | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 48,
+      "source": "| Required input, access or design approval unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

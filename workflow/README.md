@@ -1,14 +1,14 @@
 # Agent-native product development
 
-Use the smallest set of stages that can produce an approved, verified product change. Stages are reusable instructions. The product repository or its tracker holds decisions, artifacts, and execution state.
-
 ## Start here
 
-- **Greenfield** — Open a work record and start at [Product framing](stages/product-framing.md). Settle the problem, UX basis, visual direction, and golden-slice scope and establish a ready technical plan before substantial construction. Use the [decision policy](policies/artifact-state.md#decision-authority) to group decisions supported by current evidence. Record unresolved hypotheses and the evidence needed to select one. The approved scope establishes whether a reproducible runtime can serve as the canonical experience or separate design and shared-system deliverables are needed.
+Read the assigned objective, grant and input locators from the task brief and existing [work record](policies/artifact-state.md#one-work-record). Use the entry below and the [readiness rules](#determine-readiness) to choose the stage and input mode.
+
+- **Greenfield** — Start the discovery assignment at [Product framing](stages/product-framing.md). Its accepted `product-brief` proposes [UX definition](stages/ux-definition.md) as a separate authorized task. Follow the outcome tables for visual and engineering planning, scope and subsequent work.
 - **Existing product or new feature** — Start at [Feature intake](stages/feature-intake.md). Reuse applicable approvals, contracts, components, and exact design references.
 - **Maintenance, drift, or new evidence** — Start at [Maintenance and evidence](stages/maintenance.md).
 - **Installing or adopting** — See [product setup](setup/product.md).
-- **Assigned stage** — Open its file below and the policies it links. Use the work record and task brief to find exact inputs. For a producer lookup, search the artifact ID under `## Outputs` in `stages/`.
+- **Assigned stage** — Read its file in full. Follow applicable policy sections, originals and exact input references as needed. For a producer lookup, search the artifact ID under `## Outputs` in `stages/`.
 
 ## Execution depth
 
@@ -16,25 +16,22 @@ Use the smallest set of stages that can produce an approved, verified product ch
 - **Standard** — Reuse applicable artifacts and reopen only the decisions required for the feature. Run the applicable design and engineering steps.
 - **Major** — Complete the relevant reasoning, evidence and integration gates. Split execution only when each lane’s inputs are independently ready and its required decisions are settled.
 
-Choose [verification depth](policies/verification.md#review-depth) separately. Agents author and maintain specifications, records, tickets and evidence, and ask the human for consequential decisions.
+Execution depth sizes the work. [Review depth](policies/verification.md#review-depth) follows risk, method triggers follow the work facts, and [task supervision](policies/context-and-task.md#supervised-tasks) applies at every depth.
 
 ## Determine readiness
 
-1. The person coordinating the work maintains the [work record](policies/artifact-state.md). Use the entry point, an explicitly assigned stage, or the latest stage's outcome table to identify candidate work.
-2. For each candidate, check the applicable input branch and preconditions. Match artifact scope, current revision, required approval, and access. Reuse applicable existing artifacts as described in the state policy. For a missing input, schedule its producer if ready or record what blocks it.
-3. Run ready work within its assigned boundary. Roles describe responsibilities and one capable agent may fill several. Use [adaptive execution](policies/context-and-task.md#adaptive-execution) at meaningful transitions and [parallel work](policies/parallel-work.md) before splitting ownership.
-4. Record the outcome, produced revisions, evidence, and approvals. Follow the matching route and continue directly when the destination is ready and within existing authority. Pause when a gate needs a decision or unavailable evidence, when another prerequisite is blocked, or when the assigned scope ends. When switching sessions or tools, [resume from the work record](policies/artifact-state.md#resume-across-sessions-and-environments).
-5. When a decision changes, apply [invalidation](policies/artifact-state.md#invalidation-and-resume). Resume affected work at the earliest decision or producer that needs revision.
-
-Choose reasoning, matched static alternatives, or functional prototypes according to what will answer the question. Reserve open visual exploration for genuinely unresolved visual questions. Keep the first system provisional, search before creating, and verify in the actual runtime where behavior matters. Apply the [decision authority](policies/artifact-state.md#decision-authority) required by each gate. Use accessible equivalents that preserve the approved artifacts and review. See [client and tool setup](setup/clients.md) when an integration is needed.
+1. Match applicable outcome rows by affected scope. Check the proposed destination's input mode and preconditions against the work record, using [Revision binding](policies/artifact-state.md#revision-binding) and [Readiness and approval](policies/artifact-state.md#readiness-and-approval). Reuse eligible artifacts.
+2. Resolve [invalidations](policies/artifact-state.md#invalidation-and-resume) and missing inputs at their decision owner or producer before affected consumers. Order dependent steps by their actual inputs. Record independent ready tasks without imposing an order. Ask the [decision owner](policies/artifact-state.md#decision-authority) only if a consequential choice remains.
+3. Check the [authorized task](policies/context-and-task.md#supervised-tasks). At the assignment boundary, stop and hand off even when the next stage is ready. Propose separate tasks or a [parallel batch](policies/parallel-work.md) and wait for launch authorization.
+4. Run ordered steps using [adaptive execution](policies/context-and-task.md#adaptive-execution) within the task. Follow direct skill links using the [loading and evidence rules](integrations/methods.md#activate-a-required-skill). Recheck readiness at transitions and record outcomes. [Resume from the record](policies/artifact-state.md#resume-across-sessions-and-environments) after interruption.
 
 ### Blocked
 
-Use [stop and continue](policies/context-and-task.md#stop-and-continue) for execution failures and bounded recovery. Record the missing input, access, evidence, or decision, its owner, and the next check. Route to the named producer or ask the decision owner. Pause the affected scope, keep unrelated authorized work moving within the effective resource boundary, and recheck prerequisites on resumption.
+Use [stop and continue](policies/context-and-task.md#stop-and-continue) for execution failures and bounded recovery. Record the missing input, approval, method, capability or authority, its owner and the smallest unblocking action. Checkpoint the affected scope. Continue only unrelated steps covered by the current assignment. If the assignment cannot progress, [stop and hand off](policies/context-and-task.md#supervised-tasks).
 
 ### Complete
 
-Close the assigned scope with approved outcomes, evidence, and any explicitly accepted deferrals. Capture [durable learning](policies/context-and-task.md#durable-learning) when significant. Record follow-up maintenance separately. When the human declines the work, record the decision and stop the affected scope.
+Close the assigned scope with evidence and accepted deferrals. Use **declined** when the owner explicitly ends the work. Keep unmet prerequisites under [Blocked](#blocked). [Stop at handoff](policies/context-and-task.md#supervised-tasks).
 
 ## Stage index
 

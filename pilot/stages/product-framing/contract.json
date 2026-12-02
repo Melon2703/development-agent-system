@@ -1,0 +1,79 @@
+{
+  "stage": "product-framing",
+  "version": 1,
+  "input": {
+    "kind": "framing-input",
+    "readiness": "ready"
+  },
+  "methods": [
+    {
+      "id": "grilling",
+      "path": "../../../.agents/skills/grilling/SKILL.md",
+      "trigger": "greenfield_or_material_decision"
+    },
+    {
+      "id": "domain-modeling",
+      "path": "../../../.agents/skills/domain-modeling/SKILL.md",
+      "trigger": "material_domain_change"
+    }
+  ],
+  "outputs": [
+    "product-brief"
+  ],
+  "check": "exact_artifacts_and_method_evidence",
+  "gates": [
+    "exact_artifact_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 2,
+  "routes": [
+    {
+      "code": "brief_for_ux",
+      "on": "accept",
+      "destination": "ux-definition",
+      "line": 38,
+      "source": "| Owner accepts the current product brief for UX work | [UX definition](ux-definition.md) with the approved brief |",
+      "handoff": "approved_input"
+    },
+    {
+      "code": "bounded_change",
+      "on": "accept",
+      "destination": "feature-intake",
+      "line": 39,
+      "source": "| Owner accepts the brief for a bounded existing-product change | [Feature intake](feature-intake.md) |",
+      "handoff": "separate_assignment"
+    },
+    {
+      "code": "evidence_missing",
+      "on": "result",
+      "destination": "blocked",
+      "line": 40,
+      "source": "| Critical evidence unavailable | [Blocked](../README.md#blocked) record the evidence needed |",
+      "handoff": "record_blocker"
+    },
+    {
+      "code": "evidence_available",
+      "on": "recover",
+      "destination": "product-framing",
+      "line": 41,
+      "source": "| Previously missing evidence becomes available | [Product framing](product-framing.md) after rechecking task authority |",
+      "handoff": "recheck_same_task"
+    },
+    {
+      "code": "revise_scope_or_value",
+      "on": "revise",
+      "destination": "product-framing",
+      "line": 42,
+      "source": "| Owner requests revision of scope or value | [Product framing](product-framing.md) |",
+      "handoff": "same_task_revision"
+    },
+    {
+      "code": "declined",
+      "on": "decline",
+      "destination": "complete",
+      "line": 43,
+      "source": "| Owner declines further work | [Complete](../README.md#complete) declined |",
+      "handoff": "decline"
+    }
+  ]
+}

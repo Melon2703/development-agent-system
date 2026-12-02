@@ -19,12 +19,13 @@ If the approved pickup design changes how stores are ordered, follow the recorde
 
 | Situation | Agent response |
 | --- | --- |
-| The next input is ready, in scope and authorized. | Continue in the current session and keep the record current. One capable agent can own several roles. |
-| An independent review or isolated investigation can improve quality or elapsed time. | Delegate with a bounded brief, independent write scope or read-only role, and an acceptance check. The coordinator validates and integrates the result. |
-| The current tools, permissions or reasoning cannot meet an important quality requirement. | Escalate with the missing capability and evidence. Use an available equivalent or another environment where it preserves the same guarantees. |
+| The next step is ready and covered by the current authorized task. | Continue in the current session and keep the record current. One capable agent can own several roles. |
+| The task has reached its boundary or cannot progress. | [Checkpoint and stop](../workflow/policies/context-and-task.md#supervised-tasks). Link the result and next ready action or blocker. |
+| Review or investigation calls for a separately owned assignment. | Propose a bounded brief, write scope or read-only role, and acceptance checks. Obtain explicit launch authorization. |
+| The current tools or permissions cannot meet a requirement. | Record the required capability and evidence. Use a route permitted by the applicable method once its prerequisites and authority are in place. |
 | A consequential choice, unknown requirement, permission or decision is needed. | Ask the responsible human, record the answer or blocker, and continue any independent authorized work. |
 
-Parallel work can save elapsed time and add coordination and token costs. Prefer a single session while it can reliably complete the work. [Adaptive execution](../workflow/policies/context-and-task.md#adaptive-execution) · [Parallel work](../workflow/policies/parallel-work.md)
+Parallel work can save elapsed time and add coordination and token costs. Keep one session for in-task iteration and start each separately assigned task in a fresh independent session. [Supervised tasks](../workflow/policies/context-and-task.md#supervised-tasks) · [Parallel work](../workflow/policies/parallel-work.md)
 
 ## Keep context recoverable
 
