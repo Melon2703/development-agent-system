@@ -4,65 +4,40 @@ A portable product workflow organized by capabilities. A single capable agent ca
 
 ## Quick Start
 
-Use Node.js 22.20 or newer with npm, and Git 2.28 or newer. Set up HTTPS GitHub access once with an account that can read the private repository. If your Git credential helper already works, use it. With GitHub CLI, run:
+Use macOS arm64, Codex CLI 0.172.0, Node.js 22.20 or newer, npm 11.4.2, and Git 2.28 or newer. The private GitHub repository requires HTTPS Git access. Configure your existing credential helper once if needed.
 
-```sh
-gh auth login --hostname github.com --git-protocol https --web
-gh auth setup-git --hostname github.com
-```
+1. From the product directory, install DAS. Use `init` in an empty directory or `adopt` at the Git root of an existing product.
 
-Run one of these commands from the **product directory**. Each installation includes the workflow, the managed routing block in `AGENTS.md`, and the selected skills.
+   ```sh
+   npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-system.git#main' init
+   ```
 
-```sh
-# New product in a fresh directory
-npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-system.git#main' init
+2. Launch native Codex from that directory.
 
-# Adopt an existing product from its Git root
-npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-system.git#main' adopt
+   ```sh
+   ./das-codex
+   ```
 
-# Update the workflow and managed skills
-npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-system.git#main' update
-```
+3. Review and trust the DAS hooks using Codex's native confirmation. Exit and run `./das-codex` again to start with the trusted profile.
+4. Describe what you want to build or improve. For example, “Help me plan a simple task list. Start by clarifying the product decisions.”
 
-### Choose an update
+DAS installs the workflow and pinned skills and prepares the private execution runtime, project checkpoint and Codex profiles. Existing project instructions remain in place. The launcher uses an isolated Codex configuration so unrelated global MCP servers, plugins, hooks and environment variables do not become part of a DAS session. If the normal file-based ChatGPT login is unavailable, run `./das-codex --login` once and sign in with ChatGPT.
 
-| Command | Workflow | Managed skills |
-| --- | --- | --- |
-| `update` | Installs the workflow bundled with the requested Git ref. | Applies that workflow’s reviewed seed, including additions or removals. A workflow-only installation stays workflow-only. |
-| `update --workflow` | Installs the workflow bundled with the requested Git ref. | Leaves the installed lock and skill files in place. A managed installation must already satisfy the incoming profile and pass integrity checks, or the update stops. |
-| `update --skills` | Keeps the installed workflow version. | Applies the seed bundled in the **installed** workflow, even if the CLI came from a newer ref. It enrolls a workflow-only installation and can restore missing managed files. |
+### Update and restore
 
-`#main` requests the current official snapshot. A release tag or commit requests a specific snapshot. A full update is the path to a newly released skill profile. Everyday updates use reviewed pins and never resolve upstream default-branch tips. Add `--workflow` to `init` or `adopt` to skip managed skills. Commit the installed workflow, instructions, receipts, and managed skills with the product. The CLI adds a rule for `/.workflow-transaction/` to the product’s `.gitignore`. Git applies the rule to untracked files.
+Use the same Git package spec with `update`, `restore`, or `validate`. Use a full Git commit or release tag in place of `main` for a pinned installation.
 
-The 3.0.0 CLI accepts in-place workflow updates from 2.2.2 and 2.3.0 after verifying the installed workflow and managed routing block against their receipt. Existing workflow-only products stay in that mode. Products with managed skills can use `update --workflow` when their installed skills satisfy the incoming reviewed profile. See [existing work records](workflow/setup/product.md#existing-work-records) for earlier route labels.
+| Command | Effect |
+| --- | --- |
+| `update` | Updates the workflow, pinned skills and private runtime together when the current checkpoint supports it. |
+| `restore` | Restores the pinned skills and launcher for the installed release. The matching private checkpoint remains in place. |
+| `validate` | Validates the managed workflow, skills and private runtime binding. |
+| `init --workflow` or `adopt --workflow` | Installs the portable workflow without the managed skills or Codex runtime. |
+| `update --workflow` or `update --skills` | Updates only the selected layer. |
 
-### Execution harness
+DAS holds a release change when an existing protected task history needs reconciliation. Keep that history with its original runtime. A checkout restored on another device gets a local private runtime. Transfer any private checkpoint using the existing owner-controlled recovery procedure.
 
-The package includes the `development-agent-system pilot` CLI and reviewed contracts for all 22 stages. Workflow installation preserves the current product records. See [execution harness setup](workflow/setup/clients.md#execution-harness) for the separate, owner-directed setup and the scope of offline verification. Install a reviewed private runtime through the [locked package installer](workflow/setup/clients.md#install-a-reviewed-private-runtime) before generating or trusting its Codex hooks.
-
-### Short and reproducible Git commands
-
-npm supports the shorter GitHub spec `Melon2703/development-agent-system`. Verify it with a fresh npm cache and the intended private Git credentials before using it in a product. Keep the explicit HTTPS command above as the fallback. `--prefer-online` requests a freshness check for a moving branch.
-
-```sh
-# Short candidate for an authenticated environment
-npx --yes --prefer-online Melon2703/development-agent-system update
-
-# Replace the placeholder with the full published commit from the release record
-npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-system.git#FULL_COMMIT_SHA' update
-```
-
-Use the same package spec with `init`, `adopt` or `restore` as needed. For reproducibility use a full commit SHA. Each product chooses when to update from its own Git root.
-
-## Restore on another device
-
-Open your product checkout at its committed revision and run:
-
-```sh
-npx --yes --prefer-online 'git+https://github.com/Melon2703/development-agent-system.git#main' restore
-```
-
-This recreates the skills at their recorded commits. Use a release tag, or a full Git commit hash for an immutable CLI pin, in place of `main` when you want a specific version of the CLI and its bundled snapshot. Use `validate` as a standalone check where useful. If the CLI reports an interrupted transaction, follow [Resolve installation conflicts](workflow/setup/product.md#resolve-installation-conflicts). Native Figma authentication and browser tooling are configured separately. See [client setup and starter prompts](workflow/setup/clients.md).
+Use `./das-codex --resume` for the latest session in the same capability profile. See [client setup](workflow/setup/clients.md#codex) for native model settings, scoped Figma and DevTools, and independent lookup.
 
 ## Maintainers
 

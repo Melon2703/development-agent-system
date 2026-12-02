@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.1
+
+- Install the protected DAS runtime and native launcher with the workflow and pinned skills.
+- Verify isolated Codex settings and preserve native hook trust and protected task history.
+
+## 3.0.0
+
+- Integrated the DAS execution harness and protected revision-bound Figma acceptance.
+
 ## 2.3.0
 
 - Run focused local execution audits by product, session or UTC window. Inspect scoped usage, turn boundaries and structured tool failures while keeping the aggregate report available.

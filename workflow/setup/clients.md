@@ -10,45 +10,24 @@ Eligible accounts expose hosted subagents. Verify that a delegated task can reac
 
 ## Codex
 
-Open Codex at the product root and verify the active instruction chain. The DAS managed profile exposes project skills in `.agents/skills/`. If using the native picker, check the resolved project path and complete returned body. A stage's direct file link provides a portable read path. Structured Codex skill selection in a submitted turn does not fulfill an upstream agent-callable nested Skill requirement. Check the active tool inventory and hold an open-seam TDD branch if the required call is unavailable. See [repository instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [skill discovery](https://learn.chatgpt.com/docs/build-skills), and [App Server inputs](https://learn.chatgpt.com/docs/app-server).
+Install DAS in the product root, run `./das-codex`, review the hooks in Codex's native trust prompt, then exit and run `./das-codex` again. Describe the product work in plain language. Run `./das-codex --login` if Codex needs a ChatGPT sign-in. There is no separate Pilot setup in the normal workflow.
 
-For explicitly authorized native subagents, check client support and context isolation. Supported subagent model and reasoning options depend on the client and its configuration. In the interactive CLI, `/subagents` inspects delegated threads, `/model` exposes active model and reasoning controls, and `/resume` reopens a saved session. In the desktop app use its available composer and session controls. Use an authorized worktree for concurrent edits when isolation is needed. See [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents), [CLI commands](https://learn.chatgpt.com/docs/cli/slash-commands), and [execution environments](https://learn.chatgpt.com/docs/environments/modes).
+The launcher keeps the normal user Codex configuration outside this session. It starts the supported native Codex binary with a restricted project profile, an allowlisted environment, and a private directory for hooks, runtime and checkpoint. It supplies the product root's `AGENTS.md` and the workflow hooks deliver the applicable pinned skills. Read applicable nested `AGENTS.md` before editing in a subdirectory. Project Codex configuration is kept separate and remains available to other clients. The launcher holds startup if Codex loads unexpected configuration or a different MCP inventory. Before hooks are trusted, the initial session has no access to product files or MCP tools.
 
-Use native status or context information when the client exposes it. The supported `/compact` control can condense earlier context after a checkpoint. Current chat access and usage views are client-specific. See [desktop commands](https://learn.chatgpt.com/docs/reference/slash-commands).
+Use the native model picker or `./das-codex --model <model> --effort <level>`. Use `./das-codex --resume` to resume the latest session under the same mode. The launcher reapplies the current DAS permission profile on resume. Use `./das-codex --doctor` to inspect the effective profile and native hook trust without making a model call.
 
-Inspect the active tool's return and wait descriptions before using a yielded operation. Use its returned handle and a supported wait or completion mechanism, leaving room for an operator stop and resource checkpoints.
+### Scoped capabilities
 
-When a Goal is in use, check its state through the client's native controls. Where available in the interactive CLI, inspect with `/goal` and use `/goal pause` or `/goal resume` under the applicable authority. In Desktop use the exposed Goal controls. Check both the Goal state and whether an active turn or delegated operation still needs to be stopped. After an authorized resume, confirm that work actually continues at the saved checkpoint. In the Experiment #001 Desktop records, a brief activation returned to paused before a later resume took effect. Paused recovery consumed session resources outside the Goal meter, and an active turn exceeded its token limit before automatic continuation stopped. Track the full task and mark unverified state or metering coverage. [Codex CLI commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
+- The default profile supports local engineering and native diagnosis. Repair and consequential decisions retain their own owner gates. Where a workflow explicitly requires runnable checks or a release verifier, use the existing independently reviewed verifier path. The built-in artifact check only verifies readable output bytes.
+- `./das-codex --browser <port>` enables the reviewed DevTools server for one approved local port. Use the same mode and port on resume.
+- `./das-codex --figma` uses the official Remote MCP for an owner-reviewed file, session, and read-only query. Define that policy in the private runtime before opening the mode. Use `./das-codex --figma-login` when the official connection requires OAuth. Review the native hooks before using Figma. The existing review and acceptance rules still apply.
+- `./das-codex --lookup` uses the approved read-only role for a fresh independent lookup when the owner authorizes the exact file. It has its own retained native sessions.
 
-### Execution harness
+Launch commands attach no application state and accept only the documented options. Repository-local model, permission, hook or MCP overrides are outside the managed session.
 
-The pinned DAS package includes the `development-agent-system pilot` CLI, scoped stage instructions and machine contracts. Keep the exact package installed at a stable local path for hook execution. The ordinary workflow and skills commands remain available. The harness uses exact project-local originals for required methods. A workflow-only installation holds when one of those originals is required and absent.
+### Execution harness maintenance
 
-Initialize only with the owner's authorization, from the canonical product root. Send one JSON object to `development-agent-system pilot init-native` on stdin:
-
-```json
-{
-  "config": {
-    "enabled": true,
-    "recording": true,
-    "mode": "candidate",
-    "native": "codex-0.172.0",
-    "project": "product-id",
-    "owner": "owner-id",
-    "candidate": "<reviewed candidate SHA-256>",
-    "execution": {
-      "runner": "<reviewed runner SHA-256>",
-      "path": "/absolute/path/to/owner-pinned-check.mjs"
-    }
-  }
-}
-```
-
-Use a trusted offline Node check module outside the product. The checkpoint binds its exact digest. Existing `.das-pilot` data requires owner reconciliation before a workflow replacement. Keep the prior records and grants with their existing checkpoint. Selective skill operations retain the installed workflow and checkpoint. A different workflow with the same installed version requires a separately versioned release under the installer's existing receipt rules.
-
-Use `workflow/setup/codex-hooks.template.json` as a reference for the project-local `.codex/hooks.json`. Replace the example command paths with shell-quoted absolute paths to the approved Node binary and the pinned package's `bin/cli.mjs`. Review the exact client protocol and merge only applicable handlers, preserving unrelated hooks. The owner decides separately whether to configure and trust them in Codex. Installation leaves project and global client settings untouched. Optional interruption and child events require confirmed support in the active client. Missing observations require reconciliation at affected gates.
-
-The user can describe the work in a manually opened session. Follow the [workflow router](../README.md) to propose a stage. To choose an exact stage, the user can put `stage: <stage-id>` on the first nonblank line and optionally put `scope: <scope>` or `task: <task>` on the next line. The remaining text supplies the objective. Use `pilot native-status` with `{"request":{"task":"task-id"}}` for the current binding and exact owner action. Launch requires a separate bound owner grant. A ready Figma prototype waits for human review, with clickable scoped links and the exact revision or snapshot. On resume, recheck the current scoped evidence and ask for acceptance of any revised candidate. Dependent design-to-code stays held until current evidence and approval are present. Starting follow-on work requires its own launch grant.
+The following sections are operator references for existing checkpoints, verification and recovery. Ordinary product installation and startup use the steps above.
 
 ### Prepare an assignment in Codex
 

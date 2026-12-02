@@ -84,6 +84,11 @@ export async function codexHook(root, protocol, stdin, options = {}) {
     pre = raw?.hook_event_name === 'PreToolUse';
     const input = decode(raw, root);
     if (input.hook_event_name === 'UserPromptSubmit' && (input.agent_id !== undefined || input.agent_type !== undefined)) return {};
+    if (pre && options.managed && /^mcp__/.test(input.tool_name)
+      && !semanticName(input.tool_name) && input.tool_name !== figmaTool
+      && !/^mcp__devtools__(?:new_page|navigate_page|list_pages|close_page|take_snapshot|take_screenshot|click|press_key|resize_page)$/.test(input.tool_name)) {
+      return denyNativeTool();
+    }
     if (pre && input.tool_name !== figmaTool && (!options.privateRoot || !options.factLookup && (input.tool_name !== 'Bash'
       || !localTestPath(input.tool_input?.command)))) return {};
     if (input.hook_event_name === 'PostToolUse' && input.tool_name !== figmaTool && !(options.privateRoot && semanticName(input.tool_name))

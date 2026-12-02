@@ -11,28 +11,31 @@ const { version } = json(path.join(packageRoot, 'package.json'));
 const usage = `Development Agent System ${version}
 
 Run in the product directory.
-  init                   Set up a new product and install the pinned skills
-  adopt                  Install in an existing product repository
+  init                   Set up DAS and the protected ./das-codex launcher
+  adopt                  Install DAS in an existing product repository
   init/adopt --workflow  Install the workflow without managed skills
-  update                 Update workflow and managed skills together
+  update                 Update the complete installation where checkpoint-compatible
   update --workflow      Update only the workflow
   update --skills        Update only the managed skills
-  restore                Restore managed skills from the committed product lock
-  validate               Check the installed workflow and managed skills
+  restore                Restore pinned skills and the protected launcher
+  validate               Check the workflow, managed skills, and the private runtime
   pilot <command>        Use the execution harness with JSON stdin`;
 
-function prepareTransactionIgnore(root, staging) {
+function prepareInstallIgnore(root, staging, complete) {
   const target = '.gitignore';
   const file = path.join(root, target);
   const stat = info(file);
   assert(!stat || stat.isFile(), 'Expected an ordinary .gitignore file.');
   const existing = stat ? fs.readFileSync(file) : Buffer.alloc(0);
   const rules = existing.toString('utf8').split(/\r?\n/).filter(line => line.trim() && !line.startsWith('#'));
-  if (['/.workflow-transaction/', '.workflow-transaction/'].includes(rules.at(-1))) return [];
+  const managed = complete ? ['/.workflow-transaction/', '/das-codex'] : ['/.workflow-transaction/'];
+  const endsWith = entries => entries.every((entry, index) =>
+    [entry, entry.slice(1)].includes(rules.at(index - entries.length)));
+  if (endsWith(managed) || !complete && endsWith(['/.workflow-transaction/', '/das-codex'])) return [];
   const newline = existing.includes('\r\n') ? '\r\n' : '\n';
   const separator = existing.length && existing.at(-1) !== 10 ? newline : '';
   const next = path.join(staging, target);
-  fs.writeFileSync(next, Buffer.concat([existing, Buffer.from(separator + '/.workflow-transaction/' + newline)]));
+  fs.writeFileSync(next, Buffer.concat([existing, Buffer.from(separator + managed.join(newline) + newline)]));
   if (stat) fs.chmodSync(next, stat.mode & 0o777);
   return [[target, next]];
 }
@@ -69,6 +72,7 @@ async function main([command, ...flags]) {
   const updateWorkflow = ['init', 'adopt', 'update'].includes(command) && !skillsOnly;
   const withoutSkills = current.receipt ? current.receipt.skills === false : workflowOnly;
   const updateSkills = skillsOnly || (!workflowOnly && !withoutSkills);
+  const complete = !workflowOnly && !skillsOnly && !withoutSkills;
   const hasLock = Boolean(info(path.join(root, LOCK)));
   assert(!(withoutSkills && hasLock), 'The workflow-only receipt conflicts with an existing managed skill lock.');
   // The transaction owns only its staging directory until the candidate has been verified.
@@ -95,7 +99,31 @@ async function main([command, ...flags]) {
       changes.push([RECEIPT, file]);
     }
     assert(JSON.stringify(inspectWorkflow(root)) === JSON.stringify(current), 'Workflow or AGENTS.md changed during preparation.');
-    if (installing || command === 'update') changes.push(...prepareTransactionIgnore(root, staging));
+    if (installing || command === 'update' || complete && command === 'restore') {
+      changes.push(...prepareInstallIgnore(root, staging, complete));
+    }
+    if (complete) {
+      const { prepareNativeInstall, validateNativeInstall } = await import('../lib/native-install.mjs');
+      if (command === 'validate') validateNativeInstall(root);
+      else {
+        const installedVersion = updateWorkflow ? version : current.receipt.version;
+        assert(installedVersion === version, 'Use the Git release matching the installed workflow to restore DAS.');
+        const native = prepareNativeInstall(root, staging, installedVersion);
+        try {
+          if (!git) output(run('git', ['init', '--quiet', '-b', 'main', '--template='], root), 'Initialize product Git repository');
+          publish([...changes, ...native.changes], () => {
+            verifyStructure(path.join(root, 'workflow'));
+            inspectWorkflow(root);
+            skills?.verify();
+            native.verify();
+          });
+        } catch (error) {
+          native.rollback();
+          throw error;
+        }
+        return;
+      }
+    }
     if (!git) output(run('git', ['init', '--quiet', '-b', 'main', '--template='], root), 'Initialize product Git repository');
     publish(changes, () => {
       if (!skillsOnly) verifyStructure(path.join(root, 'workflow'));

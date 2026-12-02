@@ -13,7 +13,7 @@ const inside = (root, path) => {
 const shellArg = value => "'" + value.replaceAll("'", "'\\''") + "'";
 
 // Install into a dedicated owner-controlled Codex home. This does not merge or change any home.
-export function semanticClient({ product, privateRoot, codexHome, home, node, browser, engineering, factLookup, figma }) {
+export function semanticClient({ product, privateRoot, codexHome, home, node, browser, engineering, factLookup, figma, managed = false }) {
   const scopes = [product, privateRoot, codexHome, home, node];
   requireThat(scopes.every(path => typeof path === 'string' && realpathSync(path) === path
     && !/[\r\n\0]/.test(path)), 'Use existing canonical deployment paths');
@@ -160,17 +160,17 @@ startup_timeout_sec = 30
 enabled_tools = ["use_figma"]
 default_tools_approval_mode = "approve"
 ` : ''}`;
-  const command = [node, local('private-hook.mjs'), product, privateRoot, ...(factLookup ? ['fact-lookup'] : figma ? [`figma:${hash(JSON.stringify(figma))}`] : [])].map(shellArg).join(' ');
+  const command = [node, local('private-hook.mjs'), product, privateRoot, ...(factLookup ? ['fact-lookup'] : figma ? [`figma:${hash(JSON.stringify(figma))}`] : []), ...(managed ? ['managed'] : [])].map(shellArg).join(' ');
   // Codex 0.172.0 spills hook output beyond its default 2,500-token estimate.
   // Scope delivery to applicable skills and retain room for their exact text and the active frontier.
   const handler = { type: 'command', command, timeout: 5, additionalContextLimit: 32_768 };
   const hooks = Object.fromEntries(['SessionStart', 'UserPromptSubmit', 'Stop', 'SessionEnd', 'Interrupt']
     .map(event => [event, [{ hooks: [handler] }]]));
-  hooks.PreToolUse = [{ matcher: factLookup ? '.*' : 'Bash', hooks: [handler] }];
+  hooks.PreToolUse = [{ matcher: factLookup || managed ? '.*' : 'Bash', hooks: [handler] }];
   if (factLookup) {
     for (const event of ['SubagentStart', 'SubagentStop']) hooks[event] = [{ hooks: [handler] }];
   }
-  if (figma) hooks.PreToolUse.push({ matcher: figmaTool, hooks: [handler] });
+  if (figma && !managed) hooks.PreToolUse.push({ matcher: figmaTool, hooks: [handler] });
   hooks.PostToolUse = ['Bash', ...(figma ? [figmaTool] : []), ...semanticTools.map(({ name }) => `mcp__semantic__${name}`)]
     .map(matcher => ({ matcher, hooks: [handler] }));
   return { config, hooks: { hooks }, profile: name };

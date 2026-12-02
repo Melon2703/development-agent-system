@@ -31,6 +31,13 @@ function fixture(t) {
   for (const folder of ['bin', 'lib', 'scripts', 'workflow']) fs.cpSync(path.join(root, folder), path.join(pkg, folder), {
     recursive: true, filter: file => !file.includes('/workflow/tools'),
   });
+  // Native configuration is exercised separately with the actual installed Codex binary.
+  write(path.join(pkg, 'lib', 'native-install.mjs'), `
+    export function prepareNativeInstall() {
+      return { changes: [], verify() {}, rollback() {} };
+    }
+    export function validateNativeInstall() {}
+  `);
   const provider = path.join(temp, 'provider');
   fs.mkdirSync(provider);
   const invoke = (cmd, args, cwd, env = {}) => spawnSync(cmd, args, {
@@ -188,10 +195,10 @@ test('adopt preserves instructions, native lock and unrelated skills', t => {
   assert.equal(read(path.join(unmanaged, 'SKILL.md')), 'existing');
   assert.equal(read(path.join(product, 'product.md')), 'existing');
   assert.match(read(path.join(product, 'skills-lock.json')), /other\/repo/);
-  assert.equal(read(ignoreFile), ignore + '\r\n/.workflow-transaction/\r\n');
+  assert.equal(read(ignoreFile), ignore + '\r\n/.workflow-transaction/\r\n/das-codex\r\n');
   assert.equal(git(['check-ignore', 'dist/output', '.workflow-transaction/recovery.json']), 'dist/output\n.workflow-transaction/recovery.json');
   passed(cli('update'));
-  assert.equal(read(ignoreFile), ignore + '\r\n/.workflow-transaction/\r\n');
+  assert.equal(read(ignoreFile), ignore + '\r\n/.workflow-transaction/\r\n/das-codex\r\n');
 });
 
 test('selective updates, combined update, and managed dependency migration', t => {
