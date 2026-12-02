@@ -1,0 +1,140 @@
+{
+  "stage": "components",
+  "version": 2,
+  "sourceSha256": "bca4df48a44ea7d65c67c88899be3eb50c225d9f7a58609de3bf2e9fc6812a2f",
+  "profiles": {
+    "design": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "foundation-set",
+          "readiness": "ready"
+        }
+      ]
+    ],
+    "runtime": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "foundation-set",
+          "readiness": "ready"
+        }
+      ],
+      [
+        {
+          "kind": "runtime-approval",
+          "readiness": "approved"
+        }
+      ]
+    ]
+  },
+  "methods": [],
+  "outputs": [
+    "component-set",
+    "visual-question"
+  ],
+  "facts": [
+    "figma"
+  ],
+  "conditionalInputs": {},
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "coverage_checked",
+      "on": "ready",
+      "destination": "construct-experience",
+      "line": 40,
+      "source": "| Required component coverage checked with applicable decisions accepted | [Construct experience](construct-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "component-set"
+      ]
+    },
+    {
+      "code": "mechanical_defect",
+      "on": "result",
+      "destination": "components",
+      "line": 41,
+      "source": "| Mechanical defects or excess variants within accepted semantics | [Components](components.md) |",
+      "handoff": "same_stage_feedback",
+      "outputs": []
+    },
+    {
+      "code": "exploration_approved",
+      "on": "accept",
+      "destination": "visual-exploration",
+      "line": 42,
+      "source": "| Owner approves an open component treatment question requiring comparison | [Visual exploration](visual-exploration.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "visual-question"
+      ]
+    },
+    {
+      "code": "foundations_fail",
+      "on": "result",
+      "destination": "foundations",
+      "line": 43,
+      "source": "| Foundation coverage fails for the accepted use | [Foundations](foundations.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "value_challenged",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 44,
+      "source": "| Evidence challenges product value or target | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "behavior_challenged",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 45,
+      "source": "| Evidence challenges interaction or behavior | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 46,
+      "source": "| Required input, access or approval unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

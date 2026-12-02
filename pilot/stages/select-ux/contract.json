@@ -1,0 +1,183 @@
+{
+  "stage": "select-ux",
+  "version": 2,
+  "sourceSha256": "62a1942f9c86e1b185f5ea8b2e645ab1f06818403979041e7478ea81dbff732c",
+  "profiles": {
+    "selection": [
+      [
+        {
+          "kind": "ux-spec",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "ux-comparison",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "methods": [
+    {
+      "id": "grilling",
+      "path": "../../../.agents/skills/grilling/SKILL.md",
+      "trigger": "materialDecision"
+    }
+  ],
+  "outputs": [
+    "selected-ux"
+  ],
+  "facts": [
+    "materialDecision",
+    "figma"
+  ],
+  "conditionalInputs": {},
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "runtime_build_needed",
+      "on": "accept",
+      "destination": "construct-experience",
+      "line": 40,
+      "source": "| Selection approved, runtime-first, scope and principles still fit, and a runtime must be built | [Construct experience](construct-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "selected-ux"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "design_first",
+      "on": "accept",
+      "destination": "work-scope",
+      "line": 41,
+      "source": "| Selection approved, design-first, and scope and principles still fit | [Work scope](work-scope.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "selected-ux"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "runtime_reusable",
+      "on": "accept",
+      "destination": "work-scope",
+      "line": 42,
+      "source": "| Selection approved, runtime-first, and existing runtime evidence or approval is reusable | [Work scope](work-scope.md) recheck its coverage |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "selected-ux"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "visual_assumptions_changed",
+      "on": "accept",
+      "destination": "visual-direction",
+      "line": 43,
+      "source": "| Selection changes consequential visual assumptions | [Visual direction](visual-direction.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "selected-ux"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "scope_changed",
+      "on": "accept",
+      "destination": "work-scope",
+      "line": 44,
+      "source": "| Selection or additional comparison changes approved scope, criteria or medium | [Work scope](work-scope.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "selected-ux"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "deferred_contract_ready",
+      "on": "accept",
+      "destination": "engineering-contracts",
+      "line": 45,
+      "source": "| Selected behavior supplies a deferred contract's missing input | [Engineering contracts](engineering-contracts.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "selected-ux"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "comparison_insufficient",
+      "on": "result",
+      "destination": "compare-ux",
+      "line": 46,
+      "source": "| Comparison insufficient and current criteria and medium still fit | [Compare UX](compare-ux.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "value_challenged",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 47,
+      "source": "| Hypotheses fail on product value or target | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "behavior_challenged",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 48,
+      "source": "| Hypotheses fail on behavior with product intent intact | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "invariant_behavior_changed",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 49,
+      "source": "| Owner selection changes the invariant behavior the comparison relied on | [UX definition](ux-definition.md) with the affected rules |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "selection_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 50,
+      "source": "| Required selection unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    },
+    {
+      "code": "declined",
+      "on": "decline",
+      "destination": "complete",
+      "line": 51,
+      "source": "| Owner declines further work | [Complete](../README.md#complete) declined |",
+      "handoff": "decline",
+      "outputs": []
+    }
+  ]
+}

@@ -260,6 +260,13 @@ async function session(file, repository, since, until, options) {
         legacyHistory = data.history_mode !== 'paginated' && (role !== 'root' || Boolean(data.forked_from_id));
         inherited = legacyHistory;
         if (options.sessionId && data.id !== options.sessionId) return {};
+        if (options.turnIdsBySession && !options.turnIdsBySession.has(data.id)) return {};
+        if (options.expectedParents?.has(data.id)) {
+          const expected = options.expectedParents.get(data.id);
+          if (expected === null ? role !== 'root' : role !== 'subagent' || parent !== expected) {
+            return { unverifiedLineage: true };
+          }
+        }
         if ((options.list || options.sessionId) && start >= until) return {};
         scope = repository(data);
         currentScope = scope(data.cwd);
@@ -351,11 +358,25 @@ async function session(file, repository, since, until, options) {
         modelWindow = numeric(data.model_context_window) && data.model_context_window > 0 ? data.model_context_window : undefined;
         settings = undefined;
         if (scheduled && !turnScopes.has(scheduled)) turnScopes.set(scheduled, currentScope);
-        turns.set(scheduled, { start: when, inScope: turnScopes.has(scheduled) ? turnScopes.get(scheduled) : currentScope, ref });
+        turns.set(scheduled, { start: when, inScope: turnScopes.has(scheduled) ? turnScopes.get(scheduled) : currentScope, ref,
+          id: scheduled });
         continue;
       }
       const recordedSettings = turnSettings.get(scheduled) ?? settings;
-      const rowScope = scopeForTurn(scheduled);
+      let rowScope = scopeForTurn(scheduled);
+      let unresolvedTurn = false;
+      const includedTurns = options.turnIdsBySession?.get(result.id);
+      if (includedTurns && rowScope === true) {
+        const active = scheduled || (turns.size === 1 ? turns.keys().next().value : '');
+        unresolvedTurn = !active;
+        rowScope = Boolean(active && includedTurns.has(active));
+      }
+      const rootTurns = options.rootTurnIdsByChild?.get(result.id);
+      if (rootTurns && rowScope === true) {
+        unresolvedTurn = !native || typeof data.root_turn_id !== 'string';
+        rowScope = !unresolvedTurn && rootTurns.has(data.root_turn_id);
+      }
+      if (unresolvedTurn && inPeriod(when)) count(result, 'unresolvedTurnRows');
       if (event === 'task_complete' || event === 'turn_complete' || event === 'turn_aborted') {
         const opened = turns.get(scheduled);
         turns.delete(scheduled);
@@ -458,6 +479,8 @@ async function session(file, repository, since, until, options) {
     }
     if (!result) return { unsupported: true };
     for (const turn of turns.values()) {
+      if (options.rootTurnIdsByChild?.has(result.id)
+        || options.turnIdsBySession && !options.turnIdsBySession.get(result.id).has(turn.id)) continue;
       if (turn.inScope && turn.start < until && (turn.start >= since || result.last >= since)) {
         result.incompleteTurns++;
         result.matched = true;
@@ -489,6 +512,11 @@ export async function audit(locations, repo, since, until, options = {}) {
   let duplicates = 0;
   let differingCopies = 0;
   let unverifiedWorkspaces = 0;
+  let unverifiedLineage = 0;
+  const scopedRepository = options.exactWorkspace ? metadata => {
+    const matches = scope(metadata);
+    return cwd => cwd === options.exactWorkspace ? matches(cwd) : false;
+  } : scope;
   const discovered = new Set(options.snapshots?.keys());
   for (const location of options.snapshots ? [] : locations) {
     try {
@@ -506,7 +534,7 @@ export async function audit(locations, repo, since, until, options = {}) {
   for (const file of [...discovered].sort()) {
     let value;
     try {
-      value = await session(file, scope, since, until, options);
+      value = await session(file, scopedRepository, since, until, options);
     } catch (error) {
       if (options.snapshots) throw error;
       unreadableLogs++;
@@ -514,6 +542,7 @@ export async function audit(locations, repo, since, until, options = {}) {
     }
     if (value.unsupported) unsupportedLogs++;
     if (value.unverifiedWorkspace) unverifiedWorkspaces++;
+    if (value.unverifiedLineage) unverifiedLineage++;
     if (!value.id) continue;
     const prior = sessions.get(value.id);
     if (prior) {
@@ -524,6 +553,9 @@ export async function audit(locations, repo, since, until, options = {}) {
   }
   const all = [...sessions.values()];
   const matched = all.filter(item => item.matched);
+  if (options.turnIdsBySession) {
+    matched.sort((a, b) => Number(b.role === 'root') - Number(a.role === 'root'));
+  }
   const candidate = item => ({
     id: safeIdentifier(item.id), role: item.role, parent: item.parent, forkedFrom: item.forkedFrom, source: item.source,
     started: new Date(item.started).toISOString(),
@@ -566,8 +598,9 @@ export async function audit(locations, repo, since, until, options = {}) {
   const scopes = matched.map(item => [Math.max(since, item.first), Math.min(until, item.last)]);
   const ambiguousHistoryRows = sum('ambiguousHistoryRows', all);
   const coverageReasons = Object.entries({
-    unsupportedLogs, unreadableLogs, differingCopies, conflictingResponses, ambiguousHistoryRows,
+    unsupportedLogs, unreadableLogs, unverifiedLineage, differingCopies, conflictingResponses, ambiguousHistoryRows,
     unresolvedWorkspaceRows: sum('unresolvedWorkspaceRows', all),
+    unresolvedTurnRows: all.reduce((total, item) => total + (item.unresolvedTurnRows ?? 0), 0),
     malformedRows: sum('malformedRows', all), untimedRows: sum('untimedRows', all),
     decreasingTokenCounters: sum('decreasingTokenCounters'), ambiguousTokenSnapshots: sum('ambiguousTokenSnapshots'),
     unsupportedUsageRows: sum('unsupportedUsageRows'), nativeUsageGaps: sum('nativeUsageGaps'),
@@ -590,9 +623,10 @@ export async function audit(locations, repo, since, until, options = {}) {
       reasons: coverageReasons,
     },
     taskCoverage: {
-      scope: options.sessionId ? 'single-session' : 'selected-sessions',
+      scope: options.turnIdsBySession ? 'selected-turns' : options.sessionId ? 'single-session' : 'selected-sessions',
       relatedSessions: 'unverified',
     },
+    ...(options.expectedParents && { unverifiedLineage }),
     tokens, models: breakdown('models'), reasoningEfforts: breakdown('reasoningEfforts'),
     context: { windows: [...new Set(matched.flatMap(item => [...item.context.windows]))].sort((a, b) => a - b),
       samples: context.reduce((n, item) => n + item.context.samples, 0),

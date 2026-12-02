@@ -2,7 +2,7 @@
 import * as fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assert, gitRoot, info, json, LOCK, output, RECEIPT, run, TRANSACTION, transaction, transactionConflict, writeJSON } from '../lib/core.mjs';
+import { assert, CHECKPOINT_DIRECTORY, gitRoot, info, json, LOCK, output, RECEIPT, run, TRANSACTION, transaction, transactionConflict, writeJSON } from '../lib/core.mjs';
 import { inspectWorkflow, prepareWorkflow, verifyStructure } from '../lib/workflow.mjs';
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -18,7 +18,8 @@ Run in the product directory.
   update --workflow      Update only the workflow
   update --skills        Update only the managed skills
   restore                Restore managed skills from the committed product lock
-  validate               Check the installed workflow and managed skills`;
+  validate               Check the installed workflow and managed skills
+  pilot <command>        Use the execution harness with JSON stdin`;
 
 function prepareTransactionIgnore(root, staging) {
   const target = '.gitignore';
@@ -39,13 +40,17 @@ function prepareTransactionIgnore(root, staging) {
 async function main([command, ...flags]) {
   if (!command || ['--help', '-h'].includes(command)) return console.log(usage);
   if (command === '--version') return console.log(version);
+  const [major, minor] = process.versions.node.split('.').map(Number);
+  assert(major > 22 || (major === 22 && minor >= 20), 'Node.js 22.20 or newer is required.');
+  const root = fs.realpathSync(process.cwd());
+  if (command === 'pilot') {
+    const { pilotCommand } = await import('../pilot/lib/commands.mjs');
+    return console.log(JSON.stringify(await pilotCommand(root, flags)));
+  }
   assert(['init', 'adopt', 'update', 'restore', 'validate'].includes(command) &&
     (flags.length === 0 || (flags.length === 1 &&
       ((['init', 'adopt', 'update'].includes(command) && flags[0] === '--workflow') ||
         (command === 'update' && flags[0] === '--skills')))), usage);
-  assert(Number(process.versions.node.split('.')[0]) > 22 || /^22\.(?:2\d|[3-9]\d)\./.test(process.versions.node),
-    'Node.js 22.20 or newer is required.');
-  const root = fs.realpathSync(process.cwd());
   const git = gitRoot(root);
   assert(!git || git === root, 'Run this command at the independent product repository root.');
   const staging = path.join(root, TRANSACTION);
@@ -69,6 +74,10 @@ async function main([command, ...flags]) {
   // The transaction owns only its staging directory until the candidate has been verified.
   await transaction(root, async (staging, publish) => {
     const changes = updateWorkflow ? prepareWorkflow(workflow, current, staging, version, withoutSkills) : [];
+    if (changes.length) {
+      assert(!info(path.join(root, CHECKPOINT_DIRECTORY)),
+        'An execution checkpoint already exists. Reconcile it with the owner before replacing the workflow.');
+    }
     const integration = path.join(updateWorkflow ? workflow : path.join(root, 'workflow'), 'integrations');
     let skills;
     if (updateSkills || (workflowOnly && current.receipt && !withoutSkills)) {

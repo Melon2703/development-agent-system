@@ -1,0 +1,151 @@
+{
+  "stage": "foundations",
+  "version": 2,
+  "sourceSha256": "0edd72b051252df778fd99311d93680a415812565ef7c95c07db39460ad4ba24",
+  "profiles": {
+    "design": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "visual-brief",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "runtime": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "visual-brief",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "runtime-approval",
+          "readiness": "approved"
+        }
+      ]
+    ]
+  },
+  "methods": [],
+  "outputs": [
+    "foundation-set",
+    "visual-question"
+  ],
+  "facts": [
+    "figma"
+  ],
+  "conditionalInputs": {},
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "components_pending",
+      "on": "ready",
+      "destination": "components",
+      "line": 40,
+      "source": "| Ready foundation coverage and planned components still unchecked or incomplete | [Components](components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "foundation-set"
+      ]
+    },
+    {
+      "code": "assembly_ready",
+      "on": "ready",
+      "destination": "construct-experience",
+      "line": 41,
+      "source": "| Ready foundation and component coverage for the approved assembly | [Construct experience](construct-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "foundation-set"
+      ]
+    },
+    {
+      "code": "mechanical_correction",
+      "on": "result",
+      "destination": "foundations",
+      "line": 42,
+      "source": "| Mechanical correction within the current visual brief | [Foundations](foundations.md) |",
+      "handoff": "same_stage_feedback",
+      "outputs": []
+    },
+    {
+      "code": "calibration_approved",
+      "on": "accept",
+      "destination": "visual-exploration",
+      "line": 43,
+      "source": "| Owner approves a visual calibration question requiring comparison | [Visual exploration](visual-exploration.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "visual-question"
+      ]
+    },
+    {
+      "code": "principles_challenged",
+      "on": "result",
+      "destination": "visual-direction",
+      "line": 44,
+      "source": "| Evidence challenges visual principles | [Visual direction](visual-direction.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "behavior_challenged",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 45,
+      "source": "| Evidence challenges approved behavior | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "value_challenged",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 46,
+      "source": "| Evidence challenges product value or target | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 47,
+      "source": "| Shared conflict, access, or required approval unresolved | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

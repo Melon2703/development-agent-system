@@ -1,8 +1,8 @@
 {
   "cliPackage": "skills@1.9.0",
   "clients": {
-    "codex": "project discovery via .agents/skills",
-    "work": "explicit read of the installed SKILL.md when its method and dependencies fit"
+    "codex": "project-local originals in .agents/skills with native invocation where required",
+    "work": "direct read of linked originals where permitted, with compatible native invocation where required"
   },
   "providers": {
     "mattpocock/skills": {
@@ -25,7 +25,7 @@
       "license": "licenses/addyosmani.txt",
       "skills": {
         "api-and-interface-design": {"path": "skills/api-and-interface-design"},
-        "browser-testing-with-devtools": {"path": "skills/browser-testing-with-devtools", "optionalTool": "isolated Chrome DevTools MCP"}
+        "browser-testing-with-devtools": {"path": "skills/browser-testing-with-devtools"}
       }
     }
   },

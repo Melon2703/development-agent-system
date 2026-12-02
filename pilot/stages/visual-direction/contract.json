@@ -1,0 +1,138 @@
+{
+  "stage": "visual-direction",
+  "version": 2,
+  "sourceSha256": "623f03f14ba779a9ae6a2880d96bb85ad2a54f2280d1e62144f346e3cb51c25d",
+  "profiles": {
+    "principles": [
+      [
+        {
+          "kind": "product-brief",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "ux-spec",
+          "readiness": "approved"
+        }
+      ]
+    ]
+  },
+  "methods": [
+    {
+      "id": "grilling",
+      "path": "../../../.agents/skills/grilling/SKILL.md",
+      "trigger": "materialDecision"
+    }
+  ],
+  "outputs": [
+    "visual-brief",
+    "visual-question"
+  ],
+  "facts": [
+    "materialDecision"
+  ],
+  "conditionalInputs": {},
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "plan_ready",
+      "on": "accept",
+      "destination": "work-scope",
+      "line": 39,
+      "source": "| Greenfield visual brief approved and initial engineering plan ready with required decisions accepted | [Work scope](work-scope.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "visual-brief"
+      ]
+    },
+    {
+      "code": "plan_needed",
+      "on": "accept",
+      "destination": "engineering-contracts",
+      "line": 40,
+      "source": "| Greenfield visual brief approved and initial plan needs producing or revision | [Engineering contracts](engineering-contracts.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "visual-brief"
+      ]
+    },
+    {
+      "code": "ordered_review",
+      "on": "ready",
+      "destination": "work-scope",
+      "line": 41,
+      "source": "| Current visual and initial technical proposals ready for one ordered review, and a required decision is open | [Work scope](work-scope.md) draft review mode |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "visual-brief"
+      ]
+    },
+    {
+      "code": "existing_feature",
+      "on": "accept",
+      "destination": "feature-intake",
+      "line": 42,
+      "source": "| Existing-product visual brief approved | [Feature intake](feature-intake.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "visual-brief"
+      ]
+    },
+    {
+      "code": "exploration_approved",
+      "on": "accept",
+      "destination": "visual-exploration",
+      "line": 43,
+      "source": "| Owner approves an open visual question whose resolution needs comparison | [Visual exploration](visual-exploration.md) early direction mode |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "visual-question"
+      ]
+    },
+    {
+      "code": "refinement_requested",
+      "on": "revise",
+      "destination": "visual-direction",
+      "line": 44,
+      "source": "| Owner requests refinement with available evidence | [Visual direction](visual-direction.md) |",
+      "handoff": "owner_feedback",
+      "outputs": []
+    },
+    {
+      "code": "value_challenged",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 45,
+      "source": "| Evidence challenges positioning or value | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "behavior_challenged",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 46,
+      "source": "| Evidence challenges approved behavior | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 47,
+      "source": "| Required approval or evidence unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

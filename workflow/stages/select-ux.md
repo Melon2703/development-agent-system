@@ -11,13 +11,13 @@ Choose the UX behavior before foundations and components constrain the explorati
 
 ## Preconditions and policies
 
-The comparison matches the current decision and its conditions. Apply [context and task briefs](../policies/context-and-task.md) and [artifact state](../policies/artifact-state.md).
+The comparison matches the current decision and its conditions. Apply [context and task briefs](../policies/context-and-task.md) and [artifact state](../policies/artifact-state.md). Before resolving a material open choice, read and execute [grilling](../../.agents/skills/grilling/SKILL.md) under the [shared decision triggers](../integrations/methods.md#product-decisions).
 
 ## Procedure
 
 1. Judge the intended difference using comprehension, efficiency, discoverability, accessibility, responsive behavior, product fit, and feasibility as applicable.
-2. Select a hypothesis and record why. Cite the comparison and its conditions as historical evidence. Use the invariant behavior as the current binding input. Mark rejected alternatives exploratory.
-3. Update the canonical flow with the selected behavior. If selection revises the invariant rules that the comparison relied on, return to UX definition with the evidence.
+2. Use the comparison in the applicable owner decision procedure. Record the owner’s selection or deferral against that exact evidence. Keep rejected alternatives exploratory.
+3. If selection changes the comparison's invariant rules, return to UX definition with the evidence. Otherwise update the canonical flow with the selected behavior.
 4. Check whether the choice changes visual assumptions, work scope, or pending contracts. Reassess affected artifacts.
 
 ## Outputs
@@ -37,11 +37,15 @@ When evidence is insufficient, stop dependent work and request a better comparis
 
 | Outcome | Destination |
 | --- | --- |
-| Approved, runtime-first, scope and visual principles still fit and runtime evidence is needed | [Construct experience](construct-experience.md) for runtime evidence |
-| Approved, design-first, scope and visual principles still fit | [Work scope](work-scope.md) to apply its design-first route with the current selection |
-| Approved, runtime-first, reusable runtime approval still applies | [Work scope](work-scope.md) to apply its route for existing approval |
-| Choice changes visual assumptions or in/out-of-scope work | [Visual direction](visual-direction.md) or [Work scope](work-scope.md), according to what changed |
-| Selection unblocks a contract | [Engineering contracts](engineering-contracts.md) for that boundary |
-| Better interaction evidence needed | [Compare UX](compare-ux.md), with revised criteria or medium approved through [Work scope](work-scope.md) if applicable |
-| Hypotheses fail on product or UX grounds | [Product framing](product-framing.md) or [UX definition](ux-definition.md) |
-| Approval unavailable or work declined | [Blocked](../README.md#blocked) or [Complete](../README.md#complete) |
+| Selection approved, runtime-first, scope and principles still fit, and a runtime must be built | [Construct experience](construct-experience.md) |
+| Selection approved, design-first, and scope and principles still fit | [Work scope](work-scope.md) |
+| Selection approved, runtime-first, and existing runtime evidence or approval is reusable | [Work scope](work-scope.md) recheck its coverage |
+| Selection changes consequential visual assumptions | [Visual direction](visual-direction.md) |
+| Selection or additional comparison changes approved scope, criteria or medium | [Work scope](work-scope.md) |
+| Selected behavior supplies a deferred contract's missing input | [Engineering contracts](engineering-contracts.md) |
+| Comparison insufficient and current criteria and medium still fit | [Compare UX](compare-ux.md) |
+| Hypotheses fail on product value or target | [Product framing](product-framing.md) |
+| Hypotheses fail on behavior with product intent intact | [UX definition](ux-definition.md) |
+| Owner selection changes the invariant behavior the comparison relied on | [UX definition](ux-definition.md) with the affected rules |
+| Required selection unavailable | [Blocked](../README.md#blocked) |
+| Owner declines further work | [Complete](../README.md#complete) declined |

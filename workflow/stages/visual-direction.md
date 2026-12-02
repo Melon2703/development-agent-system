@@ -7,7 +7,7 @@ Define visual principles that guide design decisions and leave room for the firs
 ## Inputs
 
 - **Required** Approved `product-brief` and `ux-spec` relevant to visual direction.
-- **Optional** `selected-ux`, brand and accessibility constraints, visual references, existing foundations, and evidence from design or runtime review.
+- **Optional** `selected-ux`, `visual-study`, brand and accessibility constraints, visual references, existing foundations, and evidence from design or runtime review.
 
 ## Preconditions and policies
 
@@ -15,13 +15,14 @@ Identify the intended character and affected surfaces. Apply [context and task b
 
 ## Procedure
 
-1. Translate positioning into visual choices for hierarchy, typography, semantic color and contrast, density, spacing, radii, elevation, imagery, iconography, motion, and responsive behavior as applicable.
-2. Include actionable constraints and visual anti-patterns. For instance, keep primary actions legible over image-heavy content.
-3. Note questions that require concrete visual evidence. Leave detailed tokens provisional until needed by the experience.
+1. Review approved product and UX intent, existing visual references and constraints. When a consequential decision is reopened, read and execute [grilling](../../.agents/skills/grilling/SKILL.md) under the [shared decision triggers](../integrations/methods.md#product-decisions).
+2. Discuss distinct directions, references, trade-offs and your recommendation with the owner when visual identity or a material principle is open. Use the required interview when it applies. If discussion and references cannot resolve the choice, obtain approval of a `visual-question` with fixed constraints, surface, medium and criteria.
+3. Use any returned study as evidence for the owner’s direction decision. Record the decision and translate it into actionable principles for hierarchy, typography, contrast, density, imagery, motion and responsive behavior as applicable. Keep detailed tokens provisional until needed.
 
 ## Outputs
 
-- `visual-brief` — Approved visual principles, constraints, and open visual questions.
+- `visual-brief` — Approved visual principles, constraints, and any remaining questions outside the approved decision.
+- `visual-question` — Owner-approved open creative question and evidence brief when early exploration is needed.
 
 ## Acceptance and approval
 
@@ -35,9 +36,12 @@ Pause work affected by unsettled visual principles. Engineering can proceed agai
 
 | Outcome | Destination |
 | --- | --- |
-| Greenfield visual brief approved, including any open questions | [Work scope](work-scope.md) once the initial technical plan is ready and its required decisions are accepted |
-| Greenfield direction and initial technical proposals have current evidence for one ordered review | [Work scope](work-scope.md) in draft review mode |
-| Existing-product visual brief approved | [Feature intake](feature-intake.md) to reassess scope and reuse |
-| Principles need refinement | [Visual direction](visual-direction.md) |
-| Positioning or UX changed | [Product framing](product-framing.md) for value or positioning, [UX definition](ux-definition.md) for behavior |
-| Approval or evidence unavailable | [Blocked](../README.md#blocked) |
+| Greenfield visual brief approved and initial engineering plan ready with required decisions accepted | [Work scope](work-scope.md) |
+| Greenfield visual brief approved and initial plan needs producing or revision | [Engineering contracts](engineering-contracts.md) |
+| Current visual and initial technical proposals ready for one ordered review, and a required decision is open | [Work scope](work-scope.md) draft review mode |
+| Existing-product visual brief approved | [Feature intake](feature-intake.md) |
+| Owner approves an open visual question whose resolution needs comparison | [Visual exploration](visual-exploration.md) early direction mode |
+| Owner requests refinement with available evidence | [Visual direction](visual-direction.md) |
+| Evidence challenges positioning or value | [Product framing](product-framing.md) |
+| Evidence challenges approved behavior | [UX definition](ux-definition.md) |
+| Required approval or evidence unavailable | [Blocked](../README.md#blocked) |

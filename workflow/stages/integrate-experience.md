@@ -20,10 +20,12 @@ Identify each real or fixture dependency and the owner of the final join. Apply 
 
 ## Procedure
 
-1. Inspect exact UX, design, code and contract references for the assigned scope. Use the project’s design-to-code tooling or the applicable [design implementation integration](../integrations/figma.md#design-to-code) and follow the relevant [engineering method](../integrations/methods.md#implementation-and-debugging).
-2. Implement incrementally in production architecture, including agreed state transitions, responsive behavior, accessibility, and failure and recovery paths. Document any temporary fixtures and exercise the affected states.
-3. Join actual dependencies as their outputs become ready. Check compatible inputs, contract versions, agreed production behavior, and smoke tests on the joined candidate.
-4. With the first runnable increment, run and document the applicable [product harness](../policies/verification.md#product-harness). Record exact candidate and dependency revisions, incremental evidence, remaining release checks, and design drift observations.
+1. Inspect exact UX, design, code and contract references. For approved Figma input, invoke the client-managed `figma-design-to-code` before `get_design_context` under the [Figma method binding](../integrations/methods.md#figma-methods). For runtime-only work, use its exact approved reference and applicable [browser checks](../integrations/methods.md#browser-testing).
+2. Read and execute [diagnosing-bugs](../../.agents/skills/diagnosing-bugs/SKILL.md) before investigating a reported failure with unresolved cause. Read and apply [browser-testing-with-devtools](../../.agents/skills/browser-testing-with-devtools/SKILL.md) for applicable [browser diagnostics or runtime verification](../integrations/methods.md#browser-testing), including required pre-change observations.
+3. Before non-trivial production behavior or a reproducible regression fix, including at the join, read and execute [tdd](../../.agents/skills/tdd/SKILL.md). Use its required Skill mechanism for [codebase-design](../../.agents/skills/codebase-design/SKILL.md) when the interface is open. Record [required method evidence](../integrations/methods.md#implementation-and-debugging).
+4. Implement incrementally in production architecture, including agreed state transitions, responsive behavior, accessibility, and failure and recovery paths. Document any temporary fixtures and exercise the affected states.
+5. Join actual dependencies and smoke-test their exact versions against the approved contracts. Run required browser verification under the bound method. On a provisional join, record evidence for its approved validation question. After stabilization, join the approved stable assets and repeat affected checks.
+6. With the first runnable increment, run and document the applicable [product harness](../policies/verification.md#product-harness). Record exact candidate and dependency revisions, incremental evidence, remaining release checks, and design drift observations.
 
 ## Outputs
 
@@ -43,13 +45,18 @@ Finish in-contract fixture work when useful. Pause final integration if real dep
 
 | Outcome | Destination |
 | --- | --- |
-| Routine change ready with scoped checks | [Verify release](verify-release.md) using the applicable risk and authority |
-| Routine work reveals a consequential change or lacks prior authorization | [Feature intake](feature-intake.md) to revise scope and route the decision, or [Blocked](../README.md#blocked) while authorization is unavailable |
-| Joined provisional runtime available under the validation-only authorization | [Validate experience](validate-experience.md) for the scoped question |
-| Real candidate assembled | [Verify release](verify-release.md), or [Validate experience](validate-experience.md) first when product evidence depends on the candidate |
-| Fixture-backed implementation ready but real behavior lane pending | [Implement behavior](implement-behavior.md) for the affected lane, then [Integrate experience](integrate-experience.md) to join it |
-| Local code or integration defect | [Integrate experience](integrate-experience.md), or [Implement behavior](implement-behavior.md) if confined to that lane |
-| Required interface, architecture, or UX no longer holds | [Engineering contracts](engineering-contracts.md) or [UX definition](ux-definition.md), according to the affected decision |
-| Missing reusable system coverage | [Components](components.md) for provisional coverage, [Stabilize system](stabilize-system.md) when its inputs are ready, or [Work scope](work-scope.md) if the shared change requires scope approval |
-| Runtime and approved design differ and the correct intent is unclear | [Reconcile design and code](reconcile-design-code.md) |
-| Unavailable dependency, approval, or runtime | [Blocked](../README.md#blocked) |
+| Routine candidate ready with scoped checks and no earlier evidence dependency | [Verify release](verify-release.md) |
+| Routine work exposes consequential change requiring revised intent or scope | [Feature intake](feature-intake.md) |
+| Authorized provisional join produced the scoped runtime evidence | [Validate experience](validate-experience.md) |
+| Ready real candidate is required for pending product evidence | [Validate experience](validate-experience.md) |
+| Real candidate ready and no product evidence must precede verification | [Verify release](verify-release.md) |
+| Fixture-backed unit awaits a separate contract-bound behavior build | [Implement behavior](implement-behavior.md) join when the real build is ready |
+| Local assembly or production UI defect within approved intent | [Integrate experience](integrate-experience.md) |
+| Defect confined to an independent behavior unit | [Implement behavior](implement-behavior.md) |
+| Interface, architecture or test seam needs a decision | [Engineering contracts](engineering-contracts.md) |
+| Evidence challenges approved behavior | [UX definition](ux-definition.md) |
+| Provisional component coverage missing with foundations ready | [Components](components.md) |
+| Required stable coverage missing with stabilization inputs ready | [Stabilize system](stabilize-system.md) |
+| Shared-system change lacks approved scope | [Work scope](work-scope.md) |
+| Design and runtime diverge and intent or correction is unclear | [Reconcile design and code](reconcile-design-code.md) |
+| Required authorization, dependency, access or runtime unavailable | [Blocked](../README.md#blocked) |

@@ -15,7 +15,7 @@ Scope work to normalizing the selected direction. Apply [context and task briefs
 
 ## Procedure
 
-1. Normalize exploratory structures in the project’s design source using its tools or the applicable [canvas integration](../integrations/figma.md#canvas-and-libraries). Keep intentional visual differentiation, editable layout and coherent system usage.
+1. Normalize exploratory structures in the project’s design source. For Figma edits, use `figma-use` and `figma-generate-design` for visible changes. Follow the [Figma operation rules](../integrations/methods.md#figma-methods) for exact-node evidence and authoring. Keep intentional visual differentiation, editable layout and coherent system usage.
 2. Check component reuse, semantic design tokens, editable responsive layout, useful names, and required states against the approved scope. Apply the [tool-specific acceptance criteria](../integrations/figma.md#canvas-and-libraries) when using that integration. Annotate behavior only where the references leave it unclear.
 3. Compare with the selected direction. Record gaps and [bind the exact reviewed design](../policies/artifact-state.md#revision-binding) for downstream work. Keep new shared patterns provisional and bring material differences to the human.
 
@@ -35,10 +35,14 @@ Pause if normalization changes the approved design intent or requires an unappro
 
 | Outcome | Destination |
 | --- | --- |
-| Greenfield design approved | [Validate experience](validate-experience.md). A separately bounded UI unit may begin in [Integrate experience](integrate-experience.md) if its actual production inputs are ready |
-| Existing design approved | [Validate experience](validate-experience.md) for required product evidence, [Stabilize system](stabilize-system.md) for required shared changes, or [Integrate experience](integrate-experience.md) when its actual inputs are ready |
-| Approved design fulfills the current design-only assignment | [Complete](../README.md#complete) for that assignment, with any follow-on work recorded separately |
-| Only local normalization remains | [Prepare design](prepare-design.md) |
-| Selected treatment cannot be expressed with current system | [Foundations](foundations.md) or [Components](components.md) for provisional work, [Stabilize system](stabilize-system.md) for an agreed stable-system repair |
-| Material visual or behavioral change needed | [Review experience](review-experience.md) for a revised candidate or [UX definition](ux-definition.md) for changed behavior |
-| Input, access, or design approval unavailable | [Blocked](../README.md#blocked) |
+| Approved design and pending required validation has ready inputs | [Validate experience](validate-experience.md) |
+| Approved design and accepted required evidence support pending shared-system work | [Stabilize system](stabilize-system.md) |
+| Approved design and all applicable start inputs for a production unit ready | [Integrate experience](integrate-experience.md) |
+| Approved design fulfills the current design-only assignment | [Complete](../README.md#complete) record follow-up separately |
+| Only mechanical normalization remains | [Prepare design](prepare-design.md) |
+| Selected treatment needs provisional foundation coverage | [Foundations](foundations.md) |
+| Selected treatment needs provisional component coverage and foundations fit | [Components](components.md) |
+| Selected treatment needs an agreed stable-system repair | [Stabilize system](stabilize-system.md) |
+| Current reviewable candidate needs a new visual treatment decision | [Review experience](review-experience.md) |
+| Normalization exposes a needed behavior change | [UX definition](ux-definition.md) |
+| Required input, access or design approval unavailable | [Blocked](../README.md#blocked) |

@@ -1,0 +1,196 @@
+{
+  "stage": "maintenance",
+  "version": 2,
+  "sourceSha256": "2f23b527f69683087d0b18a1b07fb8027c311c87e4fc187f11159f2e6f8b76f5",
+  "profiles": {
+    "maintenance": [
+      [
+        {
+          "kind": "maintenance-input",
+          "readiness": "ready"
+        },
+        {
+          "kind": "requested-change",
+          "readiness": "ready"
+        },
+        {
+          "kind": "accepted-finding",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "methods": [
+    {
+      "id": "diagnosing-bugs",
+      "path": "../../../.agents/skills/diagnosing-bugs/SKILL.md",
+      "trigger": "unresolvedFailure"
+    },
+    {
+      "id": "browser-testing-with-devtools",
+      "path": "../../../.agents/skills/browser-testing-with-devtools/SKILL.md",
+      "trigger": "devtools"
+    }
+  ],
+  "outputs": [
+    "maintenance-report"
+  ],
+  "facts": [
+    "unresolvedFailure",
+    "devtools",
+    "materialDecision"
+  ],
+  "conditionalInputs": {},
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "verified_closeout",
+      "on": "ready",
+      "destination": "complete",
+      "line": 39,
+      "source": "| No material issue, or bounded documentation fixes verified | [Complete](../README.md#complete) |",
+      "handoff": "close_assignment",
+      "outputs": [
+        "maintenance-report"
+      ]
+    },
+    {
+      "code": "repair_outside_scope",
+      "on": "ready",
+      "destination": "complete",
+      "line": 40,
+      "source": "| Assigned diagnosis or evidence is complete and repair is outside scope | [Complete](../README.md#complete) record the proposed repair |",
+      "handoff": "close_assignment",
+      "outputs": [
+        "maintenance-report"
+      ]
+    },
+    {
+      "code": "value_challenged",
+      "on": "ready",
+      "destination": "product-framing",
+      "line": 41,
+      "source": "| Evidence challenges product problem or value | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "maintenance-report"
+      ]
+    },
+    {
+      "code": "behavior_challenged",
+      "on": "ready",
+      "destination": "ux-definition",
+      "line": 42,
+      "source": "| Evidence challenges UX or an approved business rule | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "maintenance-report"
+      ]
+    },
+    {
+      "code": "principles_challenged",
+      "on": "ready",
+      "destination": "visual-direction",
+      "line": 43,
+      "source": "| Evidence challenges a visual principle | [Visual direction](visual-direction.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "maintenance-report"
+      ]
+    },
+    {
+      "code": "stable_asset_defect",
+      "on": "ready",
+      "destination": "stabilize-system",
+      "line": 44,
+      "source": "| Scoped finding identifies a stable system defect | [Stabilize system](stabilize-system.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "maintenance-report"
+      ]
+    },
+    {
+      "code": "unit_defect",
+      "on": "ready",
+      "destination": "implement-behavior",
+      "line": 45,
+      "source": "| Scoped code defect or refactor belongs to a ready contract-bound unit | [Implement behavior](implement-behavior.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "maintenance-report"
+      ]
+    },
+    {
+      "code": "local_defect",
+      "on": "ready",
+      "destination": "integrate-experience",
+      "line": 46,
+      "source": "| Scoped local or joined candidate needs a known code correction | [Integrate experience](integrate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "maintenance-report"
+      ]
+    },
+    {
+      "code": "mapping_gap",
+      "on": "ready",
+      "destination": "connect-components",
+      "line": 47,
+      "source": "| Mapping stale or missing for eligible stable counterparts | [Connect components](connect-components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "maintenance-report"
+      ]
+    },
+    {
+      "code": "intent_unclear",
+      "on": "ready",
+      "destination": "reconcile-design-code",
+      "line": 48,
+      "source": "| Design and runtime differ and intent or correction is unclear | [Reconcile design and code](reconcile-design-code.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "maintenance-report"
+      ]
+    },
+    {
+      "code": "repair_scope_needed",
+      "on": "ready",
+      "destination": "work-scope",
+      "line": 49,
+      "source": "| Bounded technical finding needs repair scope | [Work scope](work-scope.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "maintenance-report"
+      ]
+    },
+    {
+      "code": "user_facing_triage",
+      "on": "ready",
+      "destination": "feature-intake",
+      "line": 50,
+      "source": "| User-facing repair still needs triage or intent | [Feature intake](feature-intake.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "maintenance-report"
+      ]
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 51,
+      "source": "| Required evidence, owner or access unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

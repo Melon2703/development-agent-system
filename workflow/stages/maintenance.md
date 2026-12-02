@@ -15,10 +15,10 @@ Bound the audit or investigation. Apply [context and task briefs](../policies/co
 
 ## Procedure
 
-1. Gather relevant user evidence such as interviews, usability observations, analytics, support feedback, recordings, or repeated failures. Keep evidence sources identifiable.
+1. Identify diagnostic authority, scope and evidence. Read and execute [diagnosing-bugs](../../.agents/skills/diagnosing-bugs/SKILL.md) before probing a reported failure or performance regression with unresolved cause. When the symptom requires browser observations, read and apply [browser-testing-with-devtools](../../.agents/skills/browser-testing-with-devtools/SKILL.md) during diagnosis. [Record the cause and closeout disposition](../integrations/methods.md#implementation-and-debugging).
 2. Check the affected area. In design assets, look for unused variables, detached instances, overrides, duplicates, obsolete components, and inconsistent naming. In code, look for duplicate primitives, arbitrary tokens, obsolete abstractions, and recurring patterns. Cross-check mappings, component APIs, tokens, and missing states. Find stale or duplicated documentation.
-3. Use [targeted debugging](../integrations/methods.md#implementation-and-debugging) for actual execution defects. Classify findings as product, UX or business rule, visual direction, shared-system, code, mapping, documentation, or unclear drift. Document the evidence, impact and owner. Apply invalidation if the finding materially challenges an approved decision.
-4. Resolve routine documentation fixes within assigned bounds. For other work, use or obtain the smallest approved scope. Prefer repeatable deterministic checks for recurring audits.
+3. Classify findings as product, UX or business rule, visual direction, shared-system, code, mapping, documentation, or unclear drift. Carry the diagnostic feedback loop, cause and required fix checks into the repair. Document the evidence, impact and owner. Apply invalidation if the finding materially challenges an approved decision.
+4. Resolve routine documentation fixes within assigned bounds. For other work, use or obtain the smallest approved scope. Use [scoped regression checks](../policies/context-and-task.md#durable-learning) for fixes that need them. Prefer repeatable deterministic checks for recurring audits.
 
 ## Outputs
 
@@ -36,11 +36,16 @@ Do not modify shared sources while the correct intent is in dispute. Design, cod
 
 | Outcome | Destination |
 | --- | --- |
-| No material issue, or bounded documentation fixes checked | [Complete](../README.md#complete) for this assignment |
-| Product problem, UX or business rule, or visual principle challenged | [Product framing](product-framing.md), [UX definition](ux-definition.md), or [Visual direction](visual-direction.md), with evidence |
-| Stable system defect | [Stabilize system](stabilize-system.md) |
-| Known code defect or technical debt | [Implement behavior](implement-behavior.md) for a contract-bound unit, or [Integrate experience](integrate-experience.md) for a local or joined candidate, then verify |
-| Stale or missing mappings for stable counterparts | [Connect components](connect-components.md) |
-| Design and runtime disagree about intended behavior or visual result | [Reconcile design and code](reconcile-design-code.md) |
-| Repair or investigation lacks approved scope | [Work scope](work-scope.md) for a bounded task, or [Feature intake](feature-intake.md) for a user-facing change |
-| Required evidence, owner, or access unavailable | [Blocked](../README.md#blocked) |
+| No material issue, or bounded documentation fixes verified | [Complete](../README.md#complete) |
+| Assigned diagnosis or evidence is complete and repair is outside scope | [Complete](../README.md#complete) record the proposed repair |
+| Evidence challenges product problem or value | [Product framing](product-framing.md) |
+| Evidence challenges UX or an approved business rule | [UX definition](ux-definition.md) |
+| Evidence challenges a visual principle | [Visual direction](visual-direction.md) |
+| Scoped finding identifies a stable system defect | [Stabilize system](stabilize-system.md) |
+| Scoped code defect or refactor belongs to a ready contract-bound unit | [Implement behavior](implement-behavior.md) |
+| Scoped local or joined candidate needs a known code correction | [Integrate experience](integrate-experience.md) |
+| Mapping stale or missing for eligible stable counterparts | [Connect components](connect-components.md) |
+| Design and runtime differ and intent or correction is unclear | [Reconcile design and code](reconcile-design-code.md) |
+| Bounded technical finding needs repair scope | [Work scope](work-scope.md) |
+| User-facing repair still needs triage or intent | [Feature intake](feature-intake.md) |
+| Required evidence, owner or access unavailable | [Blocked](../README.md#blocked) |

@@ -1,0 +1,106 @@
+{
+  "stage": "compare-ux",
+  "version": 2,
+  "sourceSha256": "3d4a23127b5b690c8e542214b6f03f8d63161464358000e74d120f8220636c5e",
+  "profiles": {
+    "comparison": [
+      [
+        {
+          "kind": "ux-spec",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ]
+    ]
+  },
+  "methods": [],
+  "outputs": [
+    "ux-comparison"
+  ],
+  "facts": [
+    "figma"
+  ],
+  "conditionalInputs": {},
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "matched_comparison",
+      "on": "ready",
+      "destination": "select-ux",
+      "line": 39,
+      "source": "| Current matched comparison ready for owner selection | [Select UX](select-ux.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "ux-comparison"
+      ],
+      "figmaReview": true
+    },
+    {
+      "code": "reasoning_sufficient",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 40,
+      "source": "| Reasoning resolves the question before artifacts are needed | [UX definition](ux-definition.md) for the owner’s decision |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "revise_hypotheses",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 41,
+      "source": "| Hypotheses need revision before they can be compared | [UX definition](ux-definition.md) with the ambiguity |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "value_challenged",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 42,
+      "source": "| Evidence challenges the product problem or value | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "behavior_challenged",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 43,
+      "source": "| Evidence challenges the underlying behavior assumptions | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "criteria_changed",
+      "on": "result",
+      "destination": "blocked",
+      "line": 44,
+      "source": "| Approved criteria or medium no longer fit unchanged hypotheses | [Blocked](../README.md#blocked) pending a revised work scope |",
+      "handoff": "record_blocker",
+      "outputs": []
+    },
+    {
+      "code": "evidence_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 45,
+      "source": "| Required evidence or tool unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

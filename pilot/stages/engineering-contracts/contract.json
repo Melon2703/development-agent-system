@@ -1,0 +1,242 @@
+{
+  "stage": "engineering-contracts",
+  "version": 2,
+  "sourceSha256": "2aa3cd81bc3ff7b430947e02f4603d04230b0c6ea85f4b77c06ff927affb677d",
+  "profiles": {
+    "planning": [
+      [
+        {
+          "kind": "product-brief",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "ux-spec",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "selected_contract": [
+      [
+        {
+          "kind": "product-brief",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "ux-spec",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "code_only": [
+      [
+        {
+          "kind": "technical-objective",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "behavior-basis",
+          "readiness": "approved"
+        },
+        {
+          "kind": "engineering-contract",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "assessment": [
+      [
+        {
+          "kind": "feasibility-question",
+          "readiness": "ready"
+        }
+      ],
+      [
+        {
+          "kind": "ux-spec",
+          "readiness": "draft"
+        },
+        {
+          "kind": "ux-hypothesis",
+          "readiness": "draft"
+        }
+      ]
+    ]
+  },
+  "methods": [
+    {
+      "id": "grilling",
+      "path": "../../../.agents/skills/grilling/SKILL.md",
+      "trigger": "materialDecision"
+    },
+    {
+      "id": "domain-modeling",
+      "path": "../../../.agents/skills/domain-modeling/SKILL.md",
+      "trigger": "materialDomainChange"
+    },
+    {
+      "id": "codebase-design",
+      "path": "../../../.agents/skills/codebase-design/SKILL.md",
+      "trigger": "interfaceDesign"
+    },
+    {
+      "id": "api-and-interface-design",
+      "path": "../../../.agents/skills/api-and-interface-design/SKILL.md",
+      "trigger": "publicInterface"
+    }
+  ],
+  "outputs": [
+    "engineering-plan",
+    "engineering-contract",
+    "feasibility-note"
+  ],
+  "facts": [
+    "materialDecision",
+    "materialDomainChange",
+    "interfaceDesign",
+    "publicInterface"
+  ],
+  "conditionalInputs": {},
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "plan_and_visual_ready",
+      "on": "ready",
+      "destination": "work-scope",
+      "line": 46,
+      "source": "| Greenfield plan ready with decisions accepted and visual and UX inputs approved | [Work scope](work-scope.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "engineering-plan"
+      ]
+    },
+    {
+      "code": "visual_proposal_needed",
+      "on": "ready",
+      "destination": "visual-direction",
+      "line": 47,
+      "source": "| Greenfield plan ready and visual proposal missing, or visual evidence insufficient for ordered review | [Visual direction](visual-direction.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "engineering-plan"
+      ]
+    },
+    {
+      "code": "ordered_review",
+      "on": "ready",
+      "destination": "work-scope",
+      "line": 48,
+      "source": "| Current initial technical and visual proposals ready for ordered review, and a required decision is open | [Work scope](work-scope.md) draft review mode |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "engineering-plan"
+      ]
+    },
+    {
+      "code": "independent_unit_ready",
+      "on": "ready",
+      "destination": "implement-behavior",
+      "line": 49,
+      "source": "| Ready independent contract covers an approved unit and required decisions are accepted | [Implement behavior](implement-behavior.md) |",
+      "handoff": "independent_assignment",
+      "outputs": [
+        "engineering-contract"
+      ]
+    },
+    {
+      "code": "integration_contract_ready",
+      "on": "ready",
+      "destination": "integrate-experience",
+      "line": 50,
+      "source": "| Ready UI-facing contract and remaining integration inputs current | [Integrate experience](integrate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "engineering-contract"
+      ]
+    },
+    {
+      "code": "comparison_ready",
+      "on": "result",
+      "destination": "select-ux",
+      "line": 51,
+      "source": "| Contract needs a UX selection and the scoped comparison is ready | [Select UX](select-ux.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "behavior_reasoning_needed",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 52,
+      "source": "| Contract needs behavior reasoning and no approved comparison is planned | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "feasibility_disposition",
+      "on": "ready",
+      "destination": "ux-definition",
+      "line": 53,
+      "source": "| Bounded UX feasibility assessment delivered or constraint challenges approved behavior | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "feasibility-note"
+      ]
+    },
+    {
+      "code": "scope_changed",
+      "on": "result",
+      "destination": "feature-intake",
+      "line": 54,
+      "source": "| Existing feature plan changes scope or ownership | [Feature intake](feature-intake.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "value_challenged",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 55,
+      "source": "| Evidence challenges the product problem or value | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "unresolved_rule",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 56,
+      "source": "| Contract exposes an unresolved product behavior rule | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 57,
+      "source": "| Required selection, architecture decision or access unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

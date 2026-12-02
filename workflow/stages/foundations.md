@@ -15,7 +15,7 @@ Identify the design file or shared library and who owns its changes. Apply [cont
 
 ## Procedure
 
-1. Reuse suitable foundations and draft only missing primitives. Use the project’s library tooling or the applicable [library integration](../integrations/figma.md#canvas-and-libraries).
+1. Reuse suitable foundations and draft only missing primitives. For Figma authoring, use `figma-use`, `figma-generate-design` for visible changes, and `figma-generate-library` for library work under the [Figma operation rules](../integrations/methods.md#figma-methods).
 2. Use semantic color roles and variables, essential typography, spacing, radii, elevation, grids, and responsive modes as needed. Leave unused token families, modes, and variants out.
 3. Check a small representative surface and the relevant variables and styles. Keep the specimen as evidence for experience review or any separate decision required here.
 4. Review hierarchy, density, contrast, naming, consistency, library conflicts, and missing or gratuitous primitives. Classify remaining issues as mechanical, open visual, or fundamental.
@@ -37,8 +37,11 @@ Pause dependent component work for missing coverage or an unresolved decision it
 
 | Outcome | Destination |
 | --- | --- |
-| Required foundation coverage ready for this use with applicable decisions settled | [Components](components.md) for initial component coverage or gaps, otherwise [Construct experience](construct-experience.md) for design assembly |
-| Mechanical corrections or a resolvable library conflict | [Foundations](foundations.md), edit and repeat review |
-| Genuinely open visual question | [Visual exploration](visual-exploration.md) for calibration |
-| Visual brief, UX, or product intent fails | [Visual direction](visual-direction.md), [UX definition](ux-definition.md), or [Product framing](product-framing.md), according to the decision |
-| Shared conflict, access, or approval unavailable | [Blocked](../README.md#blocked) |
+| Ready foundation coverage and planned components still unchecked or incomplete | [Components](components.md) |
+| Ready foundation and component coverage for the approved assembly | [Construct experience](construct-experience.md) |
+| Mechanical correction within the current visual brief | [Foundations](foundations.md) |
+| Owner approves a visual calibration question requiring comparison | [Visual exploration](visual-exploration.md) |
+| Evidence challenges visual principles | [Visual direction](visual-direction.md) |
+| Evidence challenges approved behavior | [UX definition](ux-definition.md) |
+| Evidence challenges product value or target | [Product framing](product-framing.md) |
+| Shared conflict, access, or required approval unresolved | [Blocked](../README.md#blocked) |

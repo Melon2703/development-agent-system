@@ -17,10 +17,10 @@ State what would uphold or invalidate each consequential assumption. Apply [cont
 
 ## Procedure
 
-1. Choose credible evidence for the question. Use clickable designs, functional prototypes, usability sessions, customer conversations, observed task failures, analytics, or dogfooding as appropriate.
+1. Choose credible evidence for the question. Use clickable designs, functional prototypes, usability sessions, customer conversations, observed task failures, analytics, or dogfooding as appropriate. When verifying a browser product or journey, read and apply [browser-testing-with-devtools](../../.agents/skills/browser-testing-with-devtools/SKILL.md) if the [DevTools trigger](../integrations/methods.md#browser-testing) holds.
 2. Observe users where feasible and identify the source and limits of every result. Synthesize observations and label AI critique separately as a source of questions to test.
 3. Record observations, confusion, supported or invalidated assumptions, and unresolved risks. Identify the smallest decision or deliverable that needs revision.
-4. Apply the evidence disposition below. If a new decision is required, present the evidence and remaining risk, or route the finding to the responsible decision stage.
+4. When observations threaten an accepted assumption or introduce a material choice, pause dependent work and bring the findings and options to the owner. Record the outcome or route it to the responsible decision stage before affected work resumes.
 
 ## Outputs
 
@@ -38,12 +38,15 @@ Pause affected work when evidence contradicts a binding decision or the decision
 
 | Outcome | Destination |
 | --- | --- |
-| Evidence accepted and scope requires an initial shared-system release or a scoped system promotion | [Stabilize system](stabilize-system.md) |
-| Evidence accepted and production integration is ready to proceed | [Integrate experience](integrate-experience.md) |
-| Evidence accepted and production candidate is assembled | [Verify release](verify-release.md) |
-| Approved evidence fulfills the current validation-only assignment | [Complete](../README.md#complete) for that assignment, with any follow-on work recorded separately |
+| Accepted evidence supplies a pending shared-system release or promotion | [Stabilize system](stabilize-system.md) |
+| Evidence accepted and a production unit still needs integration, with start inputs ready | [Integrate experience](integrate-experience.md) |
+| Evidence accepted and exact production or standalone code candidate ready | [Verify release](verify-release.md) |
+| Accepted evidence fulfills the validation-only assignment | [Complete](../README.md#complete) |
 | Product assumption fails | [Product framing](product-framing.md) |
 | UX or feasible interaction fails | [UX definition](ux-definition.md) |
-| Visual expression fails while UX holds | [Review experience](review-experience.md) with a current candidate, [Construct experience](construct-experience.md) if a candidate needs rebuilding, or [Work scope](work-scope.md) if a runtime-only reference proves insufficient |
-| Joined runtime evidence is needed before required shared-system coverage can be approved | [Integrate experience](integrate-experience.md#inputs) when the provisional validation inputs and authorization are in place, or [Blocked](../README.md#blocked) if they are unavailable |
-| More evidence is needed | [Validate experience](validate-experience.md) with a revised method, or [Blocked](../README.md#blocked) if required evidence is unavailable |
+| Visual expression fails with UX intact and a reviewable candidate | [Review experience](review-experience.md) |
+| Visual expression fails and approved scope calls for rebuilding the candidate | [Construct experience](construct-experience.md) |
+| Runtime-only reference insufficient for the intended deliverable | [Work scope](work-scope.md) |
+| Shared-system approval needs joined runtime evidence and the isolated provisional join is ready and expressly authorized | [Integrate experience](integrate-experience.md) provisional validation mode |
+| More evidence needed and revised evidence plan approved with inputs ready | [Validate experience](validate-experience.md) |
+| Required evidence, provisional join authority or owner disposition unavailable | [Blocked](../README.md#blocked) |

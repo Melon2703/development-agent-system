@@ -1,0 +1,267 @@
+{
+  "stage": "validate-experience",
+  "version": 2,
+  "sourceSha256": "17307040ed8dd4fdde11bb740989effe26649d4fc360395dd9beb2081ed227d3",
+  "profiles": {
+    "design": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "assumption-basis",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "approved-design",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "runtime": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "assumption-basis",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "runtime-approval",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "production": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "assumption-basis",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "behavior-build",
+          "readiness": "ready"
+        },
+        {
+          "kind": "production-build",
+          "readiness": "ready"
+        }
+      ]
+    ],
+    "provisional": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "assumption-basis",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "approved-design",
+          "readiness": "approved"
+        },
+        {
+          "kind": "runtime-approval",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "runtime-evidence",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "methods": [
+    {
+      "id": "browser-testing-with-devtools",
+      "path": "../../../.agents/skills/browser-testing-with-devtools/SKILL.md",
+      "trigger": "devtools"
+    }
+  ],
+  "outputs": [
+    "validation-record"
+  ],
+  "facts": [
+    "devtools",
+    "runtimeRequired"
+  ],
+  "conditionalInputs": {
+    "runtimeRequired": [
+      [
+        {
+          "kind": "runtime-evidence",
+          "readiness": "ready"
+        },
+        {
+          "kind": "runtime-approval",
+          "readiness": "approved"
+        },
+        {
+          "kind": "behavior-build",
+          "readiness": "ready"
+        },
+        {
+          "kind": "production-build",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "stabilization_evidence",
+      "on": "accept",
+      "destination": "stabilize-system",
+      "line": 41,
+      "source": "| Accepted evidence supplies a pending shared-system release or promotion | [Stabilize system](stabilize-system.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "validation-record"
+      ]
+    },
+    {
+      "code": "integration_evidence",
+      "on": "accept",
+      "destination": "integrate-experience",
+      "line": 42,
+      "source": "| Evidence accepted and a production unit still needs integration, with start inputs ready | [Integrate experience](integrate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "validation-record"
+      ]
+    },
+    {
+      "code": "release_evidence",
+      "on": "accept",
+      "destination": "verify-release",
+      "line": 43,
+      "source": "| Evidence accepted and exact production or standalone code candidate ready | [Verify release](verify-release.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "validation-record"
+      ]
+    },
+    {
+      "code": "validation_only_complete",
+      "on": "accept",
+      "destination": "complete",
+      "line": 44,
+      "source": "| Accepted evidence fulfills the validation-only assignment | [Complete](../README.md#complete) |",
+      "handoff": "close_assignment",
+      "outputs": [
+        "validation-record"
+      ]
+    },
+    {
+      "code": "assumption_failed",
+      "on": "result",
+      "destination": "product-framing",
+      "line": 45,
+      "source": "| Product assumption fails | [Product framing](product-framing.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "interaction_failed",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 46,
+      "source": "| UX or feasible interaction fails | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "expression_failed_candidate_ready",
+      "on": "result",
+      "destination": "review-experience",
+      "line": 47,
+      "source": "| Visual expression fails with UX intact and a reviewable candidate | [Review experience](review-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [],
+      "figmaReview": true
+    },
+    {
+      "code": "expression_failed_rebuild",
+      "on": "result",
+      "destination": "construct-experience",
+      "line": 48,
+      "source": "| Visual expression fails and approved scope calls for rebuilding the candidate | [Construct experience](construct-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "runtime_reference_insufficient",
+      "on": "result",
+      "destination": "work-scope",
+      "line": 49,
+      "source": "| Runtime-only reference insufficient for the intended deliverable | [Work scope](work-scope.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "provisional_join_authorized",
+      "on": "result",
+      "destination": "integrate-experience",
+      "line": 50,
+      "source": "| Shared-system approval needs joined runtime evidence and the isolated provisional join is ready and expressly authorized | [Integrate experience](integrate-experience.md) provisional validation mode |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "revised_evidence_plan",
+      "on": "accept",
+      "destination": "validate-experience",
+      "line": 51,
+      "source": "| More evidence needed and revised evidence plan approved with inputs ready | [Validate experience](validate-experience.md) |",
+      "handoff": "same_stage_feedback",
+      "outputs": [
+        "validation-record"
+      ]
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 52,
+      "source": "| Required evidence, provisional join authority or owner disposition unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}

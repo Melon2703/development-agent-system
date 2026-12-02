@@ -1,0 +1,347 @@
+{
+  "stage": "integrate-experience",
+  "version": 2,
+  "sourceSha256": "ecd269d9681a7c621acc657319e9e922be8c5f6c3e8c24da4b8a3a3df851b4ed",
+  "profiles": {
+    "routine": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "behavior-basis",
+          "readiness": "approved"
+        },
+        {
+          "kind": "ux-spec",
+          "readiness": "approved"
+        },
+        {
+          "kind": "approved-design",
+          "readiness": "approved"
+        },
+        {
+          "kind": "runtime-approval",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "code_only": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "engineering-contract",
+          "readiness": "ready"
+        }
+      ]
+    ],
+    "design": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "approved-design",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "runtime": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "runtime-approval",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "provisional": [
+      [
+        {
+          "kind": "work-scope",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "selected-ux",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "approved-design",
+          "readiness": "approved"
+        },
+        {
+          "kind": "runtime-approval",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "provisional-join",
+          "readiness": "approved"
+        }
+      ],
+      [
+        {
+          "kind": "foundation-set",
+          "readiness": "ready"
+        }
+      ],
+      [
+        {
+          "kind": "component-set",
+          "readiness": "ready"
+        }
+      ]
+    ]
+  },
+  "methods": [
+    {
+      "id": "diagnosing-bugs",
+      "path": "../../../.agents/skills/diagnosing-bugs/SKILL.md",
+      "trigger": "unresolvedFailure"
+    },
+    {
+      "id": "browser-testing-with-devtools",
+      "path": "../../../.agents/skills/browser-testing-with-devtools/SKILL.md",
+      "trigger": "devtools"
+    },
+    {
+      "id": "tdd",
+      "path": "../../../.agents/skills/tdd/SKILL.md",
+      "trigger": "tdd"
+    },
+    {
+      "id": "codebase-design",
+      "path": "../../../.agents/skills/codebase-design/SKILL.md",
+      "trigger": "openTddSeam"
+    }
+  ],
+  "outputs": [
+    "production-build",
+    "runtime-evidence"
+  ],
+  "facts": [
+    "unresolvedFailure",
+    "devtools",
+    "tdd",
+    "openTddSeam",
+    "contractInputs",
+    "validationRequired",
+    "productionCoverage",
+    "separateBuild",
+    "designToCode"
+  ],
+  "conditionalInputs": {
+    "contractInputs": [
+      [
+        {
+          "kind": "engineering-contract",
+          "readiness": "ready"
+        }
+      ]
+    ],
+    "validationRequired": [
+      [
+        {
+          "kind": "validation-record",
+          "readiness": "approved"
+        }
+      ]
+    ],
+    "productionCoverage": [
+      [
+        {
+          "kind": "system-release",
+          "readiness": "approved"
+        }
+      ]
+    ]
+  },
+  "checks": [
+    "exact_artifacts",
+    "scoped_method_evidence",
+    "node_when_applicable"
+  ],
+  "gates": [
+    "scoped_acceptance",
+    "separate_launch_grant"
+  ],
+  "recoveryLimit": 1,
+  "routes": [
+    {
+      "code": "routine_release_ready",
+      "on": "ready",
+      "destination": "verify-release",
+      "line": 48,
+      "source": "| Routine candidate ready with scoped checks and no earlier evidence dependency | [Verify release](verify-release.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "production-build"
+      ]
+    },
+    {
+      "code": "consequential_change",
+      "on": "result",
+      "destination": "feature-intake",
+      "line": 49,
+      "source": "| Routine work exposes consequential change requiring revised intent or scope | [Feature intake](feature-intake.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "provisional_join",
+      "on": "ready",
+      "destination": "validate-experience",
+      "line": 50,
+      "source": "| Authorized provisional join produced the scoped runtime evidence | [Validate experience](validate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "runtime-evidence"
+      ]
+    },
+    {
+      "code": "product_evidence_pending",
+      "on": "ready",
+      "destination": "validate-experience",
+      "line": 51,
+      "source": "| Ready real candidate is required for pending product evidence | [Validate experience](validate-experience.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "production-build"
+      ]
+    },
+    {
+      "code": "real_candidate_ready",
+      "on": "ready",
+      "destination": "verify-release",
+      "line": 52,
+      "source": "| Real candidate ready and no product evidence must precede verification | [Verify release](verify-release.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": [
+        "production-build"
+      ]
+    },
+    {
+      "code": "behavior_build_pending",
+      "on": "result",
+      "destination": "implement-behavior",
+      "line": 53,
+      "source": "| Fixture-backed unit awaits a separate contract-bound behavior build | [Implement behavior](implement-behavior.md) join when the real build is ready |",
+      "handoff": "independent_assignment",
+      "outputs": []
+    },
+    {
+      "code": "local_defect",
+      "on": "result",
+      "destination": "integrate-experience",
+      "line": 54,
+      "source": "| Local assembly or production UI defect within approved intent | [Integrate experience](integrate-experience.md) |",
+      "handoff": "same_stage_feedback",
+      "outputs": []
+    },
+    {
+      "code": "independent_defect",
+      "on": "result",
+      "destination": "implement-behavior",
+      "line": 55,
+      "source": "| Defect confined to an independent behavior unit | [Implement behavior](implement-behavior.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "boundary_decision",
+      "on": "result",
+      "destination": "engineering-contracts",
+      "line": 56,
+      "source": "| Interface, architecture or test seam needs a decision | [Engineering contracts](engineering-contracts.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "behavior_challenged",
+      "on": "result",
+      "destination": "ux-definition",
+      "line": 57,
+      "source": "| Evidence challenges approved behavior | [UX definition](ux-definition.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "provisional_coverage_missing",
+      "on": "result",
+      "destination": "components",
+      "line": 58,
+      "source": "| Provisional component coverage missing with foundations ready | [Components](components.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "stable_coverage_missing",
+      "on": "result",
+      "destination": "stabilize-system",
+      "line": 59,
+      "source": "| Required stable coverage missing with stabilization inputs ready | [Stabilize system](stabilize-system.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "shared_scope_missing",
+      "on": "result",
+      "destination": "work-scope",
+      "line": 60,
+      "source": "| Shared-system change lacks approved scope | [Work scope](work-scope.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "intent_unclear",
+      "on": "result",
+      "destination": "reconcile-design-code",
+      "line": 61,
+      "source": "| Design and runtime diverge and intent or correction is unclear | [Reconcile design and code](reconcile-design-code.md) |",
+      "handoff": "scoped_handoff",
+      "outputs": []
+    },
+    {
+      "code": "prerequisite_unavailable",
+      "on": "result",
+      "destination": "blocked",
+      "line": 62,
+      "source": "| Required authorization, dependency, access or runtime unavailable | [Blocked](../README.md#blocked) |",
+      "handoff": "record_blocker",
+      "outputs": []
+    }
+  ]
+}
