@@ -16,9 +16,17 @@ The launcher keeps the normal user Codex configuration outside this session. It 
 
 Use the native model picker or `./das-codex --model <model> --effort <level>`. Use `./das-codex --resume` to resume the latest session under the same mode. The launcher reapplies the current DAS permission profile on resume. Use `./das-codex --doctor` to inspect the effective profile and native hook trust without making a model call.
 
+### Native approvals
+
+The engineering profiles use Codex 0.173.0 with the human approval reviewer. The agent can use `request_permissions` for scoped project writes and eligible reads under the owner's home. Choose the current turn for a one-time grant. DAS blocks requests that overlap protected storage or credentials, use broad path syntax, write outside the project or request unscoped network access. Broad command escalation stays disabled. A recursive native sandbox denial also protects private storage during an approved grant. The initial hook-review session and the Figma and lookup profiles keep their restricted startup policies.
+
+The command proxy has its own destination policy. This layout uses the verified registry, source and documentation destinations and keeps Docker sockets outside the grant. Native per-host review requires a separately managed network policy. Auto-review is available in Codex, but DAS routes scoped requests to the owner. Publication and production actions retain their workflow authorization.
+
 ### Scoped capabilities
 
-- The default profile supports local engineering and native diagnosis. Repair and consequential decisions retain their own owner gates. Where a workflow explicitly requires runnable checks or a release verifier, use the existing independently reviewed verifier path. The built-in artifact check only verifies readable output bytes.
+- The default profile provides the pinned Node 24 LTS, npm and Corepack (including `pnpm` and `yarn`). Pin the package manager in `package.json` and use the project's lockfile. Install project tools as local dependencies and run them through package scripts or the package manager. Git uses Apple Command Line Tools or standard Xcode when available. Status, diffs and public remote reads work by default. For authorized staging and local commits, approve the native request to write the repository Git metadata for the current turn. The shell starts with an isolated tool home and cache and omits host package, Git, proxy and credential settings.
+- The native proxy allows npm and Yarn registries, Node downloads, public GitHub HTTPS and release assets, Playwright browser downloads, and selected technical documentation. Exact allowed hosts are in `lib/engineering-environment.mjs`. Private package sources or authenticated Git operations need a separately reviewed channel. The shell supports TCP loopback development servers. Bind project servers to `127.0.0.1`. If macOS file watching reports `EMFILE` under the sandbox, use the project watcher’s polling mode. For Next.js with Webpack, use `WATCHPACK_POLLING=true`. The supported client permits all loopback TCP ports when local binding is enabled, so keep privileged host services, including the Docker API, off TCP loopback while using this profile. Docker's Unix socket is outside the profile. For Docker-dependent checks, use an owner-operated disposable stack or an independently reviewed isolated runner.
+- Routine local checks and native diagnosis can run in the default profile. Repair and consequential decisions retain their owner gates. When the workflow requires runnable or release evidence from an independently reviewed verifier, use that verifier. The built-in artifact check verifies readable output bytes. Playwright can install browsers and run HTTP tests in the shell. Chromium’s native macOS IPC can be blocked when Playwright launches it inside Codex. Use the scoped DevTools mode for interactive inspection and an independently reviewed runner for browser-based Playwright tests when Chromium cannot start.
 - `./das-codex --browser <port>` enables the reviewed DevTools server for one approved local port. Use the same mode and port on resume.
 - `./das-codex --figma` uses the official Remote MCP for an owner-reviewed file, session, and read-only query. Define that policy in the private runtime before opening the mode. Use `./das-codex --figma-login` when the official connection requires OAuth. Review the native hooks before using Figma. The existing review and acceptance rules still apply.
 - `./das-codex --lookup` uses the approved read-only role for a fresh independent lookup when the owner authorizes the exact file. It has its own retained native sessions.
@@ -129,7 +137,7 @@ For a Grilling prerequisite that requires a fresh independent lookup of a local 
 
 Operations that require browser interaction, an external service, independent review or publication still require their applicable scoped evidence. A terminal result cannot stand in for any of those observations.
 
-### Observe Grilling in Codex CLI 0.172.0
+### Observe Grilling with the native hook contract
 
 This adapter supports owner-decision rounds for greenfield Product Framing. Install the pinned project-local Grilling original. The owner can separately configure and trust the template's `PostToolUse` matcher for `Bash`, along with the existing prompt and Stop hooks. Use the exact task assignment and the same root session throughout the exchange.
 

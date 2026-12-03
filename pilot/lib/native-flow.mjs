@@ -383,8 +383,9 @@ export function nativeFlow({ get, apply, contracts, stages, inspectContext, next
             const { facts, methods } = inspectContext(task);
             return { ...semanticStagePacket(task, facts, methods, semantic.readText, contracts[task.stage]), assignedMethods: methods };
           }
+          if (proposal.stage === 'none') return { guidance: 'No Pilot stage selected. For authorized Project Setup, follow workflow/setup/product.md and continue any ready project-local work.' };
           if (proposal.stage !== 'product-framing') return { guidance: 'Clarify the current product scope and obtain the exact prepared inputs and authority.',
-            ...(proposal.stage !== 'none' && { proposedStage: proposal.stage }) };
+            proposedStage: proposal.stage };
           const task = openFraming({ get, apply, semantic, info, binding, objective: proposal.objective ?? semantic.readText(intake.input.path).trim().slice(0, 320), intake });
           const { facts, methods } = inspectContext(task);
           return { ...semanticStagePacket(task, facts, methods, semantic.readText, contracts[task.stage]), assignedMethods: methods };

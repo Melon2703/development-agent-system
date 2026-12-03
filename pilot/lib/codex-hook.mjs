@@ -1,3 +1,5 @@
+import { dirname } from 'node:path';
+import { scopedRequestAllowed } from '../../lib/approval-policy.mjs';
 import { figmaTool } from './native-figma.mjs';
 import { methodReadPath } from './native-methods.mjs';
 import { denyNativeTool, localTestPath } from './native-execution-evidence.mjs';
@@ -78,11 +80,26 @@ export async function readPilotJson(stdin, limit = 32 * 1024, timeout = 3000) {
 
 export async function codexHook(root, protocol, stdin, options = {}) {
   let pre = false;
+  let permissionRequest = false;
+  const denyPermission = () => ({ hookSpecificOutput: {
+    hookEventName: 'PermissionRequest',
+    decision: { behavior: 'deny', message: 'DAS requires a narrow project write or an eligible read. Protected paths and network escalation are outside this grant.' },
+  } });
+  const allowed = input => options.approvalsHome && scopedRequestAllowed(input.tool_input, {
+    product: root, normalHome: options.approvalsHome, shared: dirname(dirname(options.privateRoot)),
+  });
   try {
     requireThat(protocol === codexProtocol, 'Unsupported native hook protocol.');
     const raw = await readPilotJson(stdin, 64 * 1024);
     pre = raw?.hook_event_name === 'PreToolUse';
+    permissionRequest = raw?.hook_event_name === 'PermissionRequest';
+    if (permissionRequest) {
+      return raw.cwd === root && raw.tool_name === 'request_permissions' && allowed(raw) ? {} : denyPermission();
+    }
     const input = decode(raw, root);
+    if (pre && options.managed && input.tool_name === 'request_permissions') {
+      return allowed(input) ? {} : denyNativeTool();
+    }
     if (input.hook_event_name === 'UserPromptSubmit' && (input.agent_id !== undefined || input.agent_type !== undefined)) return {};
     if (pre && options.managed && /^mcp__/.test(input.tool_name)
       && !semanticName(input.tool_name) && input.tool_name !== figmaTool
@@ -97,6 +114,7 @@ export async function codexHook(root, protocol, stdin, options = {}) {
         || !localTestPath(input.tool_input.command) && !methodReadPath(root, input.tool_input.command)?.startsWith('.agents/skills/grilling/'))) return {};
     return openNativeCheckpoint(root, options).nativeHook(input, options);
   } catch (error) {
+    if (permissionRequest) return denyPermission();
     if (pre) return denyNativeTool();
     if (options.privateRoot && error instanceof ExecutionHold && error.code === 'checkpoint_writer_busy') {
       return { systemMessage: `${error.message}. ${error.action}` };

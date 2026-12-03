@@ -4,6 +4,14 @@ Run the [toolkit Quick Start](https://github.com/Melon2703/development-agent-sys
 
 Commit the workflow, receipt, routing instructions, user-created skills, and the managed lock and selected skill files when present. A project that regenerates managed files can ignore their exact directories. Keep `.workflow-transaction/` out of Git.
 
+## Prepare the development environment
+
+When the product owner authorizes Project Setup, use the product's approved stack and setup plan. Project Setup covers repository bootstrap and environment preparation. In Codex it can proceed in the current session without a Pilot stage. If asked to classify setup-only work, choose `none`. Start Feature Intake when there is a product change to route.
+
+Read the repository's setup instructions, runtime declarations and lockfile. Check required tools and services once, then use the repository's locked install and documented local checks. Project-local dependency installs, scripts and loopback development servers are routine within the authorized work. Host software installation, credentials, infrastructure provisioning, publication and deployment require their applicable owner authority.
+
+If a prerequisite is missing or outside the profile, record the failed check, affected work and the smallest owner action that can unblock it. Continue ready, authorized setup work. When the prerequisite becomes available, resume the same session with `./das-codex --resume`, rerun the affected check and continue from that result. Keep reproducible setup commands and known blockers in the product's existing setup notes.
+
 ## Start work
 
 Open the product directory in an agent environment with the needed access. See [client setup and starter prompts](clients.md) for the currently supported tooling. Start [Product framing](../stages/product-framing.md) for greenfield work. For adoption, check the relevant repo rules, docs, tests, tracker, skills, and design references. Route the next change through [Feature intake](../stages/feature-intake.md), or use [Maintenance and evidence](../stages/maintenance.md) for an accepted finding. Reuse applicable artifacts and open only the work record needed for the next scope.

@@ -4,6 +4,8 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { parse, stringify } from 'smol-toml';
 import { assert, hash, info, json, TRANSACTION } from '../lib/core.mjs';
+import { managedProductReads, privatePaths, protectPaths, scopedApproval, scopedApprovalFlag } from '../lib/approval-policy.mjs';
+import { engineeringEnvironment } from '../lib/engineering-environment.mjs';
 import { inspectWorkflow } from '../lib/workflow.mjs';
 import { digest } from '../pilot/lib/validation.mjs';
 import { semanticClient } from '../pilot/lib/semantic-client.mjs';
@@ -123,16 +125,21 @@ async function preflight(codex, env, cwd, flags, expected, codexHome) {
       && Object.entries(expected.mcp_servers).every(([name, server]) => Object.entries(server)
         .every(([key, value]) => servers[name]?.[key] !== undefined && digest(servers[name][key]) === digest(value))),
     'Codex has a different MCP inventory or transport. DAS startup held.');
-    assert(config.default_permissions === expected.default_permissions && config.approval_policy === 'never'
+    assert(config.default_permissions === expected.default_permissions && digest(config.approval_policy) === digest(expected.approval_policy)
+      && config.approvals_reviewer === expected.approvals_reviewer
+      && config.features.request_permissions_tool === expected.features.request_permissions_tool
+      && config.features.exec_permission_approvals === false
       && config.web_search === 'disabled' && config.features.apps === false && config.features.plugins === false
-      && config.features.hooks === true
+      && config.features.hooks === true && config.allow_login_shell === false
+      && (!expected.features.network_proxy || config.features.network_proxy === true)
       && digest(effective(config.permissions ?? {})) === digest(effective(expected.permissions))
       && digest(effective(config.shell_environment_policy ?? {})) === digest(effective(expected.shell_environment_policy))
       && config.forced_login_method === 'chatgpt' && config.check_for_update_on_startup === false, 'The effective Codex permission boundary differs. DAS startup held.');
     const hooks = (await rpc(3, 'hooks/list', { cwds: [cwd] })).data.flatMap(row => row.hooks);
     assert(hooks.length > 0 && hooks.every(h => h.sourcePath === path.join(codexHome, 'hooks.json')
       && h.trustStatus !== 'disabled'), 'Codex found unexpected or disabled hook definitions. DAS startup held.');
-    return { profile: expected.default_permissions, mcp: Object.keys(servers).sort(),
+    return { profile: expected.default_permissions, approvalPolicy: config.approval_policy,
+      approvalsReviewer: config.approvals_reviewer, requestPermissions: config.features.request_permissions_tool, mcp: Object.keys(servers).sort(),
       trustedHooks: hooks.filter(h => h.trustStatus === 'trusted').length, hookCount: hooks.length };
   } finally {
     clearTimeout(timer);
@@ -185,7 +192,8 @@ async function main() {
   })();
   const client = semanticClient({ product, privateRoot: runtime, codexHome, home, node: install.node,
     browser: browser || undefined, figma: figma || undefined, factLookup: factLookup || undefined,
-    engineering: figma || factLookup ? undefined : engineering, managed: true });
+    engineering: figma || factLookup ? undefined : engineering, managed: true,
+    approvalsHome: figma || factLookup ? undefined : normalHome });
   const profile = parse(client.config);
   profile.forced_login_method = 'chatgpt';
   profile.check_for_update_on_startup = false;
@@ -193,12 +201,31 @@ async function main() {
   profile.features.tool_suggest = false;
   profile.cli_auth_credentials_store = 'file';
   profile.mcp_oauth_credentials_store = 'file';
+  profile.allow_login_shell = false;
   profile.shell_environment_policy = { inherit: 'none', set: { PATH: shellPath } };
+  const scoped = !figma && !factLookup;
+  profile.approvals_reviewer = 'user';
+  profile.features.request_permissions_tool = scoped;
+  profile.features.exec_permission_approvals = false;
+  if (scoped) profile.approval_policy = scopedApproval;
+  const tools = scoped ? (() => {
+    const shared = path.dirname(path.dirname(runtime));
+    const engineeringRoot = ownerDirectory(path.join(shared, 'engineering-' + hash(runtime)));
+    const modeRoot = ownerDirectory(path.join(engineeringRoot, mode));
+    const bin = ownerDirectory(path.join(modeRoot, 'bin'));
+    const shellHome = ownerDirectory(path.join(modeRoot, 'home'));
+    return engineeringEnvironment({ node: install.node, cfg: profile, profile: client.profile,
+      bin, shellHome, tmp: ownerDirectory(path.join(shellHome, 'tmp')) });
+  })() : undefined;
   const controls = profile.permissions[client.profile].filesystem;
-  for (const name of ['das-codex', '.workflow-install.json', '.workflow-transaction', 'workflow']) {
-    controls[path.join(product, name)] = name === '.workflow-transaction' ? 'none' : 'read';
-  }
-  controls[path.join(normalHome, '.codex/auth.json')] = 'none';
+  for (const name of managedProductReads) controls[path.join(product, name)] = 'read';
+  protectPaths(controls, [runtime, ...privatePaths(product, normalHome),
+    path.join(path.dirname(runtime), 'selection.json')]);
+  const shared = path.dirname(path.dirname(runtime));
+  // Private project directories begin with hex. The Node and engineering
+  // directories use distinct prefixes, so their needed portions stay usable.
+  controls[path.join(shared, '[a-f0-9][a-f0-9]*', '**')] = 'none';
+  protectPaths(controls, [path.join(shared, 'npm-cache')]);
   if (search) controls[search] = 'read';
   profile.permissions['das-review-hooks'] = {
     filesystem: { ...Object.fromEntries(Object.keys(controls).filter(key => key !== ':minimal')
@@ -213,14 +240,17 @@ async function main() {
     ...(process.env.COLORTERM && { COLORTERM: process.env.COLORTERM }) };
   const instructions = verifiedFile(path.join(product, 'AGENTS.md'), 64 * 1024).toString('utf8');
   const commonFlags = ['--strict-config','-c','developer_instructions=' + JSON.stringify(
-    instructions + '\nRead applicable nested AGENTS.md before making changes. DAS delivers its pinned stage skills through the native hooks.'),
+    instructions + '\nRead applicable nested AGENTS.md before making changes. DAS delivers its pinned stage skills through the native hooks.'
+      + '\nFor authorized Project Setup, follow workflow/setup/product.md. Ordinary project-local setup can proceed in the native session without a Pilot stage.'
+      + (scoped ? ' For an additional filesystem permission, use request_permissions with the narrowest path. For authorized local Git staging or commits, request write access to the repository metadata for the current turn.' : '')
+      + ' Host changes, credential use, external publication and deployment require their applicable explicit human authority.'),
   ];
-  const flags = [...commonFlags, '--cd', product, '-c', 'approval_policy="never"'];
+  const flags = [...commonFlags, '--cd', product];
   if (options['--model']) flags.push('--model', options['--model']);
   if (options['--effort']) flags.push('-c','model_reasoning_effort=' + JSON.stringify(options['--effort']));
   const active = await preflight(install.codex, environment, product, commonFlags, profile, codexHome);
   if (options['--doctor']) {
-    console.log(JSON.stringify(active));
+    console.log(JSON.stringify({ ...active, ...(tools && { engineering: tools }) }));
     return;
   }
   const command = options['--login'] ? ['login'] : options['--figma-login'] ? ['mcp','login','figma']
@@ -233,7 +263,8 @@ async function main() {
     assert(!info(path.join(codexHome,'auth.json'))?.isSymbolicLink(), 'This isolated profile already uses the owner’s native ChatGPT login.');
   }
   if (!command.length && active.trustedHooks !== active.hookCount) {
-    flags.push('-c', 'default_permissions="das-review-hooks"');
+    flags.push('-c', 'default_permissions="das-review-hooks"', '-c', 'approval_policy="never"',
+      '-c', 'features.request_permissions_tool=false');
     for (const name of active.mcp) {
       flags.push('-c', `mcp_servers.${name}.enabled=false`, '-c', `mcp_servers.${name}.required=false`);
     }
@@ -244,7 +275,8 @@ async function main() {
       assert(active.trustedHooks === active.hookCount, 'Review the DAS hooks in a fresh startup before resuming.');
     }
     // Explicit launch controls take precedence over permissions saved in a previous thread.
-    flags.push('-c', 'default_permissions=' + JSON.stringify(client.profile));
+    flags.push('-c', 'default_permissions=' + JSON.stringify(client.profile),
+      '-c', 'approval_policy=' + (scoped ? scopedApprovalFlag : '"never"'), '-c', 'approvals_reviewer="user"');
   }
   const ownerAuth = options['--login'] || options['--figma-login'];
   const child = spawn(install.codex, ownerAuth ? command : [...flags, ...command], { cwd: product, env: environment, stdio: 'inherit' });

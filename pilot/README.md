@@ -4,7 +4,7 @@ The 22 stage contracts under `pilot/stages/` bind the original routing rows, app
 
 ## Private semantic path
 
-The dedicated Codex 0.172.0 profile uses native hooks and three semantic operations. Install outside the product tree in an owner-controlled runtime. Use `pilot private <runtime> init-native` and `client-config` from the product root with a dedicated Codex home, separate home and reviewed Node executable. Verify effective permissions, tools and hook trust on that target before work.
+The integrated launcher uses Codex 0.173.0 with the existing 0.172.0 checkpoint and hook contract. The private profile uses native hooks and three semantic operations. Install outside the product tree in an owner-controlled runtime. Use `pilot private <runtime> init-native` and `client-config` from the product root with a dedicated Codex home, separate home and reviewed Node executable. Verify effective permissions, tools and hook trust on that target before work.
 
 - `select_stage` requires the stage. An optional objective or existing-product focus can refine the request. Natural greenfield and existing-product requests enter Product Framing and Feature Intake. Selection by itself conveys no authority for other assignments.
 - `get_context` requires the listed artifact kind. It returns one page of an exact assigned input, starting with page one. The default stage context contains scoped previews and current obligations.

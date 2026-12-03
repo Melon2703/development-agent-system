@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.2
+
+- Enable native scoped filesystem approvals on Codex 0.173.0 and keep private DAS data protected independently of those approvals.
+- Enable scoped package downloads, Node 24 LTS and Corepack, Apple Git, and local development servers in the default native Codex engineering profile.
+- Document how authorized Project Setup proceeds and resumes in a native session.
+- Document the separately managed network policy for per-host approvals, the Docker boundary and the macOS Chromium limitation.
+
 ## 3.0.1
 
 - Install the protected DAS runtime and native launcher with the workflow and pinned skills.

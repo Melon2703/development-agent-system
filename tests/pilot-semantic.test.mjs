@@ -62,6 +62,21 @@ function setup(t, options = {}) {
 
 }
 
+test('authorized Project Setup can continue in the native session without a Pilot assignment', async t => {
+  const { store, ask, call, stop } = setup(t);
+  const first = 'Start Project Setup using the approved repository stack.';
+  await ask('setup-first', first);
+  const select = turn => call(turn, 'select-' + turn, 'select_stage', { stage: 'none', objective: first });
+  const entry = context(await select('setup-first'));
+  assert.match(entry.guidance, /authorized Project Setup/);
+  assert.equal(entry.proposedStage, undefined);
+  assert.deepEqual(store.read().tasks, {});
+  await stop('setup-first', 'The local database service is unavailable. The application checks can proceed.');
+  await ask('setup-resume', 'The local database is ready. Continue Project Setup.');
+  assert.match(context(await select('setup-resume')).guidance, /continue any ready project-local work/);
+  assert.deepEqual(store.read().tasks, {});
+});
+
 for (const rollover of [false, true]) test(`native semantic hook binds natural intake, records observed Grilling and preserves UX launch authority${rollover ? ' across generations' : ''}`, async t => {
   const { store, product, privateRoot, ask, stop, call, report, readGrilling } = setup(t);
   assert.match(context(await ask('first', prompt)).guidance, /select_stage/);
